@@ -1,0 +1,35 @@
+# Only the current, reviewed demonstration materials belong in the repository.
+/_附件阅读副本/
+/outputs/*
+!/outputs/幕桥重构验收/
+/*.zip
+
+# Local software, models, generated builds, and test runs
+.tools/
+.venv/
+node_modules/
+dist/
+.qa/
+.ruff_cache/
+.pytest_cache/
+.taste-skill/
+__pycache__/
+*.py[cod]
+*.log
+
+# Private workspace, mail, user media, and machine settings
+.local-data*/
+private-mail/
+*.db
+*.db-*
+*.sqlite*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.bak
+Thumbs.db
+.DS_Store
