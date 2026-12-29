@@ -1,0 +1,822 @@
+[
+  {
+    "group": "localized",
+    "name": "ep01-en-US.mp4",
+    "expected": "en",
+    "detected": "en",
+    "confidence": 0.995,
+    "text": [
+      "Is the last train still here?",
+      "It left 10 minutes ago.",
+      "Where did you find that ticket?",
+      "My mother kept it in a book.",
+      "Look at the date.",
+      "This platform closed 20 years ago.",
+      "Then why is the clock still running?",
+      "Listen, someone is coming."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "eng"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep01-es-MX.mp4",
+    "expected": "es",
+    "detected": "es",
+    "confidence": 0.967,
+    "text": [
+      "Pada, vía, hasta aquí, del último tren, salió hace diez minutos, donde encontraste",
+      "ese boleto, mi naman lo guardaba en un libro, mi hígile la fecha, se glaron este andena",
+      "20 años, entonces porque sigan dando el reloj, escuro che, bien alguien."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "spa"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep01-ja-JP.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.992,
+    "text": [
+      "数電話まだ出ていませんか?",
+      "10分前に出たよ、そのキップはどこで?",
+      "母が本にハサンでいたんです。",
+      "気付けを見て、このホームは20年前に平沙された。",
+      "じゃあ、どうして時計はまだ動いているの?",
+      "聞こえるか、誰かなくる?"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep01-pt-BR.mp4",
+    "expected": "pt",
+    "detected": "pt",
+    "confidence": 0.996,
+    "text": [
+      "O último tem ainda está aqui, para tirar 10 minutos, onde você achou essa passagem,",
+      "nenhuma agora dava numa agenda, olha a data, essa plataforma fechou a 20 anos.",
+      "Então, porque o relógio continua funcionando, escute, está vindo bem."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "por"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep02-en-US.mp4",
+    "expected": "en",
+    "detected": "en",
+    "confidence": 0.991,
+    "text": [
+      "The window is open, does anyone still work here.",
+      "Every night a woman used to wait by that window.",
+      "She wrote my name on the back of this photograph.",
+      "Turn it over, there is a second name.",
+      "I know that handwriting, it is yours."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "eng"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep02-es-MX.mp4",
+    "expected": "es",
+    "detected": "es",
+    "confidence": 0.982,
+    "text": [
+      "La ventanilla está abierta, toda vía trabaja a alguien aquí, una mujer esperaba",
+      "junto a esa ventanilla todas las noches. Ella escribió mi nombre detrás de esta foto,",
+      "dale la vuelta, ahí goto una hombre, conozco esa leta, es la soviga."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "spa"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep02-ja-JP.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.995,
+    "text": [
+      "窓口の開いてる まだ誰かいるの",
+      "マイバン あの窓口で待つ女性がいた",
+      "この写真の裏に私の名前が",
+      "よく見て もう一人の名前がある",
+      "この引き席知ってる あなたの事ね"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep02-pt-BR.mp4",
+    "expected": "pt",
+    "detected": "pt",
+    "confidence": 0.994,
+    "text": [
+      "O bicho está aberto, alguém ainda está barri aqui.",
+      "Uma mulher esperava junto ao bicho e todas as noites.",
+      "Eles deviam meu nome atrás desta fotografia.",
+      "Vire foto, em mais um nome.",
+      "Com isso é Saletoa.",
+      "É sua."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "por"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep03-en-US.mp4",
+    "expected": "en",
+    "detected": "en",
+    "confidence": 0.991,
+    "text": [
+      "When the clock strikes 12, the recording will play.",
+      "You have been looking after it all this time?",
+      "I promised I would wait here for you.",
+      "I can hear her voice again.",
+      "Thank you, we can go home now."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "eng"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep03-es-MX.mp4",
+    "expected": "es",
+    "detected": "es",
+    "confidence": 0.962,
+    "text": [
+      "Cuando en las 12 se va a oír la grabación,",
+      "todo este tiempo estuvo cuidando la grabación,",
+      "vamos a decir que te esperaría aquí,",
+      "otra vez puedo hoy, su voz.",
+      "Gracias por así, podemos ir a casa."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "spa"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep03-ja-JP.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.996,
+    "text": [
+      "12日になったら6本な流れる ずっとま持ってきたんですか",
+      "ここで君を待つと約束した またはかの声が聞こえる",
+      "ありがとうもう家に帰ろう"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "localized",
+    "name": "ep03-pt-BR.mp4",
+    "expected": "pt",
+    "detected": "pt",
+    "confidence": 0.998,
+    "text": [
+      "A menúite agravação vai tocar, você guarda do essa agravação e se tempo todo,",
+      "como é de que esperaria você aqui, consigo ouvir a voz dela de novo.",
+      "Obrigada, agora podemos ir para casa."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "por"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep01-en-US.mp4",
+    "expected": "en",
+    "detected": "en",
+    "confidence": 0.991,
+    "text": [
+      "Is the last train still here?",
+      "It left 10 minutes ago, where did you find that ticket?",
+      "My mother kept it in a book, looked at the date.",
+      "This platform closed 20 years ago.",
+      "Then why is the clock still running?",
+      "Listen, someone is coming."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "eng"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep01-es-MX.mp4",
+    "expected": "es",
+    "detected": "es",
+    "confidence": 0.989,
+    "text": [
+      "Aún está el último tren aquí, se fue hace 10 minutos donde encontraste ese voleto,",
+      "mi madre lo guardaba en un libro Revisela Fecha.",
+      "Esta plataforma se roba 20 años, pero entonces, porque sigue funcionando el reloj,",
+      "escuchame, alguien está vingiendo."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "spa"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep01-ja-JP.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.996,
+    "text": [
+      "最後の電車はまだここにいるの?",
+      "10分前には出ていったよ",
+      "そのチケットどこで見つけたの",
+      "母が本の中に残してたよ",
+      "引付けを見てた",
+      "このホームは20年前に平沙されたんだ",
+      "それならトケーマなぜ動いているの?",
+      "聞こえよう",
+      "誰かが近づいてきた"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep01-pt-BR.mp4",
+    "expected": "pt",
+    "detected": "pt",
+    "confidence": 0.996,
+    "text": [
+      "O último tem ainda está aqui.",
+      "Eu saio a 10 minutos, onde você achou esse bilhete.",
+      "Me ama agora do ano vivo, olhei para a data.",
+      "Esta plataforma fechou há 20 anos.",
+      "Então, porque o relógio ainda está funcionando.",
+      "Ou se alguém está chegando."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "por"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep02-en-US.mp4",
+    "expected": "en",
+    "detected": "en",
+    "confidence": 0.991,
+    "text": [
+      "The window is open, does anyone still work here.",
+      "Every night a woman used to wait by that window.",
+      "She wrote my name on the back of this photograph.",
+      "Turn it over, there is a second name.",
+      "I know that handwriting, it is yours."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "eng"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep02-es-MX.mp4",
+    "expected": "es",
+    "detected": "es",
+    "confidence": 0.985,
+    "text": [
+      "La ventana está abierta, alguien a un trabajo aquí, cada noche una mujer usaba esperar junto a esa ventana, ella escribió mi nombre en la parte ta acera de esta fotografía, volte a la foto, hay un segundo nombre, conozco esa caligrafía, estudia."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "spa"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep02-ja-JP.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.996,
+    "text": [
+      "マドマが聴いたまま、誰かまだここにいるの?",
+      "マイバン、そのマドの前に女性が待っていた。",
+      "この写真の裏に私の名前を書いた。",
+      "裏返して、もう一つの名前がある。",
+      "その字は知ってる。",
+      "それは君の字だ。"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep02-pt-BR.mp4",
+    "expected": "pt",
+    "detected": "pt",
+    "confidence": 0.996,
+    "text": [
+      "A janela está aberta, albinha ainda trabalha aqui, toda noite uma mulher usava a espera por essa janela.",
+      "Eles queveu meu nome no verso dessa fotografia.",
+      "Viria, há um segundo nome.",
+      "Conheço até o Espíso, é suo."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "por"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep03-en-US.mp4",
+    "expected": "en",
+    "detected": "en",
+    "confidence": 0.993,
+    "text": [
+      "When the clock strikes 12, the recording will play.",
+      "You have been looking after it all this time.",
+      "I promise I would wait here for you.",
+      "I can hear her voice again.",
+      "Thank you, we can go home now."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "eng"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep03-es-MX.mp4",
+    "expected": "es",
+    "detected": "es",
+    "confidence": 0.983,
+    "text": [
+      "Cuando el reloj mal que las 12 empezara a reproducirse el grabado,",
+      "es estado cuidando lo todo este tiempo,",
+      "te prometo que estar aquí desperándote,",
+      "o ellos subos de nuevo,",
+      "gracias ahora podemos si no se acasa."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "spa"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep03-ja-JP.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.993,
+    "text": [
+      "12時にと経営になったら、6本が再生されます。",
+      "あなたがずっとそれを守ってきました。",
+      "私はここに待つことを約束します。",
+      "可能状の声がまた聞こえます。",
+      "ありがとうございます。",
+      "今来たくできます。"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "evidence",
+    "name": "ep03-pt-BR.mp4",
+    "expected": "pt",
+    "detected": "pt",
+    "confidence": 0.999,
+    "text": [
+      "Quando o relógio batei 2, o áudio vai ser reproduzido.",
+      "Você já está acuidando disso por todo esse tempo.",
+      "O aumento que ficaria esperando por você.",
+      "Consideriu-vim novamente a voz dela.",
+      "Obedado, podemos ir para casa agora."
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "por"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "film",
+    "name": "trailer-en-US.mp4",
+    "expected": "en",
+    "detected": "en",
+    "confidence": 0.998,
+    "text": [
+      "is the last train still here.",
+      "It left 10 minutes ago, where did you find that ticket?",
+      "My mother kept it in a book, look at the date.",
+      "This platform closed 20 years ago.",
+      "Then why is the clock still running?",
+      "Listen, someone is coming."
+    ],
+    "duration": 32000,
+    "width": 1152,
+    "height": 768,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "eng"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "film",
+    "name": "trailer-es-MX.mp4",
+    "expected": "es",
+    "detected": "es",
+    "confidence": 0.974,
+    "text": [
+      "Pavia, hasta aquí el último tren.",
+      "Salior hace 10 minutos, donde encontraste cebolleto.",
+      "Mi mamá lo guardaba en un libro, mi iré la fecha.",
+      "Segaron estén de nace 20 años.",
+      "Entonces, porque sigan dando el relógio.",
+      "Escuche, bien alguien."
+    ],
+    "duration": 32000,
+    "width": 1152,
+    "height": 768,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "spa"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "film",
+    "name": "trailer-ja-JP.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.994,
+    "text": [
+      "数電話まだ出ていませんか?",
+      "10分前に出たよ、そのキックはどこで?",
+      "母の本に発散でいたんです。",
+      "気付けを見て。",
+      "この本文は20年前に平沙された。",
+      "じゃあ、どうして解決はまだ動いているの?",
+      "聞こえるか、誰かなくる?"
+    ],
+    "duration": 32000,
+    "width": 1152,
+    "height": 768,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "film",
+    "name": "trailer-pt-BR.mp4",
+    "expected": "pt",
+    "detected": "pt",
+    "confidence": 0.997,
+    "text": [
+      "o último trein ainda está aqui, para te o há 10 minutos.",
+      "Onde você achou essa passagem?",
+      "Nenhuma, guardava numa agenda.",
+      "Olha a data.",
+      "Essa plataforma fechou há 20 anos.",
+      "Então, porque o relógio continua funcionando.",
+      "Escute.",
+      "Está vindo bem."
+    ],
+    "duration": 32000,
+    "width": 1152,
+    "height": 768,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "por"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "language-journey.mjs",
+    "name": "converted-ja.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.995,
+    "text": [
+      "明日のベクションが発射する",
+      "10分前に出っかつしたこのキックドコで見つけたの",
+      "母が本の中に保管していた",
+      "気付けを見てみろ",
+      "このホームは20年前に平沙された",
+      "それならなぜと経営が動いているの",
+      "聞こえている",
+      "誰かが聞いている"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  },
+  {
+    "group": "language-journey.mjs",
+    "name": "preview-ja.mp4",
+    "expected": "ja",
+    "detected": "ja",
+    "confidence": 0.995,
+    "text": [
+      "明日のベクションが発射する",
+      "10分前に出っかつしたこのキックドコで見つけたの",
+      "母が本の中に保管していた",
+      "気付けを見てみろ",
+      "このホームは20年前に平沙された",
+      "それならなぜと経営が動いているの",
+      "聞こえている",
+      "誰かが聞いている"
+    ],
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18.0,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0
+  }
+]

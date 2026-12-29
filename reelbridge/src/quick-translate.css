@@ -1,0 +1,155 @@
+.qt {
+  max-width: 1150px;
+  margin: 0 auto;
+  container: quick / inline-size;
+}
+.qt-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+  margin: 26px 0 22px;
+}
+.qt-bar > svg {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.qt-bar .field,
+.qt-line > * {
+  min-width: 0;
+}
+.qt-bar :is(select, button) {
+  min-height: 44px;
+  width: 100%;
+}
+.qt-empty {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 20px;
+}
+.qt-empty .qt-drop {
+  background: #f8f9fb;
+  border: 1px dashed #aeb9ca;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+.qt-empty .qt-drop strong {
+  font-size: 18px;
+}
+.qt-empty .qt-drop span,
+.qt-foot,
+.qt-empty p,
+.qt-note,
+.qt-line span {
+  color: var(--muted);
+}
+.qt-empty .qt-drop svg {
+  margin-bottom: 9px;
+  color: var(--blue);
+}
+.qt-empty > div {
+  background: #eef3fb;
+  border-radius: 10px;
+  padding: clamp(20px, 3vw, 42px);
+  display: grid;
+  gap: 18px;
+  align-content: center;
+  justify-items: start;
+}
+.qt-file,
+.qt-line {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.qt-file small {
+  display: block;
+  margin-top: 4px;
+}
+.qt-file strong {
+  font-size: 16px;
+}
+.qt-note {
+  margin-bottom: 14px;
+}
+.qt-lines {
+  max-height: max(350px, calc(100dvh - 420px));
+  overflow: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+.qt-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px 20px;
+}
+.qt-line small {
+  grid-column: 1/-1;
+  font-variant-numeric: tabular-nums;
+}
+.qt-line p {
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+.qt-line textarea {
+  width: 100%;
+}
+.qt-foot {
+  margin-top: 22px;
+  font-size: 13px;
+}
+@keyframes qt-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qt-spin {
+    animation: qt-turn 0.9s linear infinite;
+  }
+}
+@container quick (max-width:690px) {
+  .qt-bar {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr);
+    gap: 8px;
+  }
+  .qt-bar button {
+    grid-column: 1/-1;
+    margin-top: 4px;
+  }
+  .qt-bar select {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  .qt-empty,
+  .qt-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qt-empty .qt-drop {
+    min-height: 200px;
+  }
+  .qt-lines {
+    max-height: none;
+  }
+}
+.qt .qt-confirm {
+  background: var(--ground);
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.qt .qt-confirm p {
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.qt dialog select {
+  width: 100%;
+  min-width: 0;
+}

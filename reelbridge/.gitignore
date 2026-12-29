@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+.tools/
+.local-data/
+.local-data-services/
+.qa/
+.taste-skill/
+dist/
+__pycache__/
+*.pyc
+.env

@@ -1,0 +1,19 @@
+1
+00:00:02,000 --> 00:00:11,900
+Cuando el reloj marque las doce, empezará a reproducirse el grabado.
+
+2
+00:00:18,000 --> 00:00:28,300
+Has estado cuidándolo todo este tiempo.
+
+3
+00:00:36,600 --> 00:00:46,000
+Te prometo que estaré aquí esperándote.
+
+4
+00:00:55,700 --> 00:01:06,100
+Oigo su voz de nuevo.
+
+5
+00:01:15,500 --> 00:01:27,300
+Gracias, ahora podemos irnos a casa.

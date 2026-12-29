@@ -1,0 +1,97 @@
+{
+  "started": "2026-12-27T14:47:20.744780+00:00",
+  "tests": [
+    {
+      "name": "layout-stress.mjs",
+      "code": 0,
+      "seconds": 5.34
+    },
+    {
+      "name": "language-journey.mjs",
+      "code": 0,
+      "seconds": 72.36
+    },
+    {
+      "name": "first-project.mjs",
+      "code": 0,
+      "seconds": 40.91
+    },
+    {
+      "name": "browser.mjs",
+      "code": 0,
+      "seconds": 14.53
+    },
+    {
+      "name": "studio-workbench.mjs",
+      "code": 0,
+      "seconds": 7.2
+    },
+    {
+      "name": "workspace-navigation.mjs",
+      "code": 0,
+      "seconds": 3.84
+    },
+    {
+      "name": "project-resources.mjs",
+      "code": 0,
+      "seconds": 2.81
+    },
+    {
+      "name": "marketing-pages.mjs",
+      "code": 0,
+      "seconds": 11.12
+    },
+    {
+      "name": "accounts-browser.mjs",
+      "code": 0,
+      "seconds": 4.58
+    },
+    {
+      "name": "translation.py",
+      "code": 0,
+      "seconds": 10.95
+    },
+    {
+      "name": "accounts.py",
+      "code": 0,
+      "seconds": 1.45
+    },
+    {
+      "name": "project_resources.py",
+      "code": 0,
+      "seconds": 1.09
+    },
+    {
+      "name": "review_notes.py",
+      "code": 0,
+      "seconds": 1.08
+    },
+    {
+      "name": "ops.py",
+      "code": 0,
+      "seconds": 1.64
+    },
+    {
+      "name": "ops_browser.py",
+      "code": 0,
+      "seconds": 4.92
+    },
+    {
+      "name": "distribution.py",
+      "code": 0,
+      "seconds": 4.69
+    },
+    {
+      "name": "acceptance.py",
+      "code": 0,
+      "seconds": 189.72
+    },
+    {
+      "name": "check_samples.py",
+      "code": 0,
+      "seconds": 32.01
+    }
+  ],
+  "finished": "2026-12-27T14:54:11.905930+00:00",
+  "failed": []
+}

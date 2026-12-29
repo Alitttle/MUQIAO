@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "soundFile": "ep01-es-MX.mp4",
+    "duration": 8.7,
+    "sourceOffset": 2.5,
+    "recognizer": "phonetic",
+    "method": "Rhubarb Lip Sync 1.14.0",
+    "preview": "二维正面示意图",
+    "frames_per_second": 25
+  },
+  "mouthCues": [
+    {
+      "start": 0.0,
+      "end": 0.05,
+      "value": "B"
+    },
+    {
+      "start": 0.05,
+      "end": 0.1,
+      "value": "E"
+    },
+    {
+      "start": 0.1,
+      "end": 0.24,
+      "value": "B"
+    },
+    {
+      "start": 0.24,
+      "end": 0.32,
+      "value": "A"
+    },
+    {
+      "start": 0.32,
+      "end": 0.5,
+      "value": "C"
+    },
+    {
+      "start": 0.5,
+      "end": 0.59,
+      "value": "A"
+    },
+    {
+      "start": 0.59,
+      "end": 0.64,
+      "value": "E"
+    },
+    {
+      "start": 0.64,
+      "end": 0.75,
+      "value": "B"
+    },
+    {
+      "start": 0.75,
+      "end": 1.03,
+      "value": "F"
+    },
+    {
+      "start": 1.03,
+      "end": 1.24,
+      "value": "B"
+    },
+    {
+      "start": 1.24,
+      "end": 1.45,
+      "value": "C"
+    },
+    {
+      "start": 1.45,
+      "end": 1.87,
+      "value": "B"
+    },
+    {
+      "start": 1.87,
+      "end": 8.7,
+      "value": "X"
+    }
+  ]
+}

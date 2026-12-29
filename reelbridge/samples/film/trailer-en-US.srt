@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:03,000
+Is the last train still here?
+
+2
+00:00:04,000 --> 00:00:07,800
+It left ten minutes ago. Where did you find that ticket?
+
+3
+00:00:10,250 --> 00:00:13,314
+My mother kept it in a book. Look at the date.
+
+4
+00:00:16,250 --> 00:00:19,250
+This platform closed twenty years ago.
+
+5
+00:00:21,500 --> 00:00:24,500
+Then why is the clock still running?
+
+6
+00:00:26,750 --> 00:00:29,750
+Listen. Someone is coming.

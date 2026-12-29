@@ -1,0 +1,31 @@
+/* Shared local assets for the public site, studio and account screens. */
+@font-face {
+  font-family: Inter;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* UI subset of Adobe Source Han Sans SC 2.005R, renamed to respect its OFL.
+   Original https://github.com/adobe-fonts/source-han-sans/tree/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2
+   Distribution notices: /fonts/OFL-SourceHanSans.txt and /fonts/OFL-Inter.txt. */
+@font-face {
+  font-family: "MUQIAO Han UI";
+  src: url("./fonts/muqiao-han-ui-2.005.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250 900;
+  font-display: swap;
+}
+
+/* The unmodified upstream face also covers new project names and dialogue. */
+@font-face {
+  font-family: "Source Han Sans SC";
+  src: local("Source Han Sans SC VF"), local("思源黑体 VF"),
+    url("./fonts/SourceHanSansSC-VF.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250 900;
+  font-display: swap;
+  unicode-range: U+2E80-33FF, U+3400-9FFF, U+A960-A97F, U+AC00-D7FF,
+    U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+20000-3134F;
+}

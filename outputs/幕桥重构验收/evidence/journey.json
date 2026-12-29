@@ -1,0 +1,59 @@
+{
+  "checks": [
+    "文件快译：损坏文件、SRT 西译日、毫秒时间码、编辑、缺失译文拦截、VTT 回读及日译西",
+    "字幕快译和项目均可即时朗读当前日文，试听没有写入正式音轨",
+    "当前译稿整集试配，实际解码 90 秒日语视频，桌面和手机可播放并关闭，正式音轨与成片记录均未增加",
+    "项目转译：确实使用改写后的西语 V2，保留原片、角色、时间轴和两种语言旧稿；导出日文并切换日语样片",
+    "从日语 V2 逐段生成并审核六条配音，合成 90 秒 MP4",
+    "快译改稿存为日语 V3，跳转到对应剧集，V2 及配音留存"
+  ],
+  "errors": [],
+  "translation": {
+    "segments": [
+      {
+        "key": "s1",
+        "start": 750,
+        "end": 3070,
+        "speaker": "",
+        "lang": "es",
+        "source": "Hola, ¿cómo estás?",
+        "target": "こんにちは、お元気ですか？"
+      },
+      {
+        "key": "s2",
+        "start": 4550,
+        "end": 6980,
+        "speaker": "",
+        "lang": "es",
+        "source": "Gracias por tu ayuda.",
+        "target": "ご助けていただきありがとうございます。"
+      }
+    ],
+    "provider": "Qwen3 4B · 语境翻译"
+  },
+  "voice": "Open JTalk / Mei / ja-JP / A / 1×",
+  "manifest": {
+    "duration": 90000,
+    "width": 360,
+    "height": 640,
+    "fps": 18,
+    "video_codec": "h264",
+    "audio_codecs": [
+      "aac"
+    ],
+    "audio_languages": [
+      "jpn"
+    ],
+    "audio_tracks": 1,
+    "subtitle_tracks": 0,
+    "frame_decoded": true,
+    "fit_rates": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}

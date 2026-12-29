@@ -1,0 +1,35 @@
+.mq-language-picker {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  border-radius: 999px;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+}
+
+.mq-language-value {
+  display: inline-flex;
+  min-block-size: 2.5rem;
+  align-items: center;
+  gap: 0.1875rem;
+  padding-inline: var(--mq-language-padding, 0.625rem);
+}
+
+.mq-language-picker select {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  opacity: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mq-language-picker:hover {
+  color: var(--color-brand);
+  background: var(--color-soft);
+}
+
+.mq-language-picker:has(select:focus-visible) {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}

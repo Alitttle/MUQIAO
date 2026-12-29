@@ -1,0 +1,77 @@
+[
+  {
+    "video": {
+      "file": "ep1.mp4",
+      "size": 629684,
+      "hash": "46a37b6b66653987990d29d95fb29b09c5a22d747a709974e94892ec3f7b5dae",
+      "meta": {
+        "duration": 90000,
+        "width": 360,
+        "height": 640,
+        "fps": 18.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "ep1.jpg",
+      "size": 30322,
+      "hash": "0c819ddec10b268cbb4c5e53d46b010a901797c2f3fe2063a3e0cbde1d8329bb",
+      "meta": {}
+    }
+  },
+  {
+    "video": {
+      "file": "ep2.mp4",
+      "size": 583051,
+      "hash": "d97616d13319c0286911e318489dd899159a8dd48af2b3e400ff8429df1a0d64",
+      "meta": {
+        "duration": 90000,
+        "width": 360,
+        "height": 640,
+        "fps": 18.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "ep2.jpg",
+      "size": 28336,
+      "hash": "16129745708c06fd6072778f2be7a23bacd1d1ead5cfdd58a07426a00cd14368",
+      "meta": {}
+    }
+  },
+  {
+    "video": {
+      "file": "ep3.mp4",
+      "size": 590917,
+      "hash": "17d54a4459b091cb2282360a9e48c18fddb09720280c3793c17064193394d2f2",
+      "meta": {
+        "duration": 90000,
+        "width": 360,
+        "height": 640,
+        "fps": 18.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "ep3.jpg",
+      "size": 28969,
+      "hash": "ab6d5c0ab2a936db1341f5191a62a2b71485ccdcd05d84b3f880114ab0a2c0b8",
+      "meta": {}
+    }
+  }
+]

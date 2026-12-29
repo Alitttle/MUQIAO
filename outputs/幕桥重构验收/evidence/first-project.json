@@ -1,0 +1,177 @@
+{
+  "checks": [
+    "仅选墨西哥创建项目，自动打开上传并检测 90 秒英语原片",
+    "自动识别原声为英语，确认语言前禁止提交翻译，共 6 段",
+    "根据转录结果生成西语 V1 草稿",
+    "一键新增日本市场，逐句使用西语译文，保留角色和时间码，西语版本未改动"
+  ],
+  "errors": [],
+  "transcript": [
+    {
+      "key": "s1",
+      "start": 2320,
+      "end": 5340,
+      "speaker": "说话人 1",
+      "lang": "en",
+      "source": "Is the last train still here?",
+      "target": ""
+    },
+    {
+      "key": "s2",
+      "start": 15830,
+      "end": 20070,
+      "speaker": "说话人 2",
+      "lang": "en",
+      "source": "It left ten minutes ago, where did you find that ticket?",
+      "target": ""
+    },
+    {
+      "key": "s3",
+      "start": 30910,
+      "end": 34030,
+      "speaker": "说话人 1",
+      "lang": "en",
+      "source": "My mother kept it in a book, looked at the date.",
+      "target": ""
+    },
+    {
+      "key": "s4",
+      "start": 47310,
+      "end": 51010,
+      "speaker": "说话人 2",
+      "lang": "en",
+      "source": "This platform closed twenty years ago.",
+      "target": ""
+    },
+    {
+      "key": "s5",
+      "start": 63340,
+      "end": 65760,
+      "speaker": "说话人 1",
+      "lang": "en",
+      "source": "Then why is the clock still running?",
+      "target": ""
+    },
+    {
+      "key": "s6",
+      "start": 78710,
+      "end": 81130,
+      "speaker": "说话人 2",
+      "lang": "en",
+      "source": "Listen, some one is coming.",
+      "target": ""
+    }
+  ],
+  "es": [
+    {
+      "key": "s1",
+      "start": 2320,
+      "end": 5340,
+      "speaker": "说话人 1",
+      "lang": "en",
+      "source": "Is the last train still here?",
+      "target": "¿Aún está el último tren aquí?"
+    },
+    {
+      "key": "s2",
+      "start": 15830,
+      "end": 20070,
+      "speaker": "说话人 2",
+      "lang": "en",
+      "source": "It left ten minutes ago, where did you find that ticket?",
+      "target": "Se fue hace diez minutos, ¿dónde encontraste ese boleto?"
+    },
+    {
+      "key": "s3",
+      "start": 30910,
+      "end": 34030,
+      "speaker": "说话人 1",
+      "lang": "en",
+      "source": "My mother kept it in a book, looked at the date.",
+      "target": "Mi madre lo guardaba en un libro, revisé la fecha."
+    },
+    {
+      "key": "s4",
+      "start": 47310,
+      "end": 51010,
+      "speaker": "说话人 2",
+      "lang": "en",
+      "source": "This platform closed twenty years ago.",
+      "target": "Esta plataforma cerró hace veinte años."
+    },
+    {
+      "key": "s5",
+      "start": 63340,
+      "end": 65760,
+      "speaker": "说话人 1",
+      "lang": "en",
+      "source": "Then why is the clock still running?",
+      "target": "Pero entonces, ¿por qué sigue funcionando el reloj?"
+    },
+    {
+      "key": "s6",
+      "start": 78710,
+      "end": 81130,
+      "speaker": "说话人 2",
+      "lang": "en",
+      "source": "Listen, some one is coming.",
+      "target": "Escúchame, alguien está viniendo."
+    }
+  ],
+  "ja": [
+    {
+      "key": "s1",
+      "start": 2320,
+      "end": 5340,
+      "speaker": "说话人 1",
+      "lang": "es-MX",
+      "source": "¿Aún está el último tren aquí?",
+      "target": "最後の電車はまだここにありますか？"
+    },
+    {
+      "key": "s2",
+      "start": 15830,
+      "end": 20070,
+      "speaker": "说话人 2",
+      "lang": "es-MX",
+      "source": "Se fue hace diez minutos, ¿dónde encontraste ese boleto?",
+      "target": "10分前には出て行ったのに、そのチケットどこで見つけましたか？"
+    },
+    {
+      "key": "s3",
+      "start": 30910,
+      "end": 34030,
+      "speaker": "说话人 1",
+      "lang": "es-MX",
+      "source": "Mi madre lo guardaba en un libro, revisé la fecha.",
+      "target": "母が本の裏に保管していたので、日付を確認しました。"
+    },
+    {
+      "key": "s4",
+      "start": 47310,
+      "end": 51010,
+      "speaker": "说话人 2",
+      "lang": "es-MX",
+      "source": "Esta plataforma cerró hace veinte años.",
+      "target": "このプラットフォームは20年前に閉鎖されています。"
+    },
+    {
+      "key": "s5",
+      "start": 63340,
+      "end": 65760,
+      "speaker": "说话人 1",
+      "lang": "es-MX",
+      "source": "Pero entonces, ¿por qué sigue funcionando el reloj?",
+      "target": "でも、それなら、なぜ時計が動いているのですか？"
+    },
+    {
+      "key": "s6",
+      "start": 78710,
+      "end": 81130,
+      "speaker": "说话人 2",
+      "lang": "es-MX",
+      "source": "Escúchame, alguien está viniendo.",
+      "target": "聞こえてるよ、誰かが近づいてきている"
+    }
+  ]
+}

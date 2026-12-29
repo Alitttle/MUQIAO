@@ -1,0 +1,18 @@
+PASS 上传原片、英语识别与时间戳转录、六段双人声纹分组、用户确认源语言
+PASS 字幕审核、并发版本检查、SRT/VTT、配音审核、录音与背景音导入、真实烧录及全片解码
+PASS 五平台人工回执、成片审核门禁、上游编辑后历史版本保持一致
+RENDER 1 es-MX 90000
+RENDER 1 pt-BR 90000
+RENDER 1 ja-JP 90000
+RENDER 1 en-US 90000
+RENDER 2 ja-JP 90000
+RENDER 2 es-MX 90000
+RENDER 2 pt-BR 90000
+RENDER 2 en-US 90000
+RENDER 3 es-MX 90000
+RENDER 3 pt-BR 90000
+RENDER 3 ja-JP 90000
+RENDER 3 en-US 90000
+PASS 三集 × 四个 Locale，各自产出可解码的新成片
+PASS 组织文件隔离与只读成员权限
+PASS 无效素材失败定位和有限重试

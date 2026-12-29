@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幕桥 · 从西语字幕到日语成片</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ground:#f7f8fa;--paper:white;--ink:#151d2a;--muted:#536278;--line:#dce2e9;--blue:#214dc1;--radius:14px}
+body,h1,h2,h3,p,figure,ul{margin:0}
+body{background:var(--ground);font:16px/1.68 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+button,a{touch-action:manipulation}
+button,.btn{font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;background:white;color:var(--ink);padding:10px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button[aria-pressed=true],.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button:not([aria-pressed=true]):hover,.btn:not(.primary):hover{background:#e8eef9}
+:focus-visible{outline:3px solid #4684ff;outline-offset:3px}
+.wrap{margin:auto;width:min(1200px,91vw)}
+nav{min-height:78px;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--line)}
+nav a{font-size:14px;color:var(--muted);text-decoration:none}
+nav img{width:167px;height:auto;display:block}
+nav .brand{margin-right:auto}
+.hero{display:grid;grid-template-columns: .92fr 1.2fr;gap:clamp(28px,5vw,76px);padding:60px 0 42px;align-items:center}
+.hero>*,section>*,.case>*{min-width:0}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--blue);letter-spacing:.06em}
+.eyebrow::before{content:"";display:block;width:22px;height:3px;background:currentColor}
+h1{font-size:clamp(36px,4.4vw,67px);line-height:1.19;letter-spacing:-.04em;margin:17px 0 20px}
+p{color:var(--muted)}
+.hero p{font-size:17px;max-width:30em}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px}
+.movie{background:#151a22;color:#fff;border-radius:var(--radius);overflow:hidden}
+video{width:100%;max-width:100%;background:#12171e;display:block}
+#film{aspect-ratio:3/2;object-fit:contain}
+.filmbar{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:16px 20px;flex-wrap:wrap}
+.filmbar>span{font-size:14px;color:#cad3de}
+.filmbar div,.switches,.tabs{display:flex;flex-wrap:wrap;gap:7px}
+.filmbar button{padding:6px 11px;min-height:34px;background:transparent;color:#e7edf6;border-color:#47515d;font-weight:500}
+.filmbar button[aria-pressed=true],.filmbar button:hover{background:white;color:#162333;border-color:white}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);padding:25px 0;margin-bottom:8px}
+.metric{padding-inline:clamp(18px,3.3vw,46px);font-size:14px;color:var(--muted)}
+.metric:first-child{padding-left:0}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric strong{display:block;font-size:clamp(28px,3.2vw,43px);color:var(--ink);line-height:1.2;font-weight:550;letter-spacing:-.02em;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.metric small{color:var(--muted);font-size:.59em;font-weight:500}
+section{padding:52px 0}
+h2{font-size:clamp(26px,3vw,38px);line-height:1.28;letter-spacing:-.03em;margin:10px 0 14px}
+h3{font-size:19px;line-height:1.4}
+.case{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(280px,.8fr);align-items:center;gap:clamp(26px,5vw,70px);border-bottom:1px solid var(--line)}
+#actual{height:clamp(375px,62vh,570px);object-fit:contain;border-radius:12px}
+.dialogue{display:grid;gap:10px;padding:19px 23px;background:white;border-radius:12px;border:1px solid var(--line);margin-block:22px}
+.line{display:grid;grid-template-columns:80px minmax(0,1fr);gap:14px;align-items:baseline;font-size:clamp(17px,1.9vw,23px)}
+.line span{font-size:13px;color:var(--muted);font-weight:550}
+.line strong{font-weight:600;color:#1c46a0}
+.listens{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+audio{max-width:100%;height:40px}
+.fine,figcaption{font-size:14px;color:var(--muted);line-height:1.7}
+figcaption{margin-top:10px}
+
+.comparebar{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin:23px 0 12px}
+.comparebar button{font-size:14px;min-height:40px}
+.switches button[aria-pressed=true]{background:#23334a;border-color:#23334a}
+#compare-box{background:#e6eaf1;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:center;overflow:hidden}
+#shot{display:block;max-width:100%;width:100%;height:auto;object-fit:contain}
+#compare-box.narrow #shot{width:min(390px,100%)}
+#compare-box.narrow{padding:16px}
+#compare-box.narrow #shot{border-radius:7px}
+#caption{margin-top:12px}
+.test{border-top:1px solid var(--line);display:grid;grid-template-columns:.68fr 1fr;gap:clamp(24px,5vw,78px)}
+.test p{margin-bottom:14px}
+.test details{border-bottom:1px solid var(--line);padding-block:16px}
+summary{cursor:pointer;font-size:17px;font-weight:600}
+details p{font-size:15px;margin:12px 0 6px}
+details a{display:inline-block;margin:4px 15px 0 0;font-size:14px}
+footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:20px 0 40px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;padding:34px 0;gap:25px}.hero p{max-width:100%}
+ h1 .break{display:none}h1{line-height:1.23}.case{grid-template-columns:1fr .85fr;gap:24px}.line{grid-template-columns:1fr;gap:2px}
+ .metric{padding-inline:17px}
+ .test{grid-template-columns:1fr}
+}
+@media(max-width:675px){
+ nav{min-height:64px;gap:8px}nav img{width:135px}nav a:not(.btn,.brand){display:none}nav .btn{padding:8px 12px;min-height:38px}
+ .hero p{font-size:15px}.hero{padding:28px 0 22px}.hero .actions{margin-top:18px}
+ h1{font-size:clamp(32px,8.7vw,43px);margin:13px 0 14px}h1 .break{display:block}
+ .filmbar{padding:13px 14px}.filmbar div{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.filmbar button{font-size:13px;padding:6px 0}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px;padding:20px 0}
+ .metric{font-size:13px;padding-inline:12px 0}.metric:nth-child(odd){padding-left:0;border-left:none}
+ section{padding:32px 0}.case{grid-template-columns:1fr}.dialogue{padding:16px}.case .actions{margin-top:16px}
+ .btn,button{padding:9px 11px}.tabs{gap:5px}.tabs button{padding:8px 9px;font-size:13px}
+ #actual{height:470px;max-height:68dvh}.test{gap:10px}.listens{gap:6px}
+ .switches{width:100%}.switches button{flex:1}
+ .test details{padding:13px 0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="验收页导航">
+<a class="brand" href="#top"><img src="screens/logo.png" alt="MUQIAO 幕桥"></a>
+<a href="#trial">实测成片</a><a href="#changes">界面对照</a><a href="#checks">测试记录</a>
+<a href="http://127.0.0.1:8716/" class="btn" target="_blank" rel="noopener">打开本机网站 ↗</a>
+</nav>
+<main id="top">
+<header class="hero">
+<div>
+<div class="eyebrow">毕业设计 · 本机验收</div>
+<h1>从西语字幕，<br class="break">到日语成片</h1>
+<p>切换语言，听同一段对白的四种声音。下方的 90 秒实测片展示了西语改稿、日语转译和配音合成的最终结果。</p>
+<div class="actions">
+<a class="btn primary" href="#trial">看西译日实测 ↓</a><a class="btn" href="http://127.0.0.1:8716/app/?demo=1#/convert" target="_blank" rel="noopener">自己试译 ↗</a>
+</div>
+</div>
+<div class="movie">
+<video id="film" poster="screens/station.jpg" controls playsinline preload="metadata" aria-label="末班站台日语精剪" src="末班站台·日语精剪.mp4"></video>
+<div class="filmbar"><span>《末班站台》 · 00:32</span>
+<div role="group" aria-label="切换精剪语种">
+<button data-lang="es-MX" aria-pressed="false">西班牙语</button>
+<button data-lang="ja-JP" aria-pressed="true">日语</button>
+<button data-lang="en-US" aria-pressed="false">英语</button>
+<button data-lang="pt-BR" aria-pressed="false">葡萄牙语</button>
+</div></div>
+</div>
+</header>
+<div class="metrics">
+<div class="metric"><strong>18 <small>/ 18</small></strong>验收脚本组通过</div>
+<div class="metric"><strong>30 <small>/ 30</small></strong>视频音轨语种相符</div>
+<div class="metric"><strong>124</strong>工作台布局组合</div>
+<div class="metric"><strong>3 <small>集 ×</small> 4 <small>语种</small></strong>重新合成并解码</div>
+</div>
+<section id="trial" class="case">
+<div>
+<div class="eyebrow">01　字幕转译</div>
+<h2>改了一句，怎样确认<br>系统用了新稿？</h2>
+<p>原本的首句在问末班车还在不在。测试时，我们只改了西语版本的第一句，保存为 V2，并从这份稿件一键转为日语。</p>
+<div class="dialogue">
+<div class="line"><span>西语 V2</span><div lang="es-MX">El tren sale mañana.</div></div>
+<div class="line"><span>日语 V2</span><strong lang="ja-JP">明日の列車が発車する。</strong></div>
+</div>
+<p>两份稿件的首句都从 2.500 秒开始。成片中可以听见「明日」，其余五处对白也保留原时间码和角色。拖动播放进度条，可跳到 15.6 秒听下一句。</p>
+<div class="actions"><button id="jump" class="btn primary">播放改写句</button><a class="btn" href="西语转日语实测·来源V2.es-MX.srt" download>西语来源稿</a><a class="btn" href="西语转日语实测.srt" download>日语字幕</a></div>
+<div class="listens"><span class="fine">另试听一句</span><audio controls preload="none" aria-label="日语单句试听" src="日语单句试听.wav"></audio></div>
+</div>
+<figure>
+<video id="actual" src="西语转日语实测.mp4#t=3" preload="metadata" playsinline controls aria-label="九十秒日语实测视频"></video>
+<figcaption>日语审核片 · 01:30　<a href="西语转日语实测.mp4" download>下载 MP4</a></figcaption>
+</figure>
+</section>
+<section id="changes">
+<div class="eyebrow">02　界面与操作</div>
+<h2>把下一步放在手边</h2>
+<p>选择页面，切换改版前后的实际截图。可直接点开大图核对每个控件。</p>
+<div class="comparebar">
+<div class="tabs" role="group" aria-label="选择对照页面">
+<button data-section="text" aria-pressed="true">字幕编辑</button><button data-section="home" aria-pressed="false">官网</button><button data-section="dashboard" aria-pressed="false">工作区总览</button><button data-section="projects" aria-pressed="false">项目</button><button data-section="voice" aria-pressed="false">配音</button><button data-section="make" aria-pressed="false">合成</button>
+</div>
+<div class="switches" role="group" aria-label="切换版本及视口">
+<button data-phase="before" aria-pressed="false">改版前</button><button data-phase="final" aria-pressed="true">改版后</button><button id="phone" aria-pressed="false">手机视口</button>
+</div>
+</div>
+<a id="compare-box" href="screens/final-text-1440.jpg" target="_blank" rel="noopener"><img id="shot" src="screens/final-text-1440.jpg" alt="字幕编辑改版后截图" width="1440" height="900"></a>
+<p id="caption" class="fine" aria-live="polite">字幕编辑　·　改版后　·　1440 px</p>
+<div class="actions"><a class="btn" href="screens/final-convert-1440.jpg" target="_blank">字幕快译</a><a class="btn" href="screens/prepare.jpg" target="_blank">从新项目开始</a><a class="btn" href="screens/japanese.jpg" target="_blank">日语草稿</a><a class="btn" href="screens/listen-mobile.jpg" target="_blank">手机试配</a><a class="btn" href="screens/render-result.jpg" target="_blank">正式审核片</a></div>
+</section>
+<section id="checks" class="test">
+<div>
+<div class="eyebrow">03　复验材料</div><h2>如何复现这次检查</h2>
+<p>本页可以离线播放。要自己走一遍流程，双击毕业设计目录的「启动幕桥.cmd」，打开字幕快译，载入西语样例后点击「一键翻译为日语」。</p>
+<a class="btn primary" href="试译样例.es-MX.srt" download>下载试译样例</a>
+</div>
+<div>
+<details open><summary>语种与视频质量</summary><p>从实际音轨解码后再做语种识别，30 份结果都与目标相符。9 份日语视频涵盖样片、矩阵成片、精剪、整集试配与浏览器实测成片。此项检查只确认语种，译文语义和演员语气需要人工校对。</p><a href="成片音轨复检.json">音轨明细</a><a href="evidence/acceptance.json">12 份成片清单</a><a href="evidence/journey.json">转译过程</a></details>
+<details><summary>编辑器、移动端与长字幕</summary><p>覆盖 320 至 1920 像素共 27 种不同视口宽度，检查了 124 个布局组合，包括 150% 和 200% CSS 缩放、长文本、设置展开、抽屉和对照模式。没有检测到受测模块相互交叠和页面横向溢出。使用 Chrome 模拟视口。</p><a href="evidence/layout.json">逐项测量</a><a href="evidence/first-project.json">空项目流程</a></details>
+<details><summary>完整流程、使用边界与素材</summary><p>测试使用独立数据库、脚本模拟审核与本地发布回执。精剪由原始剧照和 4 张生成分镜剪辑，日语为本机合成。未连接外部发布平台、Muse 或 Gemini。工作台的二维口型为示意实验。</p><a href="验收报告.md">验收报告</a><a href="evidence/summary.json">18 组脚本</a><a href="evidence/translation.txt">版本与权限</a><a href="evidence/PROMPTS.md">分镜提示词</a><a href="evidence/voice-credits.txt">声线说明</a></details>
+</div>
+</section>
+</main>
+<footer><span>MUQIAO 幕桥　/　本机版 · 2026.12.27</span><a href="#top">回到顶部 ↑</a></footer>
+</div>
+<script>
+const get=id=>document.getElementById(id);
+const film=get("film"),actual=get("actual"),box=get("compare-box"),shot=get("shot"),phone=get("phone");
+document.addEventListener("play",e=>{for(const m of document.querySelectorAll("video,audio"))if(m!==e.target)m.pause()},true);
+function select(key,current){
+ for (const b of document.querySelectorAll("[data-"+key+"]")) b.setAttribute("aria-pressed",String(current===b))
+}
+let serial=0;
+for(const b of document.querySelectorAll("[data-lang]"))b.onclick=()=>{
+ if(b.getAttribute("aria-pressed")==="true"){film.play().catch(()=>{});return}
+ const t=film.ended?0:film.currentTime,version=++serial;
+ select("lang",b);
+ film.setAttribute("aria-label","末班站台"+b.innerText+"精剪");
+ film.src=b.dataset.lang==="ja-JP"?"末班站台·日语精剪.mp4":"samples/"+b.dataset.lang+".mp4";
+ film.addEventListener("loadedmetadata",()=>{if(serial===version)film.currentTime=t},{once:true});
+ film.play().catch(()=>{});
+}
+get("jump").onclick=()=>{actual.currentTime=2.4;actual.play().catch(()=>{});actual.scrollIntoView({block:"center"})};
+let phase="final",view="text",width=1440;
+function display(){
+ const path="screens/"+phase+"-"+view+"-"+width+".jpg";
+ const label=document.querySelector('[data-section="'+view+'"]').innerText+"　·　"+(phase==="final"?"改版后":"改版前")+"　·　"+width+" px";
+ shot.src=box.href=path;shot.alt=label;get("caption").textContent=label;box.classList.toggle("narrow",width===390);
+}
+for(const b of document.querySelectorAll("[data-section]"))b.onclick=()=>{select("section",b);view=b.dataset.section;display()};
+for(const b of document.querySelectorAll("[data-phase]"))b.onclick=()=>{select("phase",b);phase=b.dataset.phase;display()};
+phone.onclick=()=>{width=width===390?1440:390;phone.setAttribute("aria-pressed",String(width===390));display()};
+</script>
+</body>
+</html>

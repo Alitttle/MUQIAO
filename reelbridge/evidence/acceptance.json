@@ -1,0 +1,128 @@
+{
+  "checks": [
+    "上传原片、英语识别与时间戳转录、六段双人声纹分组、用户确认源语言",
+    "字幕审核、并发版本检查、SRT/VTT、配音审核、录音与背景音导入、真实烧录及全片解码",
+    "五平台人工回执、成片审核门禁、上游编辑后历史版本保持一致",
+    "三集 × 四个 Locale，各自产出可解码的新成片",
+    "组织文件隔离与只读成员权限",
+    "无效素材失败定位和有限重试"
+  ],
+  "asr": {
+    "language": "en",
+    "confidence": 0.991,
+    "speaker_method": "CAM++ 片段声纹分组",
+    "provider": "faster-whisper / whisper-tiny"
+  },
+  "renders": [
+    {
+      "episode": 1,
+      "locale": "es-MX",
+      "file": "ep01-es-MX.mp4",
+      "duration_ms": 90000,
+      "size": 1256337,
+      "render_seconds": 2.0,
+      "sha256": "fd9c56257e9500fa4367ba7bf7482dd8769dea05e2f3938af96bf681c2214620"
+    },
+    {
+      "episode": 1,
+      "locale": "pt-BR",
+      "file": "ep01-pt-BR.mp4",
+      "duration_ms": 90000,
+      "size": 1153014,
+      "render_seconds": 2.094,
+      "sha256": "54d488380b25113847b749358d065e7cc215858ecf36da0004663bd601d68cda"
+    },
+    {
+      "episode": 1,
+      "locale": "ja-JP",
+      "file": "ep01-ja-JP.mp4",
+      "duration_ms": 90000,
+      "size": 1212790,
+      "render_seconds": 2.219,
+      "sha256": "5ac80412fd9128b172f13bfb276e62515159d32b3db56bd437d21994607cfbdb"
+    },
+    {
+      "episode": 1,
+      "locale": "en-US",
+      "file": "ep01-en-US.mp4",
+      "duration_ms": 90000,
+      "size": 1144808,
+      "render_seconds": 2.0,
+      "sha256": "06f3e8ef19875fff47d8e3574833d65b57cd1f494e65693e5dec885bae6e8a1b"
+    },
+    {
+      "episode": 2,
+      "locale": "ja-JP",
+      "file": "ep02-ja-JP.mp4",
+      "duration_ms": 90000,
+      "size": 1099093,
+      "render_seconds": 1.984,
+      "sha256": "750e833f50e850e3832e94ee078b7dffb515b8360fe376e497da54beaf9be84d"
+    },
+    {
+      "episode": 2,
+      "locale": "es-MX",
+      "file": "ep02-es-MX.mp4",
+      "duration_ms": 90000,
+      "size": 1124973,
+      "render_seconds": 2.0,
+      "sha256": "319b12d64daca846afe7c7d3846ef78bfcc8943a490ef2aab9bdce8d4a813d80"
+    },
+    {
+      "episode": 2,
+      "locale": "pt-BR",
+      "file": "ep02-pt-BR.mp4",
+      "duration_ms": 90000,
+      "size": 1047824,
+      "render_seconds": 1.969,
+      "sha256": "94ef7059940620a09982aa990c83e2d5803d129488cc97b64b3ba40b20aedcb1"
+    },
+    {
+      "episode": 2,
+      "locale": "en-US",
+      "file": "ep02-en-US.mp4",
+      "duration_ms": 90000,
+      "size": 1057698,
+      "render_seconds": 1.89,
+      "sha256": "c0c66ebc25448e15406f397c7b37e9fcb15bf5539454b29e58e96e2927cfe1d1"
+    },
+    {
+      "episode": 3,
+      "locale": "es-MX",
+      "file": "ep03-es-MX.mp4",
+      "duration_ms": 90000,
+      "size": 1163802,
+      "render_seconds": 2.25,
+      "sha256": "6b54af453fe1680004e0abc0775c95406b5c6b4529125744fa772f04cd360b00"
+    },
+    {
+      "episode": 3,
+      "locale": "pt-BR",
+      "file": "ep03-pt-BR.mp4",
+      "duration_ms": 90000,
+      "size": 1159443,
+      "render_seconds": 2.203,
+      "sha256": "745462c56dae4c86213758411f84ce4f9d3f0a885443a9e52ed73d54b52a1825"
+    },
+    {
+      "episode": 3,
+      "locale": "ja-JP",
+      "file": "ep03-ja-JP.mp4",
+      "duration_ms": 90000,
+      "size": 1152816,
+      "render_seconds": 2.234,
+      "sha256": "ca9820b75376b01b062325e53973fac9fb99b2c76d2e321f7d7ed98e3d731117"
+    },
+    {
+      "episode": 3,
+      "locale": "en-US",
+      "file": "ep03-en-US.mp4",
+      "duration_ms": 90000,
+      "size": 1109297,
+      "render_seconds": 1.89,
+      "sha256": "ef97818e084ed330cd914187ae3890725541f682a7c54e3a9e1fb67007a41bf8"
+    }
+  ],
+  "receipt": "本地测试回执",
+  "imported_voice": "合成 WAV 作为录音导入测试夹具"
+}
