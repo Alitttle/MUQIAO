@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>幕桥 MUQIAO · AI 短剧出海本地化</title>
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="review.css" />
+    <script defer src="data.js"></script>
+    <script defer src="review.js"></script>
+    <script defer src="series.js"></script>
+  </head>
+  <body>
+    <a href="#watch" class="skip">跳到短剧播放器</a>
+    <header id="top">
+      <div class="frame bar">
+        <a href="#top" class="brand"
+          ><img src="icon.png" alt="" width="34" height="34" />MUQIAO
+          <span>幕桥</span></a
+        >
+        <nav aria-label="本页导航">
+          <a href="#watch">短剧</a><a href="#screens">界面</a
+          ><a href="#evidence">验证</a>
+        </nav>
+        <span class="offline">离线演示</span>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <video
+          id="heroClip"
+          aria-hidden="true"
+          muted
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          tabindex="-1"
+        ></video>
+        <div class="frame">
+          <p class="eyebrow">AI 短剧出海本地化 <i></i> 全 3 集</p>
+          <h1>末班站台</h1>
+          <p class="lede">
+            车站停运了二十年，站台上的钟却还在走。林夏攥着母亲留下的车票，听见了列车进站的声音。
+          </p>
+          <div class="actions">
+            <a href="#watch" class="pill light" id="startStory"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 4L20 12L6 20Z" fill="currentColor" /></svg
+              >播放第一集 <span>00:36</span></a
+            >
+            <button class="pill" id="openTrailer" aria-haspopup="dialog">
+              看预告片 <span>00:32</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="watch" class="frame part">
+        <div class="chapter">
+          <span>01 / 原创短剧</span><span>三集　·　四种配音</span>
+        </div>
+        <div class="headline">
+          <h2>同一句台词，换种语言听。</h2>
+          <select id="episode" aria-label="选择剧集">
+            <option value="0">第 1 集　遗落的车票</option>
+            <option value="1">第 2 集　失物窗口</option>
+            <option value="2">第 3 集　零点广播</option>
+          </select>
+        </div>
+        <div class="screening theater">
+          <div class="movie">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              id="story"
+              aria-describedby="episodeHelp"
+              aria-label="末班站台正片"
+            ></video>
+            <button id="nextEpisode" hidden>播放下一集 →</button>
+          </div>
+          <div class="dialogue">
+            <div class="line-head">
+              <div
+                id="languages"
+                class="tracks"
+                role="group"
+                aria-label="正片配音与字幕"
+              ></div>
+              <span id="progress">00:00 / 00:36</span>
+            </div>
+            <p class="how" id="episodeHelp">
+              切换配音，重听同一句并观察说话人的口型。<a href="lip-sync.html" id="compareLips">对比同步前后 ↗</a>
+            </p>
+            <div
+              id="dialogues"
+              tabindex="0"
+              role="region"
+              aria-label="逐句播放"
+            ></div>
+            <p id="playIssue" role="alert"></p>
+            <div class="exports story-files">
+              <a id="saveVideo" download>下载本集 MP4 ↓</a>
+              <a id="saveCaptions" download>下载字幕 SRT ↓</a>
+              <a href="voice-credits.html">日语声线授权 ↗</a>
+            </div>
+          </div>
+        </div>
+        <details class="proof" id="translation">
+          <summary>西语字幕一键转日语，查看实际操作结果</summary>
+          <div class="headline">
+            <h3>西语改稿与日语成片</h3>
+            <a class="download" href="delivery-ja.zip" download
+              >下载完整交付包 <span>↓</span></a
+            >
+          </div>
+          <p class="note">
+            测试时将第一集的西语首句改成“列车明天出发”，用来核对翻译、配音和下载的文件是否都用了新稿。上方正片保留原剧情。
+          </p>
+          <div class="screening">
+            <div class="movie">
+              <video
+                id="film"
+                poster="cover.jpg"
+                src="converted-ja.mp4"
+                controls
+                playsinline
+                preload="metadata"
+                aria-label="第 1 集《遗落的车票》日语译制实测，片中已烧录字幕"
+                aria-describedby="filmDesc"
+              ></video>
+            </div>
+            <div class="dialogue">
+              <div class="line-head">
+                <h3>遗落的车票</h3>
+                <span id="clock">00:00 / 00:36</span>
+              </div>
+              <div id="cueList" aria-label="西语原文与日语译文"></div>
+              <p id="filmDesc">
+                点击台词，从对应画面播放。译文与日语配音来自本地制作流程。自动翻译仍需人工校对。
+              </p>
+            </div>
+          </div>
+          <div class="exports">
+            <strong>取走单个文件</strong>
+            <a download href="试译样例.es-MX.srt">西语原稿</a>
+            <a download href="translated-ja.srt">日语 SRT</a>
+            <a download href="translated-ja.vtt">日语 VTT</a>
+            <a download href="dual.srt">日西双语 SRT</a>
+            <a download href="converted-ja.mp4">日语成片 MP4</a>
+          </div>
+        </details>
+      </section>
+
+      <section class="surface" id="screens">
+        <div class="frame part">
+          <div class="chapter">
+            <span>02 / 工作台</span><span>桌面与手机浏览器</span>
+          </div>
+          <div class="headline"><h2>从原片到下载，四步走完。</h2></div>
+          <p class="note">
+            导入视频、校对字幕、试听配音、预览下载。点击下方环节对比改版前后的界面。手机截图使用
+            Chrome 窄屏模拟。
+          </p>
+          <div id="routes" role="group" aria-label="制作环节"></div>
+          <div class="stage">
+            <div class="switches">
+              <div class="pair" role="group" aria-label="改版对照">
+                <button id="before" aria-pressed="false">改版前</button
+                ><button id="after" aria-pressed="true">新版</button>
+              </div>
+              <div class="pair" role="group" aria-label="屏幕宽度">
+                <button id="desktop" aria-pressed="true">桌面</button
+                ><button id="mobile" aria-pressed="false">手机</button>
+              </div>
+            </div>
+            <p id="caption" aria-live="polite"></p>
+            <button id="shot" aria-label="放大当前截图">
+              <img id="photo" alt="" /><span aria-hidden="true"
+                >查看原图 ↗</span
+              >
+            </button>
+          </div>
+          <details class="more">
+            <summary>口型同步、换语言与精细编辑</summary>
+            <div id="tools"></div>
+          </details>
+        </div>
+      </section>
+
+      <section id="start" class="frame part">
+        <div class="chapter">
+          <span>03 / 自己试一次</span><span>本机运行</span>
+        </div>
+        <h2>换成你的短剧试试。</h2>
+        <p class="note">
+          这是离线演示。要实际翻译或配音，请在配置好的电脑上双击「启动幕桥.cmd」，看到官网后再使用下方入口。
+        </p>
+        <div class="paths">
+          <section>
+            <h3>只有字幕</h3>
+            <p>
+              导入
+              SRT、VTT，或者粘贴对白。选好原文和目标语言，翻译后可试听、改稿、下载。没有文件就先试六句西语。
+            </p>
+            <a
+              href="http://127.0.0.1:8716/app/?demo=1#/convert/try"
+              target="_blank"
+              rel="noopener"
+              >用西语样例试译日语 ↗</a
+            >
+          </section>
+          <section>
+            <h3>手上有视频</h3>
+            <p>
+              导入视频后，用「同步口型试播」查看译文效果。在「试听配音」点「试看片段」，可以选人或微调这句口型。确认后合成整集。
+            </p>
+            <a
+              href="http://127.0.0.1:8716/app/?demo=1#/start"
+              target="_blank"
+              rel="noopener"
+              >从视频开始 ↗</a
+            >
+          </section>
+          <section>
+            <h3>先用样片练习</h3>
+            <p>
+              在第一集的日语字幕页点「看四语样片」，听同一句在不同语言里的停顿，切换原画与同步后的口型。
+            </p>
+            <a
+              href="http://127.0.0.1:8716/app/?demo=1#/sample"
+              target="_blank"
+              rel="noopener"
+              >用样片体验 ↗</a
+            >
+          </section>
+        </div>
+        <p class="fine">
+          本机入口会复用当前登录状态，未登录时创建演示工作区。需要跨浏览器保留项目，请先绑定本机账号。
+        </p>
+      </section>
+
+      <section id="evidence" class="frame part">
+        <div class="chapter">
+          <span>04 / 本地验证</span><span id="date"></span>
+        </div>
+        <div class="headline">
+          <h2 id="result">本地验证结果</h2>
+          <a class="download" href="evidence/summary.json">查看原始记录 ↗</a>
+        </div>
+        <p class="note" id="scope"></p>
+        <div class="stats" id="stats"></div>
+        <details id="lipEvidence">
+          <summary>口型和声音对得上吗？</summary>
+          <p class="note" id="lineScope"></p>
+          <p class="note" id="lipScope"></p>
+          <p class="note">同一条配音下，分差越高，音画越匹配。检测步长为 40 毫秒，整片最佳偏移为 0 也可能有个别音节对不准。</p>
+          <p class="note" id="timingCheck"></p>
+          <div id="lipChecks"></div>
+          <div class="exports">
+            <a href="lip-sync.html">用半速对比同一句</a>
+            <a href="evidence/lip-sync.json">查看 SyncNet 检测值</a>
+            <a href="evidence/lip-journey.json">查看工作台试做记录</a>
+            <a href="evidence/studio-alignment.json">查看工作台成片检测</a>
+          </div>
+        </details>
+        <details>
+          <summary>每组执行结果与耗时</summary>
+          <div id="groups"></div>
+        </details>
+        <details>
+          <summary>视频中的语种复核</summary>
+          <p class="note">
+            从 MP4 解码后用 Whisper
+            判断语种。数值表示语种识别置信度，与台词翻译准确率、配音自然度无关。三集四语的重制测试用剧本对齐角色与时间码，保留机器译文。审核操作由测试脚本模拟。
+          </p>
+          <div id="sounds"></div>
+        </details>
+        <details>
+          <summary>交付版本、界面覆盖与验证边界</summary>
+          <p class="note" id="geometry"></p>
+          <p class="note">
+            先生成日语字幕 V2 并合成成片 V1，再新建字幕 V3。此时审核并下载
+            V1，交付包的六个文件仍与 V2 逐句一致。试配不会生成正式配音记录。
+          </p>
+          <p class="note">
+            录音使用模拟音源，未调用个人麦克风。未进行实体手机、多人线上部署或第三方平台发帖测试。自动检查能定位部分风险，无法替代人工审片。
+          </p>
+          <div class="exports">
+            <a href="evidence/approved-script.json">核对原稿</a
+            ><a href="evidence/package-check.json">包内文件</a
+            ><a href="evidence/layout.json">布局数据</a
+            ><a href="evidence/renders.json">重制记录</a
+            ><a href="evidence/audio.json">语种记录</a>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer class="frame">
+      <span>MUQIAO 幕桥　·　毕业设计</span>
+      <a href="voice-credits.html">日语声线授权说明</a>
+      <a href="#top">返回顶部 ↑</a>
+    </footer>
+    <div id="lineReview" hidden role="group" aria-label="逐句复看">
+      <button id="linePlay">暂停</button>
+      <button id="lineAgain">重播这句</button>
+      <button id="lineSlow" aria-pressed="false">半速复看</button>
+      <button id="lineBack">返回列表</button>
+    </div>
+    <dialog id="preview" aria-labelledby="trailerLabel">
+      <div class="zoom-head">
+        <h3 id="trailerLabel">末班站台 · 预告片</h3>
+        <button id="closeTrailer" aria-label="关闭预告片">关闭　×</button>
+      </div>
+      <video
+        id="trailer"
+        controls
+        playsinline
+        preload="none"
+        aria-label="横屏预告片"
+      ></video>
+      <div
+        id="trailerTracks"
+        class="tracks"
+        role="group"
+        aria-label="预告片配音与字幕"
+      ></div>
+      <p id="trailerIssue" role="alert"></p>
+    </dialog>
+    <dialog id="zoom" aria-labelledby="zoomTitle">
+      <div class="zoom-head">
+        <h3 id="zoomTitle"></h3>
+        <button id="close" aria-label="关闭原图">关闭　×</button>
+      </div>
+      <div class="zoom-content"><img id="large" alt="" /></div>
+    </dialog>
+  </body>
+</html>

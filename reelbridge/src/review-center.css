@@ -1,7 +1,7 @@
 .rc-page {
-  --rc-border: #dee4ed;
-  --rc-text: #172238;
-  --rc-muted: #52627a;
+  --rc-border: var(--line);
+  --rc-text: var(--ink);
+  --rc-muted: var(--muted);
   min-width: 0;
   color: var(--rc-text);
 }
@@ -18,6 +18,69 @@
 .rc-quiet,
 .rc-delivery-info p {
   color: var(--rc-muted);
+}
+.rc-page .production-path[data-render] > img {
+  object-position: 50% 32%;
+}
+@container (width > 760px) {
+  .rc-page .production-path[data-render] {
+    min-height: clamp(310px, 52svh, 490px);
+  }
+  .rc-page .production-path[data-render] > img {
+    height: 0;
+    min-height: 100%;
+  }
+}
+@media (max-height: 630px) {
+  @container (max-width: 760px) {
+    .rc-page .production-path[data-render] > img {
+      height: clamp(94px, 21svh, 132px);
+    }
+    .rc-page .production-path[data-render] .actions {
+      margin-top: 14px;
+    }
+  }
+}
+.rc-render-copy {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rc-render-copy small {
+  font-size: var(--app-body);
+}
+.rc-render-copy p {
+  margin: 0;
+}
+.rc-render-copy progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--blue);
+}
+.rc-render-copy h2[role="alert"] {
+  color: var(--error);
+}
+.rc-render-inline {
+  margin: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.rc-render-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 14px 0;
+}
+.rc-render-row .rc-render-copy {
+  flex: 1 1 320px;
+  gap: 6px;
+}
+.rc-render-row .rc-render-copy h2 {
+  font-size: var(--app-body);
+}
+.rc-render-row button {
+  min-height: 40px;
 }
 .rc-tools {
   display: flex;
@@ -39,13 +102,13 @@
 }
 .rc-search {
   min-width: min(250px, 100%);
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--rc-border);
   border-radius: 8px;
   padding: 0 10px;
 }
 .rc-search:focus-within {
-  outline: 2px solid #3867ff;
+  outline: 2px solid var(--blue);
   outline-offset: 1px;
 }
 .rc-page .rc-tools .rc-search input[type="search"] {
@@ -63,14 +126,14 @@
   place-content: center;
   gap: 13px;
   min-height: 210px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--rc-border);
   border-radius: 12px;
   text-align: center;
   padding: 26px;
 }
 .rc-empty > svg {
-  color: #63789b;
+  color: var(--muted);
 }
 .rc-empty .empty {
   background: transparent;
@@ -95,7 +158,7 @@
 .rc-deliveries {
   min-width: 0;
   border: 1px solid var(--rc-border);
-  background: #fff;
+  background: var(--surface);
   border-radius: 12px;
 }
 .rc-queue {
@@ -126,18 +189,18 @@
   white-space: normal;
 }
 .rc-page button.rc-item:hover {
-  background: #f4f6fa;
+  background: var(--field);
 }
 .rc-page button.rc-item.selected {
-  background: #edf2ff;
-  border-color: #c7d5ff;
+  background: var(--soft);
+  border-color: var(--accent-line);
 }
 .rc-item img {
   width: 34px;
   height: 46px;
   object-fit: cover;
   border-radius: 4px;
-  background: #172238;
+  background: #090a0a;
 }
 .rc-item span {
   min-width: 0;
@@ -150,7 +213,7 @@
 }
 .rc-item strong {
   font-size: var(--app-meta);
-  color: #172238;
+  color: var(--ink);
 }
 .rc-item small {
   font-size: var(--app-caption);
@@ -176,14 +239,14 @@
 }
 .rc-heading h2 span,
 .rc-delivery-info h2 span {
-  color: #62738e;
+  color: var(--muted);
   font-size: var(--app-card);
   font-weight: var(--weight-medium);
 }
 .rc-screen {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  background: #172238;
+  background: #090a0a;
   color: white;
 }
 .rc-screen.comparing {
@@ -198,20 +261,20 @@
   width: 100%;
   display: block;
   object-fit: contain;
-  background: #172238;
+  background: #090a0a;
 }
 .rc-screen.comparing video {
   height: clamp(208px, 32vh, 330px);
 }
 .rc-screen small {
   display: block;
-  color: #d9e4fa;
-  background: #212f46;
+  color: var(--ink);
+  background: var(--field);
   padding: 6px 10px;
 }
 .rc-timeline {
-  background: #1c2a41;
-  color: #edf3ff;
+  background: var(--field);
+  color: var(--ink);
   padding: 14px 17px 15px;
 }
 .rc-line-label span,
@@ -229,7 +292,7 @@
   font-variant-numeric: tabular-nums;
 }
 .rc-timeline small {
-  color: #b7c4da;
+  color: var(--muted);
 }
 .rc-timeline input[type="range"] {
   display: block;
@@ -239,26 +302,87 @@
   min-height: 18px;
   box-shadow: none;
   padding: 0;
-  accent-color: #9cafff;
+  accent-color: var(--blue);
   margin: 8px 0 3px;
   cursor: pointer;
 }
 .rc-markers {
   position: relative;
-  height: 12px;
-  margin: 0 7px;
+  height: 34px;
+  margin: 0 17px;
 }
-.rc-markers button {
+.rc-page .rc-markers button {
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  width: 9px;
-  height: 9px;
+  width: 34px;
+  min-width: 0;
+  height: 34px;
   min-height: 0;
   padding: 0;
-  border-radius: 4px;
-  border: 1px solid #dfe8ff;
-  background: #20c7d8;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--blue);
+  border: 0;
+  box-shadow: none;
+}
+.rc-markers button[data-issue="true"] {
+  color: var(--color-warning);
+}
+.rc-markers button span {
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: 30px;
+  height: 30px;
+}
+.rc-markers button span:empty {
+  height: 12px;
+  width: 12px;
+  background: currentColor;
+}
+.rc-page .rc-markers button[aria-expanded="true"] {
+  background: var(--soft);
+  outline: 1px solid currentColor;
+}
+.rc-marker-details {
+  margin: 8px 0 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  max-height: 12rem;
+  overflow: auto;
+  border-radius: var(--radius-control);
+}
+.rc-marker-details button {
+  border: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: flex-start;
+  padding: 10px 12px;
+  text-align: left;
+  min-width: 0;
+  min-height: 42px;
+  line-height: 1.55;
+  font-size: var(--app-body);
+  white-space: normal;
+}
+.rc-marker-details b {
+  color: var(--blue);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.rc-marker-details span {
+  min-width: 0;
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
 }
 .rc-versions {
   display: flex;
@@ -268,14 +392,14 @@
   margin-top: 9px;
 }
 .rc-versions label {
-  color: #e3eafe;
+  color: var(--ink);
   font-size: var(--app-body);
 }
 .rc-versions select {
   font-size: var(--app-form);
-  background: #293b57;
-  border-color: #4c617e;
-  color: #fff;
+  background: var(--surface);
+  border-color: var(--control-line);
+  color: var(--ink);
   padding: 4px 7px;
   min-height: 30px;
 }
@@ -309,7 +433,7 @@
 .rc-foot a,
 .rc-downloads a {
   font-size: var(--app-meta);
-  color: #294fc4;
+  color: var(--blue);
   text-decoration: none;
 }
 .rc-foot a:hover,
@@ -346,8 +470,8 @@
   font-size: var(--app-button);
 }
 .rc-page .rc-tabs button[aria-pressed="true"] {
-  color: #264bbb;
-  border-bottom-color: #3867ff;
+  color: var(--blue);
+  border-bottom-color: var(--blue);
 }
 .rc-note-list {
   max-height: 310px;
@@ -376,8 +500,8 @@
   margin: 3px 0;
 }
 .rc-page button.rc-time {
-  color: #214ab4;
-  background: #edf2ff;
+  color: var(--blue);
+  background: var(--soft);
   border: 0;
   min-height: 26px;
   padding: 2px 6px;
@@ -386,13 +510,13 @@
 }
 .rc-page button.rc-resolve {
   margin-top: 6px;
-  color: #355c55;
+  color: var(--green);
   font-size: var(--app-button);
   padding: 3px 7px;
   min-height: 29px;
 }
 .rc-resolved {
-  color: #197453 !important;
+  color: var(--green) !important;
 }
 .rc-note-trigger {
   width: 100%;
@@ -452,7 +576,7 @@
   height: 70px;
   object-fit: cover;
   border-radius: 5px;
-  background: #172238;
+  background: #090a0a;
 }
 .rc-delivery-info {
   min-width: 0;
@@ -476,7 +600,7 @@
   position: relative;
 }
 .rc-downloads details > div {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--rc-border);
   border-radius: 7px;
   padding: 10px;
@@ -488,7 +612,7 @@
   z-index: 2;
 }
 .rc-downloads summary {
-  color: #294fc4;
+  color: var(--blue);
 }
 @media (max-width: 1200px) {
   .rc-layout {

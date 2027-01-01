@@ -15,7 +15,22 @@ export type Project = {
   archived: boolean;
   created: number;
 };
+export type LipTarget = "auto" | "left" | "center" | "right" | "skip";
+export type LipReport = {
+  state: "applied" | "partial" | "skipped";
+  engine: string;
+  segments: number;
+  total: number;
+  frames: number;
+  fps: number;
+  planned: number;
+  skipped: Record<string, string>;
+  delay_ms?: Record<string, number>;
+  partial?: Record<string, { first: number; preserved: number }>;
+  ranges: { key: string; start: number; end: number }[];
+};
 export type Metadata = {
+  lip_sync?: LipReport;
   duration?: number;
   width?: number;
   height?: number;
@@ -39,7 +54,9 @@ export type Episode = {
   bytes: number;
   filename: string;
   sample: boolean;
+  transcript_count: number;
   detection: {
+    subtitle_language?: string;
     language?: string;
     confidence?: number;
     provider?: string;
@@ -54,6 +71,12 @@ export type Loc = {
   version: number;
   latest: string | null;
   complete: boolean;
+  review: string | null;
+  script_language: string | null;
+  segments: number;
+  recorded: number;
+  pending_takes: number;
+  approved_takes: number;
 };
 export type Cue = {
   key: string;
@@ -98,6 +121,7 @@ export type StudioData = {
   takes: Take[];
 };
 export type Job = {
+  lip_sync?: boolean;
   id: string;
   base: string | null;
   episode: string;
@@ -110,7 +134,13 @@ export type Job = {
   provider: string | null;
   created: number;
   elapsed: number | null;
-  result: Record<string, unknown>;
+  result: Record<string, unknown> & {
+    progress?: {
+      phase: "scan" | "load" | "sync" | "compose";
+      done: number;
+      total: number;
+    };
+  };
 };
 export type Master = {
   id: string;
@@ -123,6 +153,9 @@ export type Master = {
   created: number;
   manifest: {
     qc: Metadata;
+    lip_targets?: Record<string, LipTarget>;
+    lip_delays?: Record<string, number>;
+    quality?: "preview" | "standard" | "high";
     subtitle_version: number;
     takes: Record<string, string>;
     background: string | null;
@@ -152,7 +185,9 @@ export type Audit = {
   created: number;
 };
 export type Workspace = {
+  sample_edition?: string;
   context_mt?: boolean;
+  lip_sync?: { available: boolean; reason: string; engine: string };
   user: Person;
   organization: string;
   job_counts: Record<string, number>;
@@ -180,8 +215,18 @@ export type Workspace = {
     created: number;
   }[];
   audit: Audit[];
-  backgrounds: { id: string; project: string; name: string }[];
+  backgrounds: {
+    id: string;
+    project: string;
+    name: string;
+    sample?: boolean;
+  }[];
 };
+export function sampleBed(w: Workspace, ep?: Episode) {
+  return ep?.sample
+    ? w.backgrounds.find((a) => a.project === ep.project && a.sample)?.id
+    : undefined;
+}
 export type Config = {
   email_verified: boolean;
   members: Person[];
@@ -190,6 +235,7 @@ export type Config = {
   translation: string[];
   ollama: string;
   neural: string[];
+  cast: string[];
   japanese_tts: boolean;
   multilingual: boolean;
   context_mt: boolean;
@@ -217,6 +263,27 @@ export const langs: Record<string, string> = {
   mixed: "混合语言",
   und: "未确定",
 };
+export function lipProgress(job?: Job) {
+  if (!job?.lip_sync || job.state !== "running") return "";
+  const step = job.result.progress;
+  switch (step?.phase) {
+    case "scan":
+      return (
+        "正在定位说话人 · " +
+        Math.round((step.done * 100) / Math.max(1, step.total)) +
+        "%"
+      );
+    case "load":
+      return "正在加载口型模型";
+    case "sync":
+      return "正在同步口型 · " + step.done + " / " + step.total + " 帧";
+    case "compose":
+      return "正在写入字幕和音轨";
+    default:
+      return "正在准备配音和画面";
+  }
+}
+
 export const kinds: Record<string, string> = {
   inspect: "媒体检测",
   asr: "语言识别与转录",
@@ -289,8 +356,12 @@ export async function api<T>(
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new Error("本机服务暂时无法连接。请检查启动窗口，连接恢复后再试。");
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => {
+    throw new Error("服务返回异常（" + res.status + "），请稍后重试。");
+  });
   if (!res.ok) throw new ApiError(res.status, message(data, res.status));
   return data;
 }
@@ -320,16 +391,54 @@ export function upload<T>(
     req.send(form);
   });
 }
-export function suspectTranslation(cues: Cue[], locale: string): number {
-  if (locale !== "ja-JP") return -1;
+// A lightweight script check, shared in behaviour with providers.validate_translation.
+// Single names and abbreviations can legitimately appear inside a Japanese script.
+const foreignPhrases = new Set([
+  "hello",
+  "thank you",
+  "thank you very much",
+  "thanks",
+  "goodbye",
+  "good morning",
+  "good night",
+  "how are you",
+  "i love you",
+  "please wait",
+  "no problem",
+  "hola",
+  "muchas gracias",
+  "gracias",
+  "buenos días",
+  "buenas noches",
+  "cómo estás",
+  "obrigada",
+  "obrigado",
+  "bom dia",
+  "boa noite",
+  "merci",
+  "bonjour",
+]);
+export function suspectTranslations(cues: Cue[], locale: string) {
+  const indices = new Set<number>();
+  if (locale !== "ja-JP") return indices;
   const japanese = /[ぁ-ゖァ-ヺ一-鿿々ｦ-ﾟ]/;
   const hasJapanese = cues.some((c) => japanese.test(c.target));
-  return cues.findIndex(
-    ({ target }) =>
-      !japanese.test(target) &&
-      /[A-Za-zÀ-ÿ]/.test(target) &&
-      (!hasJapanese || (target.match(/[A-Za-zÀ-ÿ]+/g) || []).length >= 4),
-  );
+  cues.forEach(({ target }, index) => {
+    if (japanese.test(target)) return;
+    const terms = target.toLowerCase().match(/[a-zà-ÿ]+/g) ?? [];
+    if (
+      (terms.length &&
+        (!hasJapanese ||
+          terms.length >= 4 ||
+          foreignPhrases.has(terms.join(" ")))) ||
+      /[가-힣А-Яа-я]/.test(target)
+    )
+      indices.add(index);
+  });
+  return indices;
+}
+export function suspectTranslation(cues: Cue[], locale: string): number {
+  return suspectTranslations(cues, locale).values().next().value ?? -1;
 }
 export function parseSubs(raw: string, lang: string): Cue[] {
   const blocks = raw
@@ -344,7 +453,7 @@ export function parseSubs(raw: string, lang: string): Cue[] {
     "&gt;": ">",
   };
   const times =
-    /^((?:\d{2,}:)?[0-5]\d:[0-5]\d[.,]\d{3})[ \t]+-->[ \t]+((?:\d{2,}:)?[0-5]\d:[0-5]\d[.,]\d{3})(?:[ \t]+.*)?$/;
+    /^((?:\d{2,}:)?[0-5]\d:[0-5]\d[.,]\d{3})[ \t]*-->[ \t]*((?:\d{2,}:)?[0-5]\d:[0-5]\d[.,]\d{3})(?:[ \t]+.*)?$/;
   const stamp = (s: string) =>
     Math.round(
       s
@@ -353,8 +462,59 @@ export function parseSubs(raw: string, lang: string): Cue[] {
         .reduce((total, part) => total * 60 + Number(part), 0) * 1000,
     );
   const cues: Cue[] = [];
-  for (const block of vtt ? blocks.slice(1) : blocks) {
-    const lines = block.split("\n");
+  if (vtt && blocks[0].includes("-->"))
+    throw Error("WEBVTT 文件头后需要留一个空行，再写第一段字幕。");
+  // Some SRT tools omit the blank line between numbered entries. A second
+  // timestamp must never disappear into a line of dialogue. Only consume a
+  // numeric cue ID when it follows the previous ID and leaves text behind.
+  function* entries() {
+    for (const block of vtt ? blocks.slice(1) : blocks) {
+      const lines = block.split("\n");
+      if (vtt) {
+        yield lines;
+        continue;
+      }
+      let start = 0,
+        clock = -1;
+      for (const [index, rawLine] of lines.entries()) {
+        if (!rawLine.includes("-->")) continue;
+        const line = rawLine.trim();
+        if (!times.test(line)) {
+          if (clock >= 0 && /^\d+:\d+/.test(line))
+            throw Error(
+              "第 " +
+                (cues.length + 2) +
+                " 段时间码格式无效，请核对起止时间和空行。",
+            );
+          continue;
+        }
+        if (clock >= 0) {
+          const possible = lines[index - 1].trim();
+          let end = index;
+          if (index > clock + 2 && /^\d+$/.test(possible)) {
+            const prior = lines[start].trim();
+            if (
+              clock === start + 1 &&
+              /^\d+$/.test(prior) &&
+              Number(possible) === Number(prior) + 1
+            )
+              end--;
+            else
+              throw Error(
+                "第 " +
+                  (cues.length + 2) +
+                  " 段前缺少空行，无法区分字幕序号和数字对白。",
+              );
+          }
+          yield lines.slice(start, end);
+          start = end;
+        }
+        clock = index;
+      }
+      yield lines.slice(start);
+    }
+  }
+  for (const lines of entries()) {
     if (
       vtt &&
       (/^NOTE(?:[ \t]|$)/.test(lines[0]) ||
@@ -362,10 +522,23 @@ export function parseSubs(raw: string, lang: string): Cue[] {
     )
       continue;
     const i = lines[0].includes("-->") ? 0 : 1;
-    if (!lines[i]?.includes("-->")) throw new Error("无法识别字幕时间行。");
+    if (!lines[i]?.includes("-->"))
+      throw new Error("无法识别第 " + (cues.length + 1) + " 段的字幕时间行。");
     const m = lines[i].trim().match(times);
-    if (!m || (vtt && (m[1].includes(",") || m[2].includes(","))))
-      throw new Error("时间码格式无效。");
+    if (
+      !m ||
+      (vtt &&
+        (m[1].includes(",") ||
+          m[2].includes(",") ||
+          !/[ \t]-->[ \t]/.test(lines[i])))
+    )
+      throw new Error("第 " + (cues.length + 1) + " 段时间码格式无效。");
+    if (vtt && lines.slice(i + 1).some((line) => line.includes("-->")))
+      throw Error(
+        "第 " +
+          (cues.length + 1) +
+          " 段文字中出现时间行。请在相邻的 VTT 字幕间留一个空行。",
+      );
     const start = stamp(m[1]),
       end = stamp(m[2]);
     if (
@@ -381,7 +554,8 @@ export function parseSubs(raw: string, lang: string): Cue[] {
       : payload
           .replace(/<\/?(?:b|i|u|s|font)(?:\s[^>]*)?>/gi, "")
           .replace(/&(?:amp|lt|gt);/g, (entity) => srtEntities[entity]);
-    if (!text.trim()) throw new Error("字幕片段缺少文字。");
+    if (!text.trim())
+      throw new Error("第 " + (cues.length + 1) + " 段字幕缺少文字。");
     if (text.trim().length > 1000)
       throw new Error(
         "第 " + (cues.length + 1) + " 段超过 1,000 个字符，请按句拆分。",

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { DraftDub } from "./DraftDub";
+import { preciseTime } from "./cueTiming";
+import { PreviewTransport } from "./PreviewTransport";
+import { DraftDub, fitsDubPreview } from "./DraftDub";
 import {
   AudioLines,
   Captions,
@@ -21,9 +23,11 @@ import {
 export function StudioPreview({
   ep,
   previewId,
+  canSync,
   locale,
   masters,
   revisionId,
+  editing,
   cues,
   takes,
   active,
@@ -35,9 +39,11 @@ export function StudioPreview({
 }: {
   ep: Episode;
   previewId?: string;
+  canSync?: boolean;
   locale: string;
   masters: Master[];
   revisionId?: string;
+  editing: boolean;
   cues: Cue[];
   takes: Take[];
   active: number;
@@ -53,13 +59,12 @@ export function StudioPreview({
   const [asset, setAsset] = useState(
     masters.find((m) => m.revision === revisionId)?.asset || "",
   );
+  const player = useRef<HTMLDivElement>(null);
+  const [loop, setLoop] = useState(false);
   const [showCaptions, setShowCaptions] = useState(true);
   const [mediaError, setMediaError] = useState("");
   const [auditionId, setAuditionId] = useState("");
-  const draftAllowed =
-    previewId &&
-    cues.length <= 120 &&
-    cues.reduce((n, c) => n + c.target.length, 0) <= 5000;
+  const draftAllowed = previewId && fitsDubPreview(cues);
   const audioPlayer = useRef<HTMLAudioElement>(null);
   const partner = useRef<HTMLVideoElement>(null);
   const restore = useRef<number | null>(null);
@@ -69,7 +74,8 @@ export function StudioPreview({
     url: fileUrl(m.asset),
     label: "成片 V" + m.number + " · 字幕 V" + m.manifest.subtitle_version,
   }));
-  if (ep.sample)
+  // Legacy sample timelines have different cuts and keep their own masters.
+  if (ep.sample && ep.filename === `motion-ep${ep.number}.mp4`)
     choices.push({
       id: "example",
       url: apiRoot + "/examples/" + ep.number + "/" + locale,
@@ -80,6 +86,24 @@ export function StudioPreview({
   const localized = mode === "localized" && !!selected;
   const source = localized ? selected.url : fileUrl(ep.original);
   const total = ep.meta.duration || 0;
+  // The transport remains a full-film scrubber. The lower timeline zooms
+  // around the playhead and follows it only when it leaves the current span.
+  const [zoom, setZoom] = useState(0);
+  const [anchor, setAnchor] = useState(0);
+  const span = zoom ? Math.min(zoom, total) : total;
+  const centered = Math.max(
+    0,
+    Math.min(total - span, position - Math.floor(span / 2)),
+  );
+  const from = !zoom
+    ? 0
+    : position < anchor || position > anchor + span
+      ? centered
+      : Math.min(anchor, total - span);
+  const until = from + span;
+  useEffect(() => {
+    if (anchor !== from) setAnchor(from);
+  }, [anchor, from]);
   const spoken = cues.find((c) => c.start <= position && position < c.end);
   const audition = takes.find(
     (t) => t.id === auditionId && t.cue === cues[active]?.key,
@@ -90,6 +114,19 @@ export function StudioPreview({
   const recorded = new Map<string, number>();
   for (const take of takes)
     recorded.set(take.cue, (recorded.get(take.cue) ?? 0) + 1);
+  function togglePlayback() {
+    const media = video.current;
+    if (!media) return;
+    if (!media.paused) {
+      media.pause();
+      return;
+    }
+    setMediaError("");
+    void media.play().catch((error) => {
+      if (error?.name !== "AbortError")
+        setMediaError("无法播放当前视频，请确认素材可用后重试。");
+    });
+  }
   function prepareSwitch(nextSource: string) {
     video.current?.pause();
     if (video.current && nextSource !== source)
@@ -112,6 +149,17 @@ export function StudioPreview({
     );
     setMode(next);
   }
+  // Burned-in subtitles cannot reflect a draft. Switch once on first edit,
+  // leaving the comparison buttons available if the editor wants to look back.
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (editing && !wasEditing.current && localized) {
+      changeMode("original");
+      setShowCaptions(true);
+    }
+    wasEditing.current = editing;
+  }, [editing, localized]);
+
   function track(audio: boolean) {
     return (
       <div className="rb-track">
@@ -123,9 +171,9 @@ export function StudioPreview({
           {cues.map((cue, i) => {
             const count = recorded.get(cue.key) ?? 0;
             if (audio && !count) return null;
-            const start = Math.max(0, Math.min(total, cue.start));
-            const width = Math.max(0, Math.min(total, cue.end) - start);
-            if (!total || !width) return null;
+            const start = Math.max(from, cue.start);
+            const width = Math.max(0, Math.min(until, cue.end) - start);
+            if (!span || !width) return null;
             return (
               <button
                 key={cue.key}
@@ -144,13 +192,14 @@ export function StudioPreview({
                 aria-pressed={i === active}
                 className={audio ? "rb-audio-block" : "rb-sub-block"}
                 style={{
-                  left: (start / total) * 100 + "%",
-                  width: (width / total) * 100 + "%",
+                  left: ((start - from) / span) * 100 + "%",
+                  width: (width / span) * 100 + "%",
                 }}
                 onClick={() => {
+                  video.current?.pause();
+                  setLoop(false);
                   pick(i);
                   if (!audio) return;
-                  video.current?.pause();
                   const take =
                     takes.find((t) => t.cue === cue.key && t.approved) ??
                     takes.find((t) => t.cue === cue.key);
@@ -167,7 +216,12 @@ export function StudioPreview({
             <i
               aria-hidden="true"
               className="rb-playhead"
-              style={{ left: Math.min((position / total) * 100, 100) + "%" }}
+              style={{
+                left:
+                  "min(calc(100% - 2px)," +
+                  Math.max(0, ((position - from) / span) * 100) +
+                  "%)",
+              }}
             />
           )}
         </div>
@@ -183,7 +237,14 @@ export function StudioPreview({
             片段预览
           </h2>
           {draftAllowed && previewId ? (
-            <DraftDub lid={previewId} locale={locale} cues={cues} />
+            <DraftDub
+              key={previewId}
+              episode={ep}
+              lid={previewId}
+              locale={locale}
+              cues={cues}
+              canSync={canSync}
+            />
           ) : (
             <small>
               {ep.meta.width && ep.meta.height
@@ -243,73 +304,92 @@ export function StudioPreview({
             </select>
           )}
         </div>
-        <div className={"rb-screens" + (paired ? " rb-two" : "")}>
-          <div className="video-well">
-            <video
-              ref={video}
-              controls
-              playsInline
-              preload="metadata"
-              src={source}
-              poster={!localized && ep.poster ? fileUrl(ep.poster) : undefined}
-              aria-label={localized ? "本地化成片预览" : "原片视频预览"}
-              onError={() =>
-                setMediaError("视频读取失败，请检查素材或切换版本。")
-              }
-              onLoadedMetadata={(e) => {
-                const a = e.currentTarget;
-                if (firstLoad.current && restore.current === null)
-                  restore.current = (cues[active]?.start ?? 0) / 1000;
-                firstLoad.current = false;
-                if (restore.current !== null) {
-                  a.currentTime = Math.min(
-                    restore.current,
-                    a.duration || restore.current,
-                  );
-                  restore.current = null;
-                }
-                follow(Math.round(a.currentTime * 1000), false);
-                syncPartner(true);
-              }}
-              onPlay={() => {
-                audioPlayer.current?.pause();
-                syncPartner(true);
-              }}
-              onPause={() => syncPartner(true)}
-              onSeeked={() => syncPartner(true)}
-              onRateChange={() => syncPartner(true)}
-              onTimeUpdate={(e) => {
-                if (restore.current !== null) return;
-                follow(
-                  Math.round(e.currentTarget.currentTime * 1000),
-                  !e.currentTarget.paused,
-                );
-                syncPartner();
-              }}
-            />
-            {showCaptions && !localized && spoken && (
-              <div className="overlay-caption">
-                {spoken.target || "原文 · " + spoken.source}
-              </div>
-            )}
-            {paired && <span className="rb-screen-label">原片 · 主声轨</span>}
-          </div>
-          {paired && (
+        <div className="rb-player" ref={player}>
+          <div className={"rb-screens" + (paired ? " rb-two" : "")}>
             <div className="video-well">
               <video
-                ref={partner}
-                aria-label="同步成片画面"
-                muted
+                ref={video}
+                onClick={togglePlayback}
                 playsInline
-                preload="auto"
-                src={selected.url}
-                onLoadedData={() => syncPartner(true)}
-                onError={() => setMediaError("对照成片读取失败，请切换版本。")}
+                preload="metadata"
+                src={source}
+                poster={
+                  !localized && ep.poster ? fileUrl(ep.poster) : undefined
+                }
+                aria-label={localized ? "本地化成片预览" : "原片视频预览"}
+                onError={() =>
+                  setMediaError("视频读取失败，请检查素材或切换版本。")
+                }
+                onLoadedMetadata={(e) => {
+                  const a = e.currentTarget;
+                  if (firstLoad.current && restore.current === null)
+                    restore.current = (cues[active]?.start ?? 0) / 1000;
+                  firstLoad.current = false;
+                  if (restore.current !== null) {
+                    a.currentTime = Math.min(
+                      restore.current,
+                      a.duration || restore.current,
+                    );
+                    restore.current = null;
+                  }
+                  follow(Math.round(a.currentTime * 1000), false);
+                  syncPartner(true);
+                }}
+                onPlay={() => {
+                  audioPlayer.current?.pause();
+                  syncPartner(true);
+                }}
+                onPause={() => syncPartner(true)}
+                onSeeked={() => syncPartner(true)}
+                onRateChange={() => syncPartner(true)}
+                onTimeUpdate={(e) => {
+                  if (restore.current !== null) return;
+                  follow(
+                    Math.round(e.currentTarget.currentTime * 1000),
+                    !e.currentTarget.paused && !loop,
+                  );
+                  syncPartner();
+                }}
               />
-              <span className="rb-screen-label">{selected.label} · 静音</span>
+              {showCaptions && !localized && spoken && (
+                <div className="overlay-caption">
+                  {spoken.target || "原文 · " + spoken.source}
+                </div>
+              )}
+              {paired && <span className="rb-screen-label">原片 · 主声轨</span>}
             </div>
-          )}
+            {paired && (
+              <div className="video-well">
+                <video
+                  ref={partner}
+                  aria-label="同步成片画面"
+                  muted
+                  playsInline
+                  preload="auto"
+                  src={selected.url}
+                  onLoadedData={() => syncPartner(true)}
+                  onError={() =>
+                    setMediaError("对照成片读取失败，请切换版本。")
+                  }
+                />
+                <span className="rb-screen-label">{selected.label} · 静音</span>
+              </div>
+            )}
+          </div>
+          <PreviewTransport
+            video={video}
+            player={player}
+            cue={cues[active]}
+            position={position}
+            total={total}
+            loop={loop}
+            changeLoop={setLoop}
+            seek={seek}
+            toggle={togglePlayback}
+            onError={setMediaError}
+          />
         </div>
+        <div data-notice-slot />
         <div className="rb-monitor-meta">
           <span>
             {localized
@@ -363,6 +443,16 @@ export function StudioPreview({
                       "音轨。"}
           </p>
         )}
+        <button
+          className="rb-phone-jump text-button"
+          onClick={() =>
+            document
+              .querySelector(".edit-panel")
+              ?.scrollIntoView({ block: "start" })
+          }
+        >
+          回到当前对白
+        </button>
         {mediaError && (
           <p role="alert" className="rb-inline-error">
             {mediaError}
@@ -376,22 +466,61 @@ export function StudioPreview({
             剪辑时间线
           </h3>
           <output>
-            {duration(position)} <span>/ {duration(total)}</span>
+            {preciseTime(position)} <span>/ {duration(total)}</span>
           </output>
+          {total > 5000 && (
+            <label className="mq-track-scale">
+              范围
+              <select
+                aria-label="时间轴显示范围"
+                value={zoom}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  setZoom(value);
+                  setAnchor(
+                    value
+                      ? Math.max(
+                          0,
+                          Math.min(total - value, position - value / 2),
+                        )
+                      : 0,
+                  );
+                }}
+              >
+                <option value="0">全片</option>
+                {[30000, 10000, 5000]
+                  .filter((ms) => ms < total)
+                  .map((ms) => (
+                    <option key={ms} value={ms}>
+                      {ms / 1000} 秒
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
         </header>
         <input
           aria-label="预览播放位置（秒）"
           type="range"
-          min="0"
-          max={total / 1000}
-          step="0.01"
+          min={from / 1000}
+          max={until / 1000}
+          step={zoom ? ".001" : ".01"}
           value={Math.min(position, total) / 1000}
+          aria-valuetext={preciseTime(position)}
           disabled={!total}
-          onChange={(e) => seek(Math.round(Number(e.target.value) * 1000))}
+          onChange={(e) => {
+            setLoop(false);
+            video.current?.pause();
+            seek(Math.round(Number(e.target.value) * 1000));
+          }}
         />
         <div className="rb-ruler" aria-hidden="true">
           {[0, 0.25, 0.5, 0.75, 1].map((n) => (
-            <span key={n}>{duration(total * n)}</span>
+            <span key={n}>
+              {zoom
+                ? preciseTime(Math.round(from + span * n))
+                : duration(total * n)}
+            </span>
           ))}
         </div>
         {track(false)}

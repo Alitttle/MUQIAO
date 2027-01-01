@@ -1,15 +1,137 @@
 // Website and account translations in es-MX, pt-BR, ja-JP order.
 export const messages = {
+  "Open studio": ["Abrir estudio", "Abrir estúdio", "制作画面へ"],
+  "Choose an episode": [
+    "Elegir episodio",
+    "Escolher episódio",
+    "エピソードを選択",
+  ],
+  Trailer: ["Avance", "Prévia", "予告編"],
+  "Play episode": ["Ver episodio", "Assistir episódio", "本編を再生"],
+  "Edit the first episode": [
+    "Editar el primer episodio",
+    "Editar o primeiro episódio",
+    "第1話を編集",
+  ],
+  "The Lost Ticket": [
+    "El boleto perdido",
+    "A passagem perdida",
+    "忘れられた切符",
+  ],
+  "Lost and Found": ["Objetos perdidos", "Achados e perdidos", "忘れ物窓口"],
+  "Midnight Broadcast": [
+    "El anuncio de medianoche",
+    "O anúncio da meia-noite",
+    "午前零時の放送",
+  ],
+  "Import video": ["Importar video", "Importar vídeo", "動画を読み込む"],
+  "Choose a language. Add your subtitles with the video or let the studio transcribe the dialogue.":
+    [
+      "Elige el idioma. Importa tus subtítulos con el video o deja que el sistema transcriba los diálogos.",
+      "Escolha um idioma. Envie as legendas junto com o vídeo ou deixe o sistema transcrever as falas.",
+      "言語を選びます。字幕があれば動画と一緒に読み込み、なければ音声から自動で書き起こせます。",
+    ],
+  "Check subtitles": ["Revisar subtítulos", "Revisar legendas", "字幕を確認"],
+  "Play the original line by clicking its timecode. Edit the translation in place or download the subtitles now.":
+    [
+      "Haz clic en el tiempo para oír la frase original. Corrige la traducción o descarga los subtítulos.",
+      "Clique no tempo para ouvir a fala original. Edite a tradução ou baixe as legendas agora.",
+      "タイムコードを押して原音を聞き、訳文を直接修正します。字幕だけならここでダウンロードできます。",
+    ],
+  "Listen to voices": ["Escuchar doblaje", "Ouvir dublagem", "吹き替えを試聴"],
+  "Listen to the dub and preview a line before and after lip sync. Choose the speaker when several people are on screen.":
+    [
+      "Escucha el doblaje y compara una frase antes y después de sincronizar los labios. Si aparecen varias personas, elige quién habla.",
+      "Ouça a dublagem e compare uma fala antes e depois da sincronização labial. Se houver várias pessoas em cena, escolha quem fala.",
+      "吹き替えを試聴し、セリフごとにリップシンクの前後を見比べられます。複数人が映る場面では話者を選べます。",
+    ],
+  "Preview and download": [
+    "Ver y descargar",
+    "Ver e baixar",
+    "プレビューと保存",
+  ],
+  "Check the picture, sound and captions. After approval, download the video or the package with subtitles and voice tracks.":
+    [
+      "Revisa imagen, sonido y subtítulos. Tras la aprobación, descarga el video o el paquete con subtítulos y voces.",
+      "Confira a imagem, o som e as legendas. Após a aprovação, baixe o vídeo ou o pacote com legendas e vozes.",
+      "映像、音声、字幕を確認します。承認後、完成動画または字幕と音声を含む一式をダウンロードできます。",
+    ],
+  "Japanese voice license": [
+    "Licencia de voz japonesa",
+    "Licença da voz japonesa",
+    "日本語音声のライセンス",
+  ],
+  "Show password": ["Mostrar contraseña", "Mostrar senha", "パスワードを表示"],
+  "Hide password": ["Ocultar contraseña", "Ocultar senha", "パスワードを隠す"],
+  "Show both passwords": [
+    "Mostrar las dos contraseñas",
+    "Mostrar as duas senhas",
+    "両方のパスワードを表示",
+  ],
+  "Hide both passwords": [
+    "Ocultar las dos contraseñas",
+    "Ocultar as duas senhas",
+    "両方のパスワードを隠す",
+  ],
+  "Open a verification message": [
+    "Abrir un mensaje de verificación",
+    "Abrir mensagem de verificação",
+    "確認メールを開く",
+  ],
+  "Open a reset message": [
+    "Abrir el mensaje de restablecimiento",
+    "Abrir mensagem de redefinição",
+    "再設定メールを開く",
+  ],
+  "Choose the latest .txt message for this address. Only the link is used, on this device.":
+    [
+      "Selecciona el archivo .txt más reciente de esta dirección. Solo se usa el enlace en este dispositivo.",
+      "Selecione a mensagem .txt mais recente deste endereço. Apenas o link é usado neste dispositivo.",
+      "このアドレス宛ての最新の .txt を選んでください。この端末でリンクのみを使用します。",
+    ],
+  "This message doesn’t match the request. Select the latest message for the right address and action.":
+    [
+      "Este mensaje no coincide. Elige el más reciente para el correo y la acción correctos.",
+      "A mensagem não corresponde à solicitação. Selecione a mais recente para o endereço e a ação corretos.",
+      "このメールは申請と一致しません。宛先と手続きが一致する最新のメールを選んでください。",
+    ],
+  "Local mode saves links in the project folder below. You can also open the message and copy its link into the browser.":
+    [
+      "En modo local, los enlaces se guardan en esta carpeta del proyecto. También puedes abrir el mensaje y copiar el enlace en el navegador.",
+      "O modo local salva os links nesta pasta do projeto. Você também pode abrir a mensagem e copiar o link no navegador.",
+      "ローカル版では、以下のプロジェクトフォルダーにリンクを保存します。メールを開き、リンクをブラウザーに貼り付けることもできます。",
+    ],
+  "No sign-up needed. Start with the sample or your own file.": [
+    "No necesitas registrarte. Usa el ejemplo o tu propio archivo.",
+    "Comece com a amostra ou seu próprio arquivo, sem criar uma conta.",
+    "登録不要でサンプルや手元のファイルを使えます。",
+  ],
+  "Local edition. Open the message saved on this computer to finish setup.": [
+    "Versión local. Abre el mensaje guardado en este equipo para completar el registro.",
+    "Versão local. Abra a mensagem salva neste computador para concluir o cadastro.",
+    "ローカル版です。この端末に保存されるメールを開いて登録を完了してください。",
+  ],
+  "Open the message saved on this computer within 30 minutes to reset your password.":
+    [
+      "Abre el mensaje guardado en este equipo en los próximos 30 minutos para restablecer tu contraseña.",
+      "Abra a mensagem salva neste computador em até 30 minutos para redefinir sua senha.",
+      "30分以内にこの端末に保存されたメールを開き、パスワードを再設定してください。",
+    ],
+  "Use another email": [
+    "Usar otro correo",
+    "Usar outro e-mail",
+    "別のメールアドレスを使う",
+  ],
   "Can I translate Spanish subtitles into Japanese without a video?": [
     "¿Puedo traducir subtítulos del español al japonés sin un video?",
     "Posso traduzir legendas do espanhol para o japonês sem um vídeo?",
     "動画がなくてもスペイン語の字幕を日本語に翻訳できますか？",
   ],
-  "Yes. In Subtitle Translator, open an SRT or VTT file and select Spanish and Japanese. Listen to and edit the lines, then download the timed subtitles or save them to an episode.":
+  "Yes. Drop a Spanish SRT or VTT file into Subtitle Translator, or paste the lines. Choose Japanese, check the translation, then export the file or add it to an episode.":
     [
-      "Sí. Abre el archivo SRT o VTT en el traductor de subtítulos y elige español y japonés. Escucha y corrige cada frase. Descarga los subtítulos con los tiempos originales o guárdalos en un episodio.",
-      "Sim. Abra um arquivo SRT ou VTT no tradutor de legendas e selecione espanhol e japonês. Ouça e edite as falas. Baixe as legendas com os tempos originais ou salve-as em um episódio.",
-      "はい。字幕翻訳で SRT または VTT を開き、スペイン語と日本語を選んでください。セリフを試聴・修正した後、元のタイムコードのままダウンロードするか、既存のエピソードに保存できます。",
+      "Sí. Arrastra un SRT o VTT en español al traductor o pega los diálogos. Elige japonés, revisa la traducción y descarga el archivo o guárdalo en un episodio.",
+      "Sim. Arraste um SRT ou VTT em espanhol para o tradutor ou cole as falas. Selecione japonês, revise a tradução e baixe o arquivo ou salve-o em um episódio.",
+      "はい。スペイン語の SRT・VTT ファイルを字幕翻訳にドラッグするか、セリフを貼り付けます。日本語を選んで翻訳を確認し、ファイルを書き出すかエピソードに保存します。",
     ],
   "Where can I find the verification email?": [
     "¿Dónde está el correo de verificación?",
@@ -139,10 +261,10 @@ export const messages = {
     "Importe a gravação autorizada de um dublador para o trecho correspondente.",
     "利用許諾のある収録音声を、該当する区間に取り込めます。",
   ],
-  "Choose an approved take for each segment in the final mix.": [
-    "Escoge una toma aprobada para cada segmento de la mezcla final.",
-    "Escolha uma tomada aprovada para cada trecho da mixagem final.",
-    "最終ミックスでは区間ごとに承認済みのテイクを選択できます。",
+  "Choose the take and preview lip sync before rendering the episode.": [
+    "Elige la toma y prueba la sincronización labial antes de generar el episodio.",
+    "Escolha a tomada e veja a sincronização labial antes de renderizar o episódio.",
+    "音声を選び、リップシンクを確認してから全編を書き出します。",
   ],
   "Approve the subtitles, set voice and pace, audition takes, import pickups and review the recording.":
     [
@@ -503,11 +625,11 @@ export const messages = {
     "O que está disponível para sincronização labial?",
     "リップシンクでは何ができますか？",
   ],
-  "A 2D proof of concept lets you inspect timed mouth shapes on the Spanish sample. Automatic lip replacement on arbitrary live-action footage is planned.":
+  "Turn on lip sync in Dubbing. Preview a line, choose the speaker or skip a voice-over before rendering the episode. Local models and an NVIDIA GPU are required. Obscured faces and extreme profiles are left unchanged.":
     [
-      "La prueba de concepto en 2D muestra las formas de la boca sincronizadas en el ejemplo en español. El reemplazo automático de labios en otros videos de acción real está previsto.",
-      "A prova de conceito 2D permite ver os movimentos de boca sincronizados na amostra em espanhol. A substituição labial automática em outros vídeos com atores está planejada.",
-      "スペイン語のサンプルで、タイミングに合わせた口の形を確認できる2Dの実証機能があります。任意の実写映像の口元を自動で置き換える機能は今後の予定です。",
+      "Activa la sincronización labial en Doblaje. Prueba una frase, elige a quien habla u omite una voz en off. Requiere modelos locales y una GPU NVIDIA. Se conservan las caras ocultas o muy de perfil.",
+      "Ative a sincronização labial na dublagem. Teste uma fala, escolha quem fala ou pule a narração. Requer modelos locais e uma GPU NVIDIA. Rostos encobertos ou muito de perfil são preservados.",
+      "吹き替え画面でリップシンクを有効にすると、一言ずつ試してから全編を書き出せます。話者の位置を指定でき、ナレーションは除外できます。ローカルモデルと NVIDIA GPU が必要です。口元が隠れた場面や横顔は元の映像を残します。",
     ],
   "Which platforms can I publish to?": [
     "¿En qué plataformas puedo publicar?",
@@ -618,11 +740,11 @@ export const messages = {
       "A edição local renderiza um MP4 separado a partir de uma versão das legendas e das tomadas selecionadas. As tarefas guardam status e causas de falha, e os comentários podem indicar códigos de tempo.",
       "ローカル版では字幕の版と選択したテイクから独立したMP4を書き出します。制作ジョブはステータスと失敗原因を保持し、レビューの指摘にはタイムコードを付けられます。",
     ],
-  "2D lip sync is a sample-based experiment. Operators publish on each platform while the workspace manages schedules and receipts. Automation depends on verified platform APIs and permissions.":
+  "Choose the speaker for each line of lip sync. Publish on each platform and keep schedules and receipts in the workspace.":
     [
-      "La sincronización labial 2D es un experimento con una muestra. Cada plataforma se publica de forma manual, mientras el espacio gestiona fechas y resultados. La automatización depende de las API oficiales y los permisos verificados.",
-      "A sincronização labial 2D é um experimento com uma amostra. A equipe publica em cada plataforma e gerencia datas e comprovantes no espaço de trabalho. A automação depende de APIs e permissões validadas.",
-      "2Dリップシンクはサンプルを使った実験機能です。各サービスへの公開は担当者が行い、制作環境では公開予定と結果を管理します。自動化には公式APIと権限の確認が必要です。",
+      "Elige quién habla en cada frase para sincronizar los labios. Publica en cada plataforma y guarda el calendario y los comprobantes en el espacio de trabajo.",
+      "Escolha quem fala em cada trecho para sincronizar os lábios. Publique em cada plataforma e guarde datas e comprovantes no espaço de trabalho.",
+      "台詞ごとにリップシンクの対象を選びます。各サービスで手動公開し、予定と公開記録は制作画面で管理します。",
     ],
   "MUQIAO home": [
     "Inicio de MUQIAO",
@@ -784,12 +906,6 @@ export const messages = {
     "Da voz de cada personagem à mixagem final",
     "キャラクターごとの吹き替えから最終ミックスまで",
   ],
-  "Set an AI voice per character and import human pickups line by line. Mix approved takes with background audio and subtitles. A sample-based 2D lip-sync proof of concept is available.":
-    [
-      "Define una voz de IA por personaje e importa regrabaciones humanas línea por línea. Combina las tomas aprobadas con el audio de fondo y los subtítulos. Hay una prueba de sincronización labial 2D basada en una muestra.",
-      "Defina uma voz de IA para cada personagem e importe regravações humanas por fala. Combine tomadas aprovadas com áudio de fundo e legendas. Há uma prova de conceito de sincronização labial 2D com uma amostra.",
-      "キャラクターごとにAI音声を設定し、人が録り直した音声も台詞単位で取り込めます。承認済みのテイク、背景音、字幕を合成します。サンプルを使った2Dリップシンクの実証機能もあります。",
-    ],
   "Explore dubbing": [
     "Explorar el doblaje",
     "Conhecer a dublagem",
@@ -1046,11 +1162,11 @@ export const messages = {
     "Publicação e recursos experimentais",
     "公開と実験的な機能",
   ],
-  "Operators publish on the relevant platforms. The workspace stores prepared packages and manual receipts. Lip sync is a sample-based proof of concept. Available features depend on the instance and its configured models.":
+  "Publish manually on each platform. Save packages and receipts in the workspace. Lip sync runs locally. Check permissions and review the final video before publishing.":
     [
-      "El equipo publica en las plataformas correspondientes. El espacio guarda los paquetes preparados y los registros de publicación manual. La sincronización labial es una prueba de concepto con una muestra. Las funciones disponibles dependen de la instancia y los modelos configurados.",
-      "A equipe publica nas plataformas relevantes. O espaço de trabalho guarda os pacotes preparados e os comprovantes manuais. A sincronização labial é uma prova de conceito baseada em uma amostra. Os recursos disponíveis dependem da instância e dos modelos configurados.",
-      "担当者が各プラットフォームで公開し、制作環境には準備済みの配信素材と手動公開の記録が残ります。リップシンクはサンプルを使った実証機能です。利用できる機能は環境や設定済みのモデルによって異なります。",
+      "Publica manualmente en cada plataforma. Guarda los paquetes y comprobantes en el espacio de trabajo. La sincronización labial es local. Revisa los permisos y el video final antes de publicar.",
+      "Publique manualmente em cada plataforma. Guarde pacotes e comprovantes no espaço de trabalho. A sincronização labial é local. Confira as autorizações e o vídeo antes de publicar.",
+      "公開は各サービスで手動で行い、納品物と公開記録は制作画面に保存できます。リップシンクは端末内で処理します。公開前に許諾と仕上がりをご確認ください。",
     ],
   Contact: ["Contacto", "Contato", "お問い合わせ"],
   "Skip to content": [

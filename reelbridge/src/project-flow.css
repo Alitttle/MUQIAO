@@ -1,0 +1,451 @@
+.shell .project-spotlight {
+  gap: var(--grid-gap);
+}
+.shell .project-card,
+.shell .rb-card,
+.shell .rb-pulse {
+  border-radius: var(--radius-card);
+}
+.shell .project-spotlight .cover {
+  background: #121418;
+}
+.shell .cover-caption h2 {
+  font-size: clamp(1.25rem, 2cqi, 1.65rem);
+  line-height: 1.35;
+}
+.shell .cover-caption > span[lang] {
+  color: #e6e6eb;
+  line-height: 1.6;
+  display: inline-block;
+  margin-top: 4px;
+}
+.shell .cover-status > span {
+  background: #eee;
+}
+.shell .cover-play {
+  border: 1px solid #ffffff48;
+  background: #0b0d11a8;
+  color: white;
+}
+.shell .cover-play:hover:not(:disabled) {
+  background: #111215eb;
+  color: white;
+}
+.shell .project-intro > .meta {
+  line-height: 1.7;
+}
+.shell .project-intro > .project-foot {
+  margin-top: auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.shell .project-intro > .project-foot b {
+  font-weight: 600;
+}
+.shell .project-spotlight progress {
+  accent-color: var(--blue);
+}
+.shell .project-intro > p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.shell .project-foot .text-button {
+  font-size: 14px;
+}
+.shell .rb-matrix {
+  padding: 0 var(--panel-pad) 6px;
+  margin-top: var(--grid-gap);
+}
+.rb-matrix .mq-project-filter select {
+  width: auto;
+  min-height: 38px;
+  font-size: 14px;
+  padding: 7px 9px;
+}
+.rb-matrix .mq-project-filter .search {
+  min-height: 38px;
+  width: 165px;
+}
+.shell .rb-matrix .section-head {
+  padding: 18px 0;
+  gap: 12px;
+}
+.shell .rb-matrix .section-head p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rb-matrix .matrix-head {
+  border-radius: 7px;
+}
+.shell .market-cell {
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 9px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 7px;
+  border: 0;
+}
+.shell .market-cell > svg {
+  color: var(--muted);
+  opacity: 0;
+}
+.shell .market-cell:is(:focus-visible, :hover) > svg {
+  opacity: 1;
+}
+.shell .market-cell:hover:not(:disabled) {
+  background-color: var(--soft);
+}
+.mq-market-info {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.mq-market-info strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mq-market-info small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  padding-left: 14px;
+}
+.shell .market-cell .stage-mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+}
+.shell .market-cell .stage-mark.has-version {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.shell .market-cell[data-progress="4"] .stage-mark {
+  background: var(--green);
+  border-color: var(--green);
+}
+.shell .market-cell[data-progress="3"] .stage-mark {
+  background: var(--color-warning);
+  border-color: var(--color-warning);
+}
+.shell .mq-project-team {
+  margin-top: 16px;
+  padding: 14px 0;
+}
+.shell .mq-project-team + .mq-project-team {
+  margin-top: 0;
+}
+.shell .project-bottom.rb-card {
+  padding: 14px var(--panel-pad) 20px;
+  gap: var(--grid-gap);
+}
+.shell .project-bottom .row {
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.shell .project-bottom h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.shell .project-bottom .preserve {
+  max-height: 12em;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.shell .project-bottom .role-chip {
+  display: inline-flex;
+  border-radius: 6px;
+  margin: 0 8px 6px 0;
+  padding: 6px 10px;
+  background: var(--raised);
+}
+.mq-project-empty {
+  padding: clamp(25px, 4cqi, 60px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  display: grid;
+  gap: 16px;
+}
+.mq-project-empty h2,
+.mq-project-empty p {
+  margin: 0;
+}
+.mq-project-empty p {
+  max-width: 42em;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.mq-project-form fieldset {
+  min-width: 0;
+}
+.mq-project-form .check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mq-project-form .check-grid label {
+  cursor: pointer;
+  background: var(--field);
+  border: 1px solid var(--line);
+  padding: 10px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+.mq-project-form .check-grid label:has(:checked) {
+  background: var(--soft);
+  border-color: var(--accent-line);
+}
+.mq-project-form .check-grid label:has(:disabled) {
+  cursor: default;
+}
+.mq-project-form .check-grid small {
+  font-size: 13px;
+}
+.mq-project-form .check-grid input {
+  margin: 0;
+}
+.mq-context-edit {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.mq-context-edit > summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.mq-context-edit > .form {
+  margin-top: 12px;
+}
+.mq-upload-order {
+  padding: 9px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mq-upload-order > span {
+  min-width: 80px;
+  flex: 1;
+}
+.mq-upload-order .actions {
+  gap: 4px;
+}
+.mq-upload-order .actions button.icon {
+  min-width: 30px;
+  padding: 4px;
+  min-height: 32px;
+}
+.shell .mq-ref-panel {
+  padding: var(--panel-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  max-width: 960px;
+  gap: 22px;
+}
+.mq-reference {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  container: ref-fields / inline-size;
+}
+.mq-merge {
+  padding: 1rem;
+  min-width: 0;
+  border-radius: var(--radius-media);
+  background: var(--warn-bg);
+  color: var(--ink);
+}
+.mq-merge pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 13rem;
+  overflow: auto;
+  font: inherit;
+  margin: 0.75rem 0;
+  padding: 0.625rem;
+  background: var(--field);
+  border-radius: var(--radius-control);
+}
+.mq-merge p {
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+.mq-ref-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mq-ref-title strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.mq-ref-title .text-button {
+  margin-left: auto;
+  font-size: 13px;
+}
+.mq-ref-title select {
+  min-height: 34px;
+  width: auto;
+  font-size: 13px;
+  padding: 5px 8px;
+}
+.mq-reference p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 50em;
+}
+.mq-reference .mq-ref-add {
+  justify-self: start;
+  border-color: var(--line);
+  padding: 7px 12px;
+}
+.mq-ref-rows {
+  display: grid;
+  gap: 9px;
+}
+.mq-ref-entry {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.7fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 9px;
+}
+.mq-reference.is-voice .mq-ref-entry {
+  grid-template-columns: minmax(0, 1fr) minmax(89px, 0.7fr) auto auto;
+}
+.mq-ref-entry :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 10px;
+  font-size: 14px;
+  min-height: 39px;
+}
+.shell .mq-ref-entry .mq-audition button {
+  min-height: 37px;
+}
+.mq-ref-entry > .icon {
+  color: var(--muted);
+}
+.mq-project-form .mq-reference {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@container ref-fields (max-width:445px) {
+  .mq-ref-entry,
+  .mq-reference.is-voice .mq-ref-entry {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 36px;
+    gap: 8px;
+    align-items: start;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
+  .mq-ref-entry > select:first-child {
+    grid-column: 1/3;
+    grid-row: 1;
+  }
+  .mq-ref-entry > .icon {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .mq-ref-entry > input:last-of-type {
+    grid-column: 2/4;
+  }
+  .mq-reference.is-voice .mq-ref-entry > input {
+    grid-column: auto;
+  }
+  .mq-ref-entry .mq-audition {
+    grid-column: 1/-1;
+  }
+  .mq-ref-title {
+    gap: 8px;
+  }
+}
+@container work-area (max-width:1080px) {
+  .shell .rb-matrix .matrix-row {
+    padding-inline: 6px;
+  }
+  .shell .market-cell > svg {
+    display: none;
+  }
+  .shell .market-cell {
+    padding: 8px 4px;
+  }
+}
+@container work-area (max-width:725px) {
+  .shell .rb-matrix .matrix-row {
+    padding: 14px 0;
+    gap: 7px;
+  }
+  .shell .rb-matrix .matrix-head {
+    display: none;
+  }
+  .shell .rb-matrix .matrix-row:not(.matrix-head) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell .matrix-row .episode-name {
+    grid-column: 1/-1;
+    margin: 0 0 4px;
+  }
+  .shell .market-cell {
+    background: var(--field);
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 10px;
+  }
+  .shell .market-cell:only-of-type {
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .shell .market-on-phone {
+    display: block;
+    font-size: 12px;
+  }
+  .shell .market-cell .mq-market-info small {
+    font-size: 12px;
+  }
+  .rb-matrix .mq-project-filter {
+    width: 100%;
+  }
+  .rb-matrix .mq-project-filter .search {
+    flex: 1;
+    min-width: 95px;
+  }
+  .shell .rb-matrix .section-head {
+    padding-block: 16px;
+  }
+  .shell .project-picker {
+    gap: 10px;
+  }
+}
+@container work-area (max-width:420px) {
+  .mq-project-form .check-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .project-picker label:first-child {
+    min-width: 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .shell .project-picker select {
+    flex: 1;
+    min-width: 0;
+  }
+}

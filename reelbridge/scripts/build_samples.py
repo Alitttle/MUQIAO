@@ -24,7 +24,7 @@ def info(path, meta=None):
 
 
 if __name__ == "__main__":
-    story = json.loads((SAMPLES / "script.json").read_text("utf-8"))
+    story = json.loads((SAMPLES / "script-legacy.json").read_text("utf-8"))
     manifest = []
     with tempfile.TemporaryDirectory() as td:
         work = Path(td)

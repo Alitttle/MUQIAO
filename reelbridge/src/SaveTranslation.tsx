@@ -1,3 +1,4 @@
+import { preference } from "./preferences";
 import { useState } from "react";
 import {
   api,
@@ -16,6 +17,8 @@ type Props = {
   cues: Cue[];
   source: string;
   target: string;
+  preferredEpisode?: string;
+  start: () => void;
   close: () => void;
   saved: (loc: string, version: number) => void;
 };
@@ -26,6 +29,8 @@ export function SaveTranslation({
   source,
   target,
   close,
+  start,
+  preferredEpisode,
   saved,
 }: Props) {
   const projects = w.projects.filter(
@@ -33,11 +38,14 @@ export function SaveTranslation({
       !p.archived &&
       w.episodes.some((ep) => ep.project === p.id && ep.state === "ready"),
   );
-  const previous = localStorage.getItem("reel-project");
+  const preferred = w.episodes.find(
+    (ep) => ep.id === preferredEpisode && ep.state === "ready",
+  );
+  const previous = preferred?.project ?? preference("reel-project");
   const [project, setProject] = useState(
     projects.find((p) => p.id === previous)?.id ?? projects[0]?.id ?? "",
   );
-  const [selected, setSelected] = useState(""),
+  const [selected, setSelected] = useState(preferred?.id ?? ""),
     [language, setLanguage] = useState("");
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -156,6 +164,11 @@ export function SaveTranslation({
             >
               {busy ? "正在保存…" : "保存并打开编辑器"}
             </button>
+            {!preferred && (
+              <button disabled={busy} onClick={start}>
+                导入新视频
+              </button>
+            )}
             <button disabled={busy} onClick={close}>
               取消
             </button>
@@ -163,7 +176,12 @@ export function SaveTranslation({
         </div>
       ) : (
         <div className="form">
-          <p>还没有完成检测的剧集。请先下载译稿，再新建项目并上传视频。</p>
+          <p>
+            还没有可用的剧集。导入对应视频后，可以把这份译稿和原时间码一起保存。
+          </p>
+          <button className="primary" onClick={start}>
+            带着译稿导入视频
+          </button>
           <button onClick={close}>返回字幕快译</button>
         </div>
       )}

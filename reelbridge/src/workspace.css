@@ -20,7 +20,7 @@
 }
 .sidebar {
   padding: 0;
-  background: #fbfcff;
+  background: var(--field);
   border-right: 1px solid var(--line);
   z-index: 4;
 }
@@ -45,7 +45,7 @@
 }
 .nav-head {
   font-size: var(--app-caption);
-  color: #63728b;
+  color: var(--muted);
   margin: 0 9px 5px;
   font-weight: var(--weight-semibold);
 }
@@ -55,22 +55,22 @@
   min-height: 33px;
   padding: 7px 10px;
   margin-bottom: 1px;
-  color: #47566d;
+  color: var(--ink);
 }
 .nav-item.selected {
-  color: #234dc5;
-  background: #eaf0ff;
+  color: var(--blue);
+  background: var(--soft);
 }
 .nav-item.selected svg {
   color: var(--blue);
 }
 .nav-item small {
-  color: #254fbe;
+  color: var(--blue);
 }
 .topbar {
   height: 60px;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   padding: 0 clamp(18px, 2.3vw, 36px);
   justify-content: flex-start;
 }
@@ -82,8 +82,8 @@
 }
 .global-search {
   border: 1px solid var(--line);
-  background: #f8f9fc;
-  color: #56657c;
+  background: var(--field);
+  color: var(--muted);
   border-radius: 7px;
   font-size: var(--app-button);
   min-height: 33px;
@@ -93,16 +93,16 @@
 .global-search kbd {
   font: inherit;
   font-size: var(--app-caption);
-  border: 1px solid #d7deea;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
   padding: 2px 5px;
   border-radius: 3px;
 }
 .user-initial {
   display: grid;
   place-items: center;
-  background: #ebedff;
-  color: #4a4085;
+  background: var(--soft);
+  color: var(--blue);
   border-radius: 50%;
   width: 29px;
   height: 29px;
@@ -140,20 +140,20 @@
 }
 .actions .primary,
 .title-row .primary {
-  background: var(--blue);
+  background: var(--action);
   border-color: var(--blue);
 }
 .actions .primary:disabled,
 .title-row .primary:disabled {
-  background: #e7eaf1;
-  border-color: #d8deeb;
+  background: var(--raised);
+  border-color: var(--line);
 }
 .rb-card,
 .rb-totals,
 .rb-pulse,
 .project-card,
 .settings-section {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -240,7 +240,7 @@
 }
 .cover-caption > span[lang] {
   font-size: var(--app-caption);
-  color: #e2e7f0;
+  color: var(--line);
 }
 .cover-status {
   display: flex;
@@ -318,10 +318,10 @@
   border: 0;
   border-radius: 8px;
   overflow: hidden;
-  background: #e9edf5;
+  background: var(--raised);
 }
 .rb-project-progress::-webkit-progress-bar {
-  background: #e9edf5;
+  background: var(--raised);
 }
 .rb-project-progress::-webkit-progress-value {
   background: var(--brand-blue);
@@ -429,10 +429,10 @@
   border-radius: 0;
 }
 .rb-matrix .matrix-row {
-  border-color: #e6ebf2;
+  border-color: var(--line);
 }
 .matrix-row.matrix-head {
-  background: #f8f9fc;
+  background: var(--field);
 }
 .market-cell {
   justify-content: flex-start;
@@ -442,13 +442,13 @@
   background: #8870dd;
 }
 .market-cell:hover:not(:disabled) {
-  background: #edf1ff;
-  color: #2448b0;
+  background: var(--soft);
+  color: var(--blue);
 }
 .project-bottom.rb-card {
   padding: 18px 20px;
   margin: 17px 0;
-  background: white;
+  background: var(--surface);
 }
 .project-bottom.rb-card p {
   font-size: var(--app-body);
@@ -524,12 +524,12 @@
 }
 .rb-workflow button {
   width: 100%;
-  background: #f8f9fc;
+  background: var(--field);
   justify-content: flex-start;
   text-align: left;
   min-height: 60px;
   padding: 8px;
-  border-color: #e4e8f1;
+  border-color: var(--line);
 }
 .rb-workflow button > span {
   font-size: var(--app-caption);
@@ -601,7 +601,7 @@
 }
 @media (max-width: 940px) {
   .sidebar.open {
-    background: #fbfcff;
+    background: var(--field);
     z-index: 30;
   }
   .nav-backdrop {
@@ -767,7 +767,7 @@
 .rb-project-shelf button {
   justify-content: flex-start;
   text-align: left;
-  background: white;
+  background: var(--surface);
   min-width: 0;
 }
 .rb-project-shelf button[aria-pressed="true"] {

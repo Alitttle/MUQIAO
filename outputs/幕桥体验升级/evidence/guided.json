@@ -1,0 +1,394 @@
+{
+  "passed": [
+    "从首页打开日语样片，核对原声，拦截非日文，刷新恢复草稿，保存并下载字幕",
+    "精细编辑往返，按修改稿生成日语配音，连续和单句试听，必须明确确认后通过录音",
+    "真实成片预览，审核前后下载权限，MP4 与 ZIP 文件头，从项目搜索返回已完成成片"
+  ],
+  "results": [
+    {
+      "label": "text",
+      "width": 1440,
+      "height": 900,
+      "geom": {
+        "width": 1440,
+        "height": 962,
+        "overlap": false,
+        "bottom": 280,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "text",
+      "width": 1366,
+      "height": 768,
+      "geom": {
+        "width": 1366,
+        "height": 768,
+        "overlap": false,
+        "bottom": 227,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "text",
+      "width": 1024,
+      "height": 688,
+      "geom": {
+        "width": 1024,
+        "height": 688,
+        "overlap": false,
+        "bottom": 225,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "text",
+      "width": 820,
+      "height": 900,
+      "geom": {
+        "width": 820,
+        "height": 900,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "text",
+      "width": 768,
+      "height": 1024,
+      "geom": {
+        "width": 768,
+        "height": 1138,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "text",
+      "width": 390,
+      "height": 844,
+      "geom": {
+        "width": 390,
+        "height": 1050,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "text",
+      "width": 360,
+      "height": 740,
+      "geom": {
+        "width": 360,
+        "height": 998,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "text",
+      "width": 320,
+      "height": 640,
+      "geom": {
+        "width": 320,
+        "height": 968,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 1440,
+      "height": 900,
+      "geom": {
+        "width": 1440,
+        "height": 1021,
+        "overlap": false,
+        "bottom": 280,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 1366,
+      "height": 768,
+      "geom": {
+        "width": 1366,
+        "height": 768,
+        "overlap": false,
+        "bottom": 227,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 1024,
+      "height": 688,
+      "geom": {
+        "width": 1024,
+        "height": 732,
+        "overlap": false,
+        "bottom": 225,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 820,
+      "height": 900,
+      "geom": {
+        "width": 820,
+        "height": 900,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 768,
+      "height": 1024,
+      "geom": {
+        "width": 768,
+        "height": 1218,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 390,
+      "height": 844,
+      "geom": {
+        "width": 390,
+        "height": 1122,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 360,
+      "height": 740,
+      "geom": {
+        "width": 360,
+        "height": 1104,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "voice",
+      "width": 320,
+      "height": 640,
+      "geom": {
+        "width": 320,
+        "height": 1074,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 1440,
+      "height": 900,
+      "geom": {
+        "width": 1440,
+        "height": 1036,
+        "overlap": false,
+        "bottom": 280,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 1366,
+      "height": 768,
+      "geom": {
+        "width": 1366,
+        "height": 768,
+        "overlap": false,
+        "bottom": 227,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 1024,
+      "height": 688,
+      "geom": {
+        "width": 1024,
+        "height": 708,
+        "overlap": false,
+        "bottom": 225,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 820,
+      "height": 900,
+      "geom": {
+        "width": 820,
+        "height": 983,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 768,
+      "height": 1024,
+      "geom": {
+        "width": 768,
+        "height": 1024,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 390,
+      "height": 844,
+      "geom": {
+        "width": 390,
+        "height": 844,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 360,
+      "height": 740,
+      "geom": {
+        "width": 360,
+        "height": 760,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "preview",
+      "width": 320,
+      "height": 640,
+      "geom": {
+        "width": 320,
+        "height": 753,
+        "overlap": false,
+        "bottom": 326,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 1440,
+      "height": 900,
+      "geom": {
+        "width": 1440,
+        "height": 1036,
+        "overlap": false,
+        "bottom": 280,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 1366,
+      "height": 768,
+      "geom": {
+        "width": 1366,
+        "height": 768,
+        "overlap": false,
+        "bottom": 227,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 1024,
+      "height": 688,
+      "geom": {
+        "width": 1024,
+        "height": 708,
+        "overlap": false,
+        "bottom": 225,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 820,
+      "height": 900,
+      "geom": {
+        "width": 820,
+        "height": 983,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 768,
+      "height": 1024,
+      "geom": {
+        "width": 768,
+        "height": 1024,
+        "overlap": false,
+        "bottom": 249,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 390,
+      "height": 844,
+      "geom": {
+        "width": 390,
+        "height": 844,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 360,
+      "height": 740,
+      "geom": {
+        "width": 360,
+        "height": 760,
+        "overlap": false,
+        "bottom": 303,
+        "aboveFold": true
+      }
+    },
+    {
+      "label": "download",
+      "width": 320,
+      "height": 640,
+      "geom": {
+        "width": 320,
+        "height": 753,
+        "overlap": false,
+        "bottom": 326,
+        "aboveFold": true
+      }
+    }
+  ],
+  "errors": []
+}

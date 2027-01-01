@@ -1,7 +1,12 @@
+import { preference } from "./preferences";
+import { ReferenceFields, checkGlossary, getVoices } from "./ReferenceFields";
+import { nextStep } from "./nextStep";
 import { SourceLanguage } from "./SourceLanguage";
 import { ProjectResources } from "./ProjectResources";
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Archive,
   ArrowUpRight,
   SlidersHorizontal,
@@ -52,19 +57,23 @@ type Props = {
   go: Navigate;
   refresh: () => Promise<void>;
   notify: Notify;
+  onDirty: (v: boolean) => void;
 };
 
 function ProjectForm({
   w,
-  p,
+  p: initial,
+  onDirty,
   done,
   close,
 }: {
   w: Workspace;
   p?: Project;
+  onDirty: Props["onDirty"];
   done: (id: string) => Promise<void>;
   close: () => void;
 }) {
+  const [p] = useState(initial);
   const [name, setName] = useState(p?.name ?? "");
   const [context, setContext] = useState(p?.context ?? "");
   const [locales, setLocales] = useState<string[]>(p?.locales ?? ["es-MX"]);
@@ -77,22 +86,56 @@ function ProjectForm({
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const lockMarkets = p && w.episodes.some((ep) => ep.project === p.id);
+  const changed =
+    name !== (p?.name ?? "") ||
+    context !== (p?.context ?? "") ||
+    source !== (p?.source ?? "") ||
+    glossary !== (p?.glossary ?? "") ||
+    voices !==
+      Object.entries(p?.voices ?? {})
+        .map(([k, v]) => k + " = " + v)
+        .join("\n") ||
+    locales.join() !== (p?.locales ?? ["es-MX"]).join();
+  useEffect(() => {
+    onDirty(changed || busy);
+    return () => onDirty(false);
+  }, [changed, busy, onDirty]);
+  function cancel() {
+    if (!busy && (!changed || confirm("放弃尚未保存的项目设置？"))) close();
+  }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      const map: Record<string, string> = {};
-      for (const line of voices.split("\n").filter((x) => x.trim())) {
-        const m = line.trim().match(/^(.{1,80}?)\s*=\s*([AB])$/);
-        if (!m) throw new Error("声线格式为“角色名 = A”或“角色名 = B”。");
-        map[m[1].trim()] = m[2];
-      }
+      const map = getVoices(voices);
+      if (!name.trim()) throw Error("请填写项目名称。");
+      if (glossary !== p?.glossary) checkGlossary(glossary);
+      const previous = p
+        ? {
+            name: p.name,
+            context: p.context,
+            source: p.source,
+            locales: p.locales,
+            glossary: p.glossary,
+            voices: p.voices,
+          }
+        : undefined;
       const data = await api<{ id: string }>(
         p ? "/projects/" + p.id : "/projects",
         p ? "PUT" : "POST",
-        { name, context, source, glossary, voices: map, locales },
+        {
+          name: name.trim(),
+          context,
+          source,
+          glossary,
+          voices: map,
+          locales,
+          previous,
+        },
       );
+      onDirty(false);
       await done(data.id);
     } catch (e) {
       setError(detail(e));
@@ -101,38 +144,26 @@ function ProjectForm({
     }
   }
   return (
-    <Modal
-      title={p ? "项目资料" : "新建项目"}
-      onClose={() => {
-        if (!busy) close();
-      }}
-    >
-      <form onSubmit={submit} className="form">
+    <Modal title={p ? "项目资料" : "新建项目"} onClose={cancel}>
+      <form onSubmit={submit} className="form mq-project-form">
         <Field label="项目名称">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
             maxLength={140}
-            autoFocus
-          />
-        </Field>
-        <Field label="剧情与翻译上下文">
-          <textarea
-            value={context}
-            onChange={(e) => setContext(e.target.value)}
-            rows={3}
-            placeholder="人物关系、时代背景、台词口吻"
+            data-initial-focus=""
           />
         </Field>
         <fieldset>
-          <legend>目标市场</legend>
+          <legend>目标市场 · 可多选</legend>
           <div className="check-grid">
             {Object.entries(w.markets).map(([l, m]) => (
               <label key={l}>
                 <input
                   type="checkbox"
                   checked={locales.includes(l)}
+                  disabled={busy || !!(lockMarkets && p?.locales.includes(l))}
                   onChange={() =>
                     setLocales(
                       locales.includes(l)
@@ -146,42 +177,64 @@ function ProjectForm({
             ))}
           </div>
         </fieldset>
-        <Field label="原片的对白语言（选填）">
-          <SourceLanguage
-            value={source}
-            onChange={setSource}
-            placeholder="上传后识别"
-          />
-        </Field>
+        {!locales.length ? (
+          <small role="alert">请至少选择一个目标市场。</small>
+        ) : lockMarkets ? (
+          <small>
+            已有剧集会保留原市场。新增市场后，各集都会增加对应的语言版本。
+          </small>
+        ) : !p ? (
+          <small>创建后可一次上传多集。稍后也可以增加目标市场。</small>
+        ) : null}
+        <details className="mq-context-edit" open={p ? true : undefined}>
+          <summary>
+            {p ? "原片与翻译背景" : "添加剧情与原声提示（选填）"}
+          </summary>
+          <div className="form">
+            <Field label="原片的对白语言（选填）">
+              <SourceLanguage
+                value={source}
+                onChange={setSource}
+                placeholder="上传后识别"
+              />
+            </Field>
+            <Field label="剧情与翻译上下文">
+              <textarea
+                value={context}
+                maxLength={4000}
+                onChange={(e) => setContext(e.target.value)}
+                rows={3}
+                placeholder="人物关系、时代背景、台词口吻"
+              />
+            </Field>
+          </div>
+        </details>
         {p && (
           <>
-            <Field label="术语与地区用词">
-              <textarea
-                value={glossary}
-                onChange={(e) => setGlossary(e.target.value)}
-                rows={3}
-                placeholder="es-MX | Last Platform = Último Andén"
-              />
-            </Field>
-            <small>
-              每行填写“地区代码 | 原词 = 译词”。使用 * 可覆盖所有市场。
-            </small>
-            <Field label="跨集角色声线，每行一项">
-              <textarea
-                value={voices}
-                onChange={(e) => setVoices(e.target.value)}
-                placeholder="角色名 = A"
-                rows={2}
-              />
-            </Field>
+            <ReferenceFields
+              value={glossary}
+              change={setGlossary}
+              markets={locales}
+              disabled={busy}
+            />
+            <ReferenceFields
+              value={voices}
+              change={setVoices}
+              voice
+              markets={locales}
+              disabled={busy}
+            />
           </>
         )}
         <Problem text={error} />
         <div className="actions end">
-          <button type="button" onClick={close} disabled={busy}>
+          <button type="button" onClick={cancel} disabled={busy}>
             取消
           </button>
-          <button className="primary" disabled={busy || !locales.length}>
+          <button
+            className="primary"
+            disabled={busy || !locales.length || !name.trim()}
+          >
             {p ? "保存项目" : "创建项目"}
           </button>
         </div>
@@ -192,10 +245,12 @@ function ProjectForm({
 
 function Uploader({
   p,
+  onDirty,
   refresh,
   close,
 }: {
   p: Project;
+  onDirty: Props["onDirty"];
   refresh: () => Promise<void>;
   close: () => void;
 }) {
@@ -206,14 +261,56 @@ function Uploader({
   const [error, setError] = useState("");
   const [active, setActive] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    onDirty(!!files.length || busy);
+    return () => onDirty(false);
+  }, [files, busy, onDirty]);
   function add(items: File[]) {
-    setError("");
-    setFiles((old) => [
-      ...old,
-      ...items.filter(
-        (f) => !old.some((x) => x.name === f.name && x.size === f.size),
-      ),
-    ]);
+    if (busy || !items.length) return;
+    const next = [...files],
+      rejected: string[] = [];
+    for (const f of items) {
+      const issue = !/\.(mp4|mov|mkv|webm)$/i.test(f.name)
+        ? "格式不支持"
+        : !f.size
+          ? "文件为空"
+          : f.size > 250 * 1024 * 1024
+            ? "超过 250 MiB"
+            : next.some(
+                  (x) =>
+                    x.name === f.name &&
+                    x.size === f.size &&
+                    x.lastModified === f.lastModified,
+                )
+              ? "已在列表"
+              : "";
+      if (issue) rejected.push(f.name + "（" + issue + "）");
+      else next.push(f);
+    }
+    if (next.length !== files.length) {
+      const sorted = next
+        .slice(files.length)
+        .sort((a, b) =>
+          a.name.localeCompare(b.name, "zh-CN", { numeric: true }),
+        );
+      setFiles([...files, ...sorted]);
+      setRights(false);
+    }
+    setError(
+      rejected.length
+        ? "已跳过 " +
+            rejected.length +
+            " 个文件。" +
+            rejected.slice(0, 3).join("、")
+        : "",
+    );
+    if (input.current) input.current.value = "";
+  }
+  function move(index: number, dir: number) {
+    const next = [...files];
+    const [item] = next.splice(index, 1);
+    next.splice(index + dir, 0, item);
+    setFiles(next);
   }
   async function send() {
     setBusy(true);
@@ -221,8 +318,6 @@ function Uploader({
     let finished = 0;
     try {
       for (const f of files) {
-        if (f.size > 250 * 1024 * 1024)
-          throw new Error(f.name + " 超过 250 MiB。");
         setActive(f.name);
         setProgress(0);
         const form = new FormData();
@@ -236,7 +331,11 @@ function Uploader({
       close();
     } catch (e) {
       setError((finished ? "已收下 " + finished + " 集。" : "") + detail(e));
-      await refresh();
+      try {
+        await refresh();
+      } catch {
+        /* Keep the original error and pending file list. */
+      }
     } finally {
       setBusy(false);
     }
@@ -273,13 +372,40 @@ function Uploader({
           }}
         >
           <Upload size={26} />
-          <strong>选择或拖入成片</strong>
+          <strong>选择或拖入视频</strong>
           <span>MP4、MOV、MKV、WebM · 可批量上传</span>
         </button>
+        {files.length > 1 && (
+          <small>本批视频按文件名排序。可以在上传前调整先后顺序。</small>
+        )}
         {files.map((f, i) => (
-          <div className="file-line" key={i}>
+          <div
+            className="file-line mq-upload-order"
+            key={f.name + ":" + f.size + ":" + f.lastModified}
+          >
+            {files.length > 1 && <strong>{i + 1}</strong>}
             <span>{f.name}</span>
             <small>{(f.size / 1048576).toFixed(1)} MiB</small>
+            {files.length > 1 && (
+              <div className="actions">
+                <button
+                  aria-label={"上移 " + f.name}
+                  className="icon"
+                  disabled={busy || i === 0}
+                  onClick={() => move(i, -1)}
+                >
+                  <ArrowUp size={14} />
+                </button>
+                <button
+                  aria-label={"下移 " + f.name}
+                  className="icon"
+                  disabled={busy || i === files.length - 1}
+                  onClick={() => move(i, 1)}
+                >
+                  <ArrowDown size={14} />
+                </button>
+              </div>
+            )}
             <button
               disabled={busy}
               onClick={() => setFiles(files.filter((x) => x !== f))}
@@ -333,6 +459,7 @@ export function Projects({
   notify,
   view,
   initial,
+  onDirty,
 }: Props) {
   const [modal, setModal] = useState("");
   const [filter, setFilter] = useState("");
@@ -348,6 +475,9 @@ export function Projects({
   const overview = view === "projects";
   const activity = p && projectActivity(w, p);
   const sample = episodes.some((e) => e.sample);
+  const currentSample = episodes.some(
+    (e) => e.sample && e.filename === w.sample_edition,
+  );
   const canEdit = ["Owner", "Editor"].includes(w.user.role);
   const live = canEdit && !p?.archived;
   useEffect(() => {
@@ -359,11 +489,22 @@ export function Projects({
   const list = w.projects.filter(
     (x) => showArchived || !x.archived || x.id === selected,
   );
+  const last = p && preference("mq-last-" + p.id);
   const first =
-    episodes[0] &&
+    locs.find((l) => l.id === last) ??
     locs.find(
-      (l) => l.episode === episodes[0].id && l.locale === p?.locales[0],
-    );
+      (l) => l.episode === episodes[0]?.id && l.locale === p?.locales[0],
+    ) ??
+    locs[0];
+  const selectedEp = episodes.find((ep) => ep.id === first?.episode);
+  const resume = first && selectedEp ? nextStep(w, selectedEp, first) : null;
+  const [market, showMarket] = useState("");
+  const activeMarket = p?.locales.includes(market) ? market : "";
+  const visibleLocales = activeMarket ? [activeMarket] : (p?.locales ?? []);
+  useEffect(() => {
+    setFilter("");
+    showMarket("");
+  }, [selected]);
   async function saved(id: string) {
     await refresh();
     choose(id);
@@ -419,7 +560,22 @@ export function Projects({
         )}
       </Title>
       {!p ? (
-        <Empty>创建第一个项目，选择目标市场后即可上传成片。</Empty>
+        <div className="mq-project-empty">
+          <h2>{canEdit ? "从手上的文件开始" : "工作区还没有项目"}</h2>
+          <p>
+            {canEdit
+              ? "单集视频可以直接导入，系统会建立项目。要一次管理多集、多个语言版本，请选「新建项目」。"
+              : "项目所有者或编辑添加剧集后，可以在这里查看各语言的进度。"}
+          </p>
+          {canEdit && (
+            <div className="actions">
+              <button className="primary" onClick={() => go("start")}>
+                导入一集视频
+              </button>
+              <button onClick={() => go("convert")}>只翻译字幕</button>
+            </div>
+          )}
+        </div>
       ) : (
         <>
           <div className="project-picker">
@@ -458,7 +614,7 @@ export function Projects({
                   {sample ? (
                     <img
                       src="/station.jpg"
-                      alt="末班站台原创分镜，雨夜站台上的两名角色"
+                      alt="《末班站台》剧照，雨夜站台上的两名角色"
                     />
                   ) : episodes[0]?.poster ? (
                     <img
@@ -479,10 +635,12 @@ export function Projects({
                   {sample && (
                     <button
                       className="cover-play"
-                      onClick={() => setModal("sample")}
+                      onClick={() =>
+                        currentSample ? setModal("sample") : go("sample")
+                      }
                     >
                       <Play size={15} fill="currentColor" />
-                      观看样片
+                      {currentSample ? "观看样片" : "体验新版样片"}
                     </button>
                   )}
                 </div>
@@ -518,14 +676,23 @@ export function Projects({
                       </b>
                     </span>
                     <div className="actions">
-                      {first && (
+                      {resume && !p.archived ? (
                         <button
                           className="text-button strong"
-                          onClick={() => go("studio/" + first.id + "/text")}
+                          onClick={() => go(resume.route)}
+                          title={resume.hint}
                         >
-                          进入制作 <ArrowUpRight size={14} />
+                          {resume.label}
+                          <ArrowUpRight size={14} />
                         </button>
-                      )}
+                      ) : !episodes.length && live ? (
+                        <button
+                          className="text-button"
+                          onClick={() => setModal("upload")}
+                        >
+                          上传第一集 <ArrowUpRight size={14} />
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                   <progress
@@ -536,6 +703,12 @@ export function Projects({
                   />
                   {activity && (
                     <small className="project-updated">
+                      {first && selectedEp && !p.archived
+                        ? epLabel(selectedEp.number) +
+                          " · " +
+                          langs[first.locale] +
+                          " · "
+                        : ""}
                       最近活动 · {time(activity.latest)}
                     </small>
                   )}
@@ -553,24 +726,42 @@ export function Projects({
               <div className="section-head">
                 <div>
                   <h2>剧集与语言版本</h2>
-                  <p>选择市场下的进度，进入对应剧集的制作台。</p>
+                  <p>点击语言版本，继续校对、配音或审核。</p>
                 </div>
-                <input
-                  className="search"
-                  type="search"
-                  aria-label="搜索剧集"
-                  placeholder="搜索剧集…"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                />
+                <div className="actions mq-project-filter">
+                  {p.locales.length > 1 && (
+                    <select
+                      value={activeMarket}
+                      aria-label="筛选目标语言"
+                      onChange={(e) => showMarket(e.target.value)}
+                    >
+                      <option value="">所有语言</option>
+                      {p.locales.map((l) => (
+                        <option key={l} value={l}>
+                          {langs[l]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <input
+                    className="search"
+                    type="search"
+                    aria-label="搜索剧集"
+                    placeholder="搜索剧集…"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  />
+                </div>
               </div>
               <div
                 className="matrix"
-                style={{ "--locales": p.locales.length } as React.CSSProperties}
+                style={
+                  { "--locales": visibleLocales.length } as React.CSSProperties
+                }
               >
                 <div className="matrix-row matrix-head">
                   <span>剧集</span>
-                  {p.locales.map((l) => (
+                  {visibleLocales.map((l) => (
                     <span key={l}>
                       {w.markets[l]}
                       <small>{langs[l]}</small>
@@ -599,37 +790,61 @@ export function Projects({
                           </small>
                         </div>
                       </div>
-                      {p.locales.map((locale) => {
+                      {visibleLocales.map((locale) => {
                         const l = locs.find(
                           (x) => x.episode === ep.id && x.locale === locale,
                         );
+                        const action = l ? nextStep(w, ep, l) : null;
+                        const status = p.archived ? l?.stage : action?.progress;
                         return (
                           <button
                             className="market-cell"
                             key={locale}
-                            onClick={() => l && go("studio/" + l.id + "/text")}
-                            aria-label={
-                              ep.title +
-                              " " +
-                              w.markets[locale] +
-                              " " +
-                              l?.stage
+                            disabled={!l}
+                            data-progress={action?.stage}
+                            onClick={() =>
+                              l &&
+                              go(
+                                p.archived
+                                  ? "studio/" + l.id + "/text"
+                                  : action!.route,
+                              )
                             }
+                            title={action?.hint}
+                            aria-label={[
+                              ep.title,
+                              w.markets[locale],
+                              status,
+                              p.archived ? "查看记录" : action?.label,
+                            ].join(" ")}
                           >
                             <span className="market-on-phone">
-                              {w.markets[locale]}
+                              {langs[locale]} · {w.markets[locale]}
                             </span>
-                            <span
-                              className={
-                                "stage-mark " +
-                                (l?.version ? "has-version" : "")
-                              }
-                            />
-                            {ep.state === "failed"
-                              ? "检测失败"
-                              : ep.state === "inspecting"
-                                ? "检测中"
-                                : l?.stage || "待制作"}
+                            <span className="mq-market-info">
+                              <strong>
+                                <i
+                                  className={
+                                    "stage-mark " +
+                                    (l?.version ? "has-version" : "")
+                                  }
+                                />
+                                {status || "待制作"}
+                              </strong>
+                              <small>
+                                {p.archived
+                                  ? "查看记录"
+                                  : l?.version
+                                    ? "V" +
+                                      l.version +
+                                      " · " +
+                                      (action?.stage === 1 && l.complete
+                                        ? l.segments + " 句"
+                                        : action?.label)
+                                    : action?.label}
+                              </small>
+                            </span>
+                            <ArrowUpRight size={14} />
                           </button>
                         );
                       })}
@@ -644,7 +859,17 @@ export function Projects({
                   (e.title + " " + epLabel(e.number))
                     .toLowerCase()
                     .includes(filter.toLowerCase()),
-                ) && <Empty>没有匹配的剧集。</Empty>}
+                ) && (
+                  <Empty>
+                    没有匹配的剧集。
+                    <button
+                      className="text-button"
+                      onClick={() => setFilter("")}
+                    >
+                      清除搜索
+                    </button>
+                  </Empty>
+                )}
             </section>
           )}
           {view === "versions" && (
@@ -665,13 +890,27 @@ export function Projects({
           {overview && (
             <section className="project-bottom rb-card">
               <div>
-                <h2>项目术语</h2>
+                <div className="row spread">
+                  <h2>项目术语</h2>
+                  <button
+                    className="text-button"
+                    onClick={() => go("glossary")}
+                  >
+                    {live ? "管理译法" : "查看译法"} <ArrowUpRight size={14} />
+                  </button>
+                </div>
                 <p className="preserve">
                   {p.glossary || "在项目资料中添加角色名称与地区译法。"}
                 </p>
               </div>
               <div>
-                <h2>角色声线</h2>
+                <div className="row spread">
+                  <h2>角色声线</h2>
+                  <button className="text-button" onClick={() => go("voices")}>
+                    {live ? "设置与试听" : "查看声线"}{" "}
+                    <ArrowUpRight size={14} />
+                  </button>
+                </div>
                 {Object.entries(p.voices).length ? (
                   Object.entries(p.voices).map(([n, v]) => (
                     <span key={n} className="role-chip">
@@ -697,6 +936,7 @@ export function Projects({
       )}
       {(modal === "new" || modal === "edit") && (
         <ProjectForm
+          onDirty={onDirty}
           w={w}
           p={modal === "edit" ? p : undefined}
           done={saved}
@@ -704,7 +944,12 @@ export function Projects({
         />
       )}
       {modal === "upload" && p && (
-        <Uploader p={p} close={() => setModal("")} refresh={refresh} />
+        <Uploader
+          onDirty={onDirty}
+          p={p}
+          close={() => setModal("")}
+          refresh={refresh}
+        />
       )}
       {modal === "sample" && (
         <Modal title="观看本地化样片" onClose={() => setModal("")}>
@@ -746,7 +991,7 @@ export function Projects({
             src={"/api/v1/examples/" + exampleNumber + "/" + exampleLocale}
           />
           <p className="muted">
-            90 秒原创分镜 · {langs[exampleLocale]}配音与字幕 · 预制示例
+            36 秒 AI 短剧 · {langs[exampleLocale]}配音与字幕 · 预制示例
           </p>
         </Modal>
       )}

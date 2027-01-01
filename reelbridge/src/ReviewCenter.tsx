@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+} from "react";
 import {
   Check,
   ChevronRight,
@@ -19,6 +25,8 @@ import {
   epLabel,
   fileUrl,
   langs,
+  lipProgress,
+  type Job,
   states,
   time,
   type Master,
@@ -35,6 +43,7 @@ import {
   type Navigate,
   type Notify,
 } from "./ui";
+import { ProductionPath } from "./ProductionPath";
 import "./review-center.css";
 
 type Props = {
@@ -43,6 +52,7 @@ type Props = {
   go: Navigate;
   notify: Notify;
   initialMedia?: string;
+  onDirty?: (value: boolean) => void;
 };
 type Note = {
   id: string;
@@ -60,6 +70,83 @@ const categories: Record<string, string> = {
   audio: "配音问题",
   picture: "画面问题",
 };
+
+function ReviewMarkers({
+  notes,
+  length,
+  seek,
+}: {
+  notes: Note[];
+  length: number;
+  seek: (t: number) => void;
+}) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [expanded, setExpanded] = useState("");
+  useLayoutEffect(() => {
+    const el = rail.current!;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  // The notes endpoint is time-ordered. Keep markers at least one tap target apart.
+  const groups: { start: number; items: Note[] }[] = [];
+  for (const item of notes) {
+    const x = Math.min(1, Math.max(item.at_ms / length, 0));
+    const tail = groups[groups.length - 1];
+    if (tail && (x - tail.start) * width < 38) tail.items.push(item);
+    else groups.push({ start: x, items: [item] });
+  }
+  const open = groups.find((g) => g.items[0].id === expanded);
+  return (
+    <>
+      <div className="rc-markers" role="group" aria-label="批注位置" ref={rail}>
+        {groups.map(({ start, items }) => {
+          const n = items[0],
+            amount = items.length,
+            issue = items.some(
+              (i) => i.category !== "comment" && !i.resolved_at,
+            );
+          const hint =
+            stamp(n.at_ms) +
+            " " +
+            (amount === 1 ? n.text.slice(0, 80) : "附近 " + amount + " 条批注");
+          const active = expanded === n.id;
+          return (
+            <button
+              key={n.id}
+              title={hint}
+              aria-label={active ? "收起 " + hint : "跳到 " + hint}
+              aria-expanded={active}
+              data-issue={issue}
+              style={{ left: start * 100 + "%" }}
+              onClick={() => {
+                if (!active) seek(n.at_ms);
+                setExpanded(active ? "" : n.id);
+              }}
+            >
+              <span>
+                {amount > 1 ? (amount > 99 ? "99+" : String(amount)) : ""}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {open && (
+        <div role="group" aria-label="此处批注" className="rc-marker-details">
+          {open.items.map((n) => (
+            <button key={n.id} onClick={() => seek(n.at_ms)}>
+              <b>{stamp(n.at_ms)}</b>
+              <span>{n.text}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 function describe(w: Workspace, m: Master) {
   const loc = w.localizations.find((x) => x.id === m.loc)!;
@@ -112,7 +199,131 @@ function MediaSearch({
   );
 }
 
-export function Review({ w, refresh, go, notify, initialMedia }: Props) {
+// Show the render itself while the review queue is empty. Older films remain
+// available, and a failure from an obsolete revision cannot block a newer cut.
+function latestRender(w: Workspace) {
+  const jobs = w.jobs.filter((job) => job.kind === "render" && job.loc);
+  const active =
+    jobs.find((job) => job.state === "running") ??
+    jobs.find((job) => job.state === "queued");
+  if (active || w.media.length) return active;
+  const last = jobs[0];
+  if (
+    last?.state === "failed" &&
+    w.localizations.some(
+      (loc) => loc.id === last.loc && loc.latest === last.base,
+    )
+  )
+    return last;
+}
+
+function RenderNotice({
+  w,
+  go,
+  job,
+  compact,
+}: {
+  w: Workspace;
+  go: Navigate;
+  job: Job;
+  compact: boolean;
+}) {
+  const loc = w.localizations.find((l) => l.id === job.loc);
+  const ep = w.episodes.find((e) => e.id === job.episode);
+  const project = w.projects.find((p) => p.id === ep?.project);
+  const failed = job.state === "failed";
+  const status =
+    job.state === "queued"
+      ? "成片合成已排队"
+      : failed
+        ? "成片合成未完成"
+        : lipProgress(job) || "正在合成成片";
+  const progress = job.result.progress;
+  const poster = ep?.poster
+    ? fileUrl(ep.poster)
+    : ep?.sample
+      ? "/platform-night.webp"
+      : "";
+  const intro = [
+    project?.name,
+    ep && epLabel(ep.number),
+    ep?.title,
+    loc && (langs[loc.locale] || loc.locale),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <section
+      className={compact ? "rc-render-inline" : "production-path"}
+      data-render={job.id}
+      aria-label="成片合成进度"
+    >
+      {!compact &&
+        (poster ? (
+          <img src={poster} alt="" />
+        ) : (
+          <div className="path-placeholder">
+            <FileVideo size={30} aria-hidden />
+          </div>
+        ))}
+      <div className={compact ? "rc-render-row" : "path-body"}>
+        <div className="rc-render-copy">
+          <small>{intro}</small>
+          <h2 role={failed ? "alert" : "status"}>{status}</h2>
+          {!failed && (
+            <progress
+              aria-label={status}
+              value={progress?.total ? progress.done : undefined}
+              max={progress?.total || 1}
+            />
+          )}
+          {!compact && (
+            <p>
+              {failed
+                ? job.error || "请在任务记录中查看原因和重试选项。"
+                : "合成完成后，这里会自动显示成片。"}
+            </p>
+          )}
+        </div>
+        <div className="actions">
+          <button
+            className={compact ? "" : "primary"}
+            onClick={() => go("tasks/" + job.id)}
+          >
+            {failed ? "查看失败任务" : "查看任务详情"}
+            <ChevronRight size={15} aria-hidden />
+          </button>
+          {failed &&
+            (w.user.role === "Owner" || w.user.role === "Editor") &&
+            !project?.archived && (
+              <button onClick={() => go("studio/" + job.loc + "/make")}>
+                调整合成设置
+              </button>
+            )}
+          {!compact && !failed && (
+            <button onClick={() => go("projects")}>查看其他剧集</button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Review({
+  w,
+  refresh,
+  go,
+  notify,
+  initialMedia,
+  onDirty,
+}: Props) {
+  const dirty = useRef(false);
+  function canSwitch() {
+    return (
+      !dirty.current ||
+      confirm("还有未保存的批注或审核意见，确定离开这个版本吗？")
+    );
+  }
   const [filter, setFilter] = useState(initialMedia ? "all" : "pending");
   const [selected, select] = useState(initialMedia || "");
   const [query, search] = useState("");
@@ -128,7 +339,26 @@ export function Review({ w, refresh, go, notify, initialMedia }: Props) {
       (filter === "all" || m.review === filter) &&
       describe(w, m).label.toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const current = list.find((m) => m.id === selected) ?? list[0];
+  const missing =
+    !!initialMedia &&
+    selected === initialMedia &&
+    !w.media.some((m) => m.id === initialMedia);
+  const current = missing
+    ? undefined
+    : (list.find((m) => m.id === selected) ?? list[0]);
+  const currentId = current?.id;
+  // Pin the open cut as soon as the reviewer starts typing. A background
+  // render may become the first item in the list during the next refresh.
+  const markDirty = useCallback(
+    (value: boolean) => {
+      dirty.current = value;
+      if (value && currentId) select(currentId);
+      onDirty?.(value);
+    },
+    [currentId, onDirty],
+  );
+  const render =
+    !missing && !query && filter === "pending" ? latestRender(w) : undefined;
   function pickHistory(id: string) {
     setFilter("all");
     search("");
@@ -138,22 +368,45 @@ export function Review({ w, refresh, go, notify, initialMedia }: Props) {
     <div className="rc-page">
       <Title
         title="成片审核"
-        sub="按成片版本核对画面、字幕与配音，记录时间点和审核结论。"
+        sub={
+          render && !current
+            ? undefined
+            : "按成片版本核对画面、字幕与配音，记录时间点和审核结论。"
+        }
       />
-      <div className="rc-tools">
-        <MediaSearch query={query} set={search} />
-        <label>
-          审核状态{" "}
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="pending">待审核</option>
-            <option value="all">全部成片</option>
-            <option value="approved">已通过</option>
-            <option value="changes">要求修改</option>
-            <option value="rejected">已拒绝</option>
-          </select>
-        </label>
-        <small>{list.length} 个版本</small>
-      </div>
+      {render && current && <RenderNotice w={w} go={go} job={render} compact />}
+      {!!w.media.length && (
+        <div className="rc-tools">
+          <MediaSearch
+            query={query}
+            set={(v) => {
+              if (canSwitch()) {
+                search(v);
+                if (missing) select("");
+              }
+            }}
+          />
+          <label>
+            审核状态{" "}
+            <select
+              value={filter}
+              onChange={(e) => {
+                if (canSwitch()) {
+                  setFilter(e.target.value);
+                  if (missing) select("");
+                }
+              }}
+            >
+              <option value="pending">待审核</option>
+              <option value="all">全部成片</option>
+              <option value="approved">已通过</option>
+              <option value="changes">要求修改</option>
+              <option value="rejected">已拒绝</option>
+            </select>
+          </label>
+          <small>{list.length} 个版本</small>
+        </div>
+      )}
       {current ? (
         <div className="rc-layout">
           <aside className="rc-queue">
@@ -168,7 +421,10 @@ export function Review({ w, refresh, go, notify, initialMedia }: Props) {
                       "rc-item" + (current.id === item.id ? " selected" : "")
                     }
                     aria-pressed={current.id === item.id}
-                    onClick={() => select(item.id)}
+                    onClick={() => {
+                      if (item.id !== current.id && canSwitch())
+                        select(item.id);
+                    }}
                   >
                     {ep.poster ? (
                       <img src={fileUrl(ep.poster)} alt="" />
@@ -197,37 +453,39 @@ export function Review({ w, refresh, go, notify, initialMedia }: Props) {
             go={go}
             notify={notify}
             pick={pickHistory}
+            onDirty={markDirty}
+            canSwitch={canSwitch}
           />
         </div>
-      ) : (
+      ) : render ? (
+        <RenderNotice w={w} go={go} job={render} compact={false} />
+      ) : w.media.length || missing ? (
         <div className="rc-empty">
           <FileVideo aria-hidden="true" size={30} />
           <Empty>
-            此状态下暂无成片。
-            {query
-              ? "请调整搜索条件。"
-              : "完成字幕和配音审核后，在制作台提交「合成审核片」。"}
+            {missing
+              ? "这个成片链接不存在或不属于当前工作区。"
+              : filter === "pending" && !query
+                ? "没有待审核的成片，可以查看其他版本或已通过的交付文件。"
+                : "没有匹配的成片，请调整状态或搜索条件。"}
           </Empty>
-          {w.media.length > 0 && (filter !== "all" || query) ? (
-            <button
-              onClick={() => {
-                setFilter("all");
-                search("");
-              }}
-            >
-              查看全部成片
-            </button>
-          ) : (
-            !w.media.length && (
-              <button onClick={() => go("projects")}>前往项目工作台</button>
-            )
-          )}
+          <div className="actions">
+            <button onClick={() => pickHistory("")}>查看全部成片</button>
+            {w.media.some((m) => m.review === "approved") && (
+              <button onClick={() => go("delivery")}>查看交付文件</button>
+            )}
+          </div>
         </div>
+      ) : (
+        <ProductionPath w={w} go={go} goal="review" />
       )}
     </div>
   );
 }
 
+function packageLink(mid: string) {
+  return apiRoot + "/media/" + encodeURIComponent(mid) + "/package";
+}
 function ReviewWorkspace({
   w,
   m,
@@ -235,7 +493,13 @@ function ReviewWorkspace({
   notify,
   go,
   pick,
-}: Props & { m: Master; pick: (id: string) => void }) {
+  onDirty,
+  canSwitch,
+}: Props & {
+  m: Master;
+  pick: (id: string) => void;
+  canSwitch: () => boolean;
+}) {
   const { ep, loc, project } = describe(w, m);
   const versions = w.media
     .filter((v) => v.loc === m.loc)
@@ -260,6 +524,14 @@ function ReviewWorkspace({
   const canWrite =
     ["Owner", "Reviewer"].includes(w.user.role) && !project.archived;
   const url = "/media/" + m.id + "/notes";
+  const unsaved = !!(comment.trim() || text.trim());
+  useEffect(() => {
+    onDirty?.(unsaved);
+    return () => onDirty?.(false);
+  }, [unsaved, onDirty]);
+  const openIssues =
+    notes?.filter((n) => n.category !== "comment" && !n.resolved_at) || [];
+
   useEffect(() => {
     let live = true,
       seq = 0;
@@ -293,6 +565,12 @@ function ReviewWorkspace({
     if (comparison.current) comparison.current.currentTime = next / 1000;
     setPosition(next);
   }
+  function inspect(ms: number) {
+    player.current?.pause();
+    comparison.current?.pause();
+    seek(ms);
+  }
+  const visibleNotes = onlyIssues ? openIssues : notes || [];
   function syncCompare(play: boolean) {
     const a = player.current,
       b = comparison.current;
@@ -306,16 +584,34 @@ function ReviewWorkspace({
     else b.pause();
   }
   async function decide(decision: string) {
-    await run(
+    if (text.trim()) {
+      notify("还有未保存的时间点批注，请先保存或取消。");
+      return;
+    }
+    if (
+      decision === "approved" &&
+      openIssues.length &&
+      !confirm(
+        "还有 " + openIssues.length + " 条未解决的问题。确定通过当前版本吗？",
+      )
+    )
+      return;
+    const ok = await run(
       () => api("/media/" + m.id + "/review", "POST", { decision, comment }),
       "成片审核结论已保存。",
     );
+    if (ok) {
+      setComment("");
+      onDirty?.(false);
+      pick(m.id);
+    }
   }
   async function addNote() {
     if (point === null || !text.trim()) return;
     await run(async () => {
       await api(url, "POST", { at_ms: point, category, text: text.trim() });
       mark(null);
+      if (category === "comment") showIssues(false);
       setText("");
       reloadNotes((n) => n + 1);
     }, "时间点批注已保存。");
@@ -398,6 +694,7 @@ function ReviewWorkspace({
             </div>
           )}
         </div>
+        <div data-notice-slot />
         <div className="rc-timeline">
           <div className="rc-line-label">
             <span>
@@ -418,18 +715,12 @@ function ReviewWorkspace({
             disabled={!length}
             onChange={(e) => seek(Number(e.target.value))}
           />
-          {!!notes?.length && length > 0 && (
-            <div className="rc-markers">
-              {notes.map((n) => (
-                <button
-                  key={n.id}
-                  aria-label={"跳到 " + stamp(n.at_ms) + " " + n.text}
-                  title={stamp(n.at_ms) + " " + n.text}
-                  style={{ left: Math.min(n.at_ms / length, 1) * 100 + "%" }}
-                  onClick={() => seek(n.at_ms)}
-                />
-              ))}
-            </div>
+          {!!visibleNotes.length && length > 0 && (
+            <ReviewMarkers
+              notes={visibleNotes}
+              length={length}
+              seek={inspect}
+            />
           )}
           <div className="rc-versions">
             <label>
@@ -437,7 +728,9 @@ function ReviewWorkspace({
               <select
                 aria-label="成片版本"
                 value={m.id}
-                onChange={(e) => pick(e.target.value)}
+                onChange={(e) => {
+                  if (canSwitch()) pick(e.target.value);
+                }}
               >
                 {versions.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -491,10 +784,17 @@ function ReviewWorkspace({
           </dl>
         </details>
         <div className="rc-foot">
-          <a href={fileUrl(m.asset, true)}>
-            <Download size={15} />
-            下载此版本
-          </a>
+          {m.review === "approved" ? (
+            <button className="primary" onClick={() => go("delivery/" + m.id)}>
+              <Download size={15} />
+              前往交付
+            </button>
+          ) : (
+            <a href={fileUrl(m.asset, true)}>
+              <Download size={15} />
+              下载此版本
+            </a>
+          )}
           <button onClick={() => go("studio/" + m.loc + "/make")}>
             查看制作台 <ChevronRight size={14} />
           </button>
@@ -511,11 +811,7 @@ function ReviewWorkspace({
           </button>
           <button aria-pressed={onlyIssues} onClick={() => showIssues(true)}>
             未解决问题
-            {notes
-              ? " · " +
-                notes.filter((n) => n.category !== "comment" && !n.resolved_at)
-                  .length
-              : ""}
+            {notes ? " · " + openIssues.length : ""}
           </button>
         </div>
         {fetchError && (
@@ -529,45 +825,37 @@ function ReviewWorkspace({
         {!notes && !fetchError && <Loading />}
         {notes && (
           <div className="rc-note-list">
-            {notes
-              .filter(
-                (n) =>
-                  !onlyIssues || (n.category !== "comment" && !n.resolved_at),
-              )
-              .map((n) => (
-                <article key={n.id}>
-                  <div>
-                    <button className="rc-time" onClick={() => seek(n.at_ms)}>
-                      {stamp(n.at_ms)}
-                    </button>
-                    <strong>{n.author}</strong>
-                  </div>
-                  <p>{n.text}</p>
-                  <small>
-                    {categories[n.category]} · {time(n.created)}
-                  </small>
-                  {n.category !== "comment" &&
-                    (n.resolved_at ? (
-                      <small className="rc-resolved">
-                        已解决 · {n.resolved_by}
-                      </small>
-                    ) : (
-                      canWrite && (
-                        <button
-                          className="rc-resolve"
-                          disabled={pending}
-                          onClick={() => resolve(n.id)}
-                        >
-                          标记已解决
-                        </button>
-                      )
-                    ))}
-                </article>
-              ))}
-            {!notes.some(
-              (n) =>
-                !onlyIssues || (n.category !== "comment" && !n.resolved_at),
-            ) && (
+            {visibleNotes.map((n) => (
+              <article key={n.id}>
+                <div>
+                  <button className="rc-time" onClick={() => inspect(n.at_ms)}>
+                    {stamp(n.at_ms)}
+                  </button>
+                  <strong>{n.author}</strong>
+                </div>
+                <p>{n.text}</p>
+                <small>
+                  {categories[n.category]} · {time(n.created)}
+                </small>
+                {n.category !== "comment" &&
+                  (n.resolved_at ? (
+                    <small className="rc-resolved">
+                      已解决 · {n.resolved_by}
+                    </small>
+                  ) : (
+                    canWrite && (
+                      <button
+                        className="rc-resolve"
+                        disabled={pending}
+                        onClick={() => resolve(n.id)}
+                      >
+                        标记已解决
+                      </button>
+                    )
+                  ))}
+              </article>
+            ))}
+            {!visibleNotes.length && (
               <p className="rc-quiet">
                 {onlyIssues
                   ? "当前版本没有未解决的质量问题。"
@@ -640,6 +928,7 @@ function ReviewWorkspace({
               </div>
             </form>
           ))}
+        <div data-notice-slot />
         <div className="rc-decision">
           <h2>审核结论</h2>
           {m.comment && <p className="rc-conclusion">{m.comment}</p>}
@@ -654,6 +943,12 @@ function ReviewWorkspace({
                   placeholder="填写通过或返工意见"
                 />
               </Field>
+              <p className="rc-quiet">
+                {openIssues.length
+                  ? "当前还有 " + openIssues.length + " 处未解决的问题。"
+                  : ""}
+                要求修改或拒绝时，请写明原因。
+              </p>
               <div className="actions">
                 <button
                   className="primary"
@@ -678,10 +973,25 @@ function ReviewWorkspace({
               </div>
             </>
           ) : (
-            <p className="rc-quiet">
-              {states[m.review]}
-              {project.archived ? " · 项目已归档" : ""}
-            </p>
+            <div className="rc-result">
+              <p className="rc-quiet">
+                {states[m.review]}
+                {project.archived ? " · 项目已归档" : ""}
+                {!canWrite && m.review === "pending" && !project.archived
+                  ? " · 由审核员或负责人提交结论"
+                  : ""}
+              </p>
+              {m.review === "approved" && (
+                <a
+                  className="button-link primary"
+                  href={packageLink(m.id)}
+                  download
+                >
+                  <Download size={16} />
+                  下载交付包
+                </a>
+              )}
+            </div>
           )}
         </div>
       </aside>
@@ -689,10 +999,11 @@ function ReviewWorkspace({
   );
 }
 
-export function Delivery({ w, go }: Props) {
+export function Delivery({ w, go, initialMedia }: Props) {
   const [query, search] = useState(""),
     [market, setMarket] = useState("");
   const approved = w.media.filter((m) => m.review === "approved");
+  const pinned = initialMedia && approved.find((m) => m.id === initialMedia);
   const list = approved.filter((m) => {
     const info = describe(w, m);
     return (
@@ -700,33 +1011,45 @@ export function Delivery({ w, go }: Props) {
       info.label.toLowerCase().includes(query.trim().toLowerCase())
     );
   });
+  if (pinned)
+    list.sort(
+      (a, b) => Number(b.id === initialMedia) - Number(a.id === initialMedia),
+    );
   return (
     <div className="rc-page">
       <Title
         title="交付管理"
-        sub="下载已通过审核的成片，以及该成片实际使用的字幕与配音台本。"
+        sub="交付包包含已审核的 MP4、对应版本的 SRT 和 VTT、双语字幕及配音台本。"
       />
-      <div className="rc-tools">
-        <MediaSearch query={query} set={search} />
-        <label>
-          目标市场{" "}
-          <select value={market} onChange={(e) => setMarket(e.target.value)}>
-            <option value="">全部市场</option>
-            {Object.entries(w.markets).map(([key, value]) => (
-              <option key={key} value={key}>
-                {value} · {key}
-              </option>
-            ))}
-          </select>
-        </label>
-        <small>{list.length} 个可交付版本</small>
-      </div>
+      {!!approved.length && (
+        <div className="rc-tools">
+          <MediaSearch query={query} set={search} />
+          <label>
+            目标市场{" "}
+            <select value={market} onChange={(e) => setMarket(e.target.value)}>
+              <option value="">全部市场</option>
+              {Object.entries(w.markets).map(([key, value]) => (
+                <option key={key} value={key}>
+                  {value} · {key}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>{list.length} 个可交付版本</small>
+        </div>
+      )}
+      {initialMedia && !pinned && (
+        <p className="muted">该版本暂不可交付，请先核对审核状态。</p>
+      )}
       {list.length ? (
         <div className="rc-deliveries">
           {list.map((m) => {
             const { ep, loc, project } = describe(w, m);
             return (
-              <article key={m.id}>
+              <article
+                key={m.id}
+                data-current={m.id === initialMedia || undefined}
+              >
                 {ep.poster ? (
                   <img src={fileUrl(ep.poster)} alt="" />
                 ) : (
@@ -747,16 +1070,29 @@ export function Delivery({ w, go }: Props) {
                   </p>
                 </div>
                 <div className="rc-downloads">
-                  <a href={fileUrl(m.asset, true)}>
-                    <Download size={15} />
-                    成片 MP4
-                  </a>
+                  <div className="rc-file-actions">
+                    <a
+                      className="button-link primary rc-package"
+                      download
+                      href={packageLink(m.id)}
+                    >
+                      <Download size={16} />
+                      下载交付包
+                    </a>
+                    {!project.archived &&
+                      ["Owner", "Publisher"].includes(w.user.role) && (
+                        <button onClick={() => go("publish/new/" + m.id)}>
+                          准备发布
+                        </button>
+                      )}
+                  </div>
                   <details>
                     <summary>
                       <Subtitles size={15} />
-                      字幕与台本
+                      单独下载
                     </summary>
                     <div>
+                      <a href={fileUrl(m.asset, true)}>成片 MP4</a>
                       <a href={revisionFile(m.revision, "srt")}>SRT 字幕</a>
                       <a href={revisionFile(m.revision, "vtt")}>WebVTT 字幕</a>
                       <a href={revisionFile(m.revision, "script")}>配音台本</a>
@@ -770,24 +1106,21 @@ export function Delivery({ w, go }: Props) {
             );
           })}
         </div>
-      ) : (
+      ) : approved.length ? (
         <div className="rc-empty">
           <ListChecks size={30} />
-          <Empty>
-            {approved.length
-              ? "没有符合筛选条件的交付版本。"
-              : "审核通过的成片会显示在这里。"}
-          </Empty>
+          <Empty>没有符合筛选条件的交付版本。</Empty>
           <button
             onClick={() => {
-              if (!approved.length) return go("review");
               search("");
               setMarket("");
             }}
           >
-            {approved.length ? "清除筛选" : "查看成片审核"}
+            清除筛选
           </button>
         </div>
+      ) : (
+        <ProductionPath w={w} go={go} goal="delivery" />
       )}
     </div>
   );

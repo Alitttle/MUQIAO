@@ -5,6 +5,7 @@ import type { Navigate, Notify } from "./ui";
 
 export function ConvertRevision({
   mode,
+  guided = false,
   w,
   episode,
   locale,
@@ -16,6 +17,7 @@ export function ConvertRevision({
   disabled,
 }: {
   mode: string;
+  guided?: boolean;
   w: Workspace;
   episode: string;
   locale: string;
@@ -59,7 +61,8 @@ export function ConvertRevision({
         },
       );
       await refresh();
-      if (location.href === origin) go("studio/" + job.loc + "/text");
+      if (location.href === origin)
+        go(guided ? "produce/" + job.loc : "studio/" + job.loc + "/text");
       notify(
         "正在从" +
           langs[locale] +
@@ -113,7 +116,9 @@ export function ConvertRevision({
       {error ? (
         <p role="alert">{error}</p>
       ) : (
-        <small>
+        <small
+          className={dirty || missing >= 0 || working ? "is-required" : ""}
+        >
           {dirty
             ? "有未保存修改，请先保存。"
             : missing >= 0

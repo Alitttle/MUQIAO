@@ -9,7 +9,7 @@ from importlib.util import find_spec
 from functools import lru_cache
 from pathlib import Path
 
-from . import context_mt
+from . import cast, context_mt, terminology
 from .db import ROOT
 from .media import StudioError, ffmpeg, input_args
 
@@ -191,12 +191,7 @@ def _mt_pass(src, target, lines):
 
 
 def glossary_translate(src, dst, lines, glossary, locale):
-    terms = {}
-    for rule in glossary.splitlines():
-        scope, sep, entry = rule.partition("|")
-        source, eq, target = entry.partition("=")
-        if sep and eq and scope.strip() in {locale, "*"} and source.strip() and target.strip():
-            terms[source.strip().casefold()] = target.strip()
+    terms = {key.casefold(): value for key, value in terminology.for_market(glossary, locale).items()}
     pieces = []
     if terms:
         patterns = []
@@ -287,7 +282,7 @@ def translate(cues, source, target, context, glossary, mode="auto"):
             content = json.dumps(
                 {
                     "script_context": context,
-                    "glossary": glossary,
+                    "glossary": terminology.for_market(glossary, target),
                     "cues": [
                         {"speaker": c["speaker"], "language": c["lang"] or source, "text": c["source"]}
                         for c in block
@@ -354,8 +349,16 @@ def validate_translation(cues, locale):
         has_ja = any(japanese.search(c["target"]) for c in cues)
         for i, cue in enumerate(cues, 1):
             text = cue["target"]
-            if not japanese.search(text) and re.search("[A-Za-zÀ-ÿ]", text):
-                if not has_ja or len(re.findall(r"[A-Za-zÀ-ÿ]+", text)) >= 4:
+            if not japanese.search(text):
+                tokens = re.findall(r"[a-zà-ÿ]+", text.lower())
+                phrase = " ".join(tokens)
+                short = phrase in {
+                    "hello", "thank you", "thank you very much", "thanks", "goodbye", "good morning",
+                    "good night", "how are you", "i love you", "please wait", "no problem",
+                    "hola", "muchas gracias", "gracias", "buenos días", "buenas noches", "cómo estás",
+                    "obrigada", "obrigado", "bom dia", "boa noite", "merci", "bonjour",
+                }
+                if (tokens and (not has_ja or len(tokens) >= 4 or short)) or re.search("[가-힣А-Яа-я]", text):
                     raise StudioError(f"第 {i} 段未检测到日文，请检查语言和译文后再试。")
 
 
@@ -363,7 +366,7 @@ def japanese_available():
     return all(find_spec(name) is not None for name in ("pyopenjtalk", "sudachipy", "sudachidict_core"))
 
 
-def _japanese_speech(text, voice, dest, speed):
+def mei_speech(text, voice, dest, speed):
     try:
         import numpy as np
         import pyopenjtalk
@@ -381,8 +384,20 @@ def _japanese_speech(text, voice, dest, speed):
     return f"Open JTalk / Mei / ja-JP / {voice} / {speed:g}×"
 
 
+def _piper_override(locale, voice):
+    return os.environ.get("REEL_PIPER_" + locale.replace("-", "_").upper() + "_" + voice)
+
+
+def use_cast(locale, voice):
+    return not _piper_override(locale, voice) and cast.ready(locale)
+
+
+def cast_locales():
+    return [locale for locale in cast.VOICES if all(use_cast(locale, v) for v in ("A", "B"))]
+
+
 def neural_model(locale, voice):
-    configured = os.environ.get("REEL_PIPER_" + locale.replace("-", "_").upper() + "_" + voice)
+    configured = _piper_override(locale, voice)
     candidate = Path(configured) if configured else MODELS / ("voice-" + locale) / "voice.onnx"
     return candidate if candidate.is_file() else None
 
@@ -390,18 +405,20 @@ def neural_model(locale, voice):
 def neural_locales():
     return [
         locale for locale in ("en-US", "es-MX", "pt-BR", "ja-JP")
-        if any(neural_model(locale, voice) for voice in ("A", "B"))
+        if any(neural_model(locale, voice) or use_cast(locale, voice) for voice in ("A", "B"))
     ]
 
 
 def synthesize(text, locale, voice, dest, speed=1.0):
+    if use_cast(locale, voice):
+        return cast.synthesize(text, locale, voice, dest, speed)
     model = neural_model(locale, voice)
     if model:
         from piper import SynthesisConfig
 
         try:
-            engine = _piper_voice(str(model))
-            with wave.open(str(dest), "wb") as out:
+            with cast.phoneme_lock, wave.open(str(dest), "wb") as out:
+                engine = _piper_voice(str(model))
                 engine.synthesize_wav(
                     text, out, syn_config=SynthesisConfig(length_scale=(1.0 if voice == "A" else 1.08) / speed)
                 )
@@ -409,7 +426,7 @@ def synthesize(text, locale, voice, dest, speed=1.0):
             raise StudioError("Piper 生成失败，请检查声线文件或导入录音。") from exc
         return f"Piper / {locale} / {voice}" + (f" / {speed:g}×" if speed != 1.0 else "")
     if locale == "ja-JP":
-        return _japanese_speech(text, voice, dest, speed)
+        return mei_speech(text, voice, dest, speed)
     # The native synthesizer has process-global state. Each task runs in its own process.
     from espeakng_loader import get_data_path, get_library_path
 

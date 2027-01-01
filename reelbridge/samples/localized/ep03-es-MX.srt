@@ -1,19 +1,23 @@
 1
-00:00:02,000 --> 00:00:11,900
+00:00:01,960 --> 00:00:07,380
 Cuando den las doce, se va a oír la grabación.
 
 2
-00:00:18,000 --> 00:00:28,300
+00:00:08,660 --> 00:00:13,100
 ¿Todo este tiempo estuvo cuidando la grabación?
 
 3
-00:00:36,600 --> 00:00:46,000
+00:00:14,200 --> 00:00:18,500
 Prometí que te esperaría aquí.
 
 4
-00:00:55,700 --> 00:01:06,100
-Otra vez puedo oír su voz.
+00:00:19,250 --> 00:00:23,240
+Cariño, es hora de volver a casa.
 
 5
-00:01:15,500 --> 00:01:27,300
+00:00:24,000 --> 00:00:27,300
+Otra vez puedo oír su voz.
+
+6
+00:00:28,320 --> 00:00:32,700
 Gracias. Ahora sí podemos ir a casa.

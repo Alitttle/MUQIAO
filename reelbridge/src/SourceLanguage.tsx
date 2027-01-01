@@ -7,12 +7,16 @@ export function SourceLanguage({
   disabled = false,
   placeholder = "请选择语言",
   perCue = false,
+  allowSilent = false,
+  label,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   placeholder?: string;
   perCue?: boolean;
+  allowSilent?: boolean;
+  label?: string;
 }) {
   const [custom, setCustom] = useState(false);
   const options = [
@@ -24,11 +28,13 @@ export function SourceLanguage({
     "fr",
     "ko",
     ...(perCue ? [] : ["mixed"]),
+    ...(allowSilent ? ["und"] : []),
   ];
   if (value && !options.includes(value)) options.push(value);
   return (
     <>
       <select
+        aria-label={label}
         disabled={disabled}
         value={custom ? "custom" : value}
         onChange={(e) => {
@@ -40,7 +46,9 @@ export function SourceLanguage({
         <option value="">{placeholder}</option>
         {options.map((code) => (
           <option value={code} key={code}>
-            {langs[code] || code}
+            {allowSilent && code === "und"
+              ? "无对白或无法确定"
+              : langs[code] || code}
           </option>
         ))}
         <option value="custom">其他语言…</option>

@@ -1,19 +1,19 @@
 1
-00:00:03,000 --> 00:00:12,700
+00:00:02,350 --> 00:00:07,580
 O guichê está aberto. Alguém ainda trabalha aqui?
 
 2
-00:00:17,200 --> 00:00:28,000
+00:00:08,890 --> 00:00:14,100
 Uma mulher esperava junto ao guichê todas as noites.
 
 3
-00:00:34,500 --> 00:00:44,800
+00:00:15,200 --> 00:00:20,420
 Ela escreveu meu nome atrás desta fotografia.
 
 4
-00:00:51,500 --> 00:01:02,000
+00:00:21,900 --> 00:00:26,230
 Vire a foto. Tem mais um nome.
 
 5
-00:01:11,600 --> 00:01:26,100
+00:00:27,800 --> 00:00:33,060
 Conheço essa letra. É sua.

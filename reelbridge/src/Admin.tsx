@@ -22,6 +22,10 @@ import {
   LogOut,
   Menu,
   RefreshCw,
+  Eye,
+  EyeOff,
+  Sun,
+  Moon,
   Search,
   Settings2,
   ShieldCheck,
@@ -30,6 +34,8 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "./ui";
+import { useAppearance } from "./preferences";
+import { roleNames as roles } from "./roles";
 import { BrandLogo } from "./BrandLogo";
 import { kinds, states } from "./api";
 import "./admin.css";
@@ -163,12 +169,25 @@ const switchable = new Set<Table>([
   "platforms",
 ]);
 const pageSize = 20;
-const roles: Record<string, string> = {
-  Owner: "所有者",
-  Editor: "编辑",
-  Reviewer: "审核员",
-  Publisher: "发行",
-  Viewer: "只读",
+const descriptions: Record<Page, string> = {
+  overview: "查看工作区规模、制作进度和官网留言。",
+  organizations: "按名称或编号查找工作区。暂停组织会影响整个团队。",
+  users: "查看成员角色和所属组织，按账号单独管理访问权限。",
+  providers: "确认各项处理服务的可用状态，变更会写入操作审计。",
+  usage: "核对处理用量与估算成本。费用按本机配置估算。",
+  tasks: "按组织或任务编号查找处理进度，查看失败原因。",
+  media: "核对各工作区的素材、音轨与成片占用的存储空间。",
+  platforms: "查看各平台的接入状态，按需管理可用渠道。",
+  config: "管理本机的估算单价与运营登录时长。请注明调整原因。",
+  audit: "按操作人、变更对象或原因回查运营操作。",
+};
+const searchHints: Partial<Record<Table, string>> = {
+  organizations: "组织名称或编号",
+  users: "成员、登录名或组织",
+  tasks: "任务编号、组织或状态",
+  media: "文件名、素材编号或组织",
+  inquiries: "联系人、邮箱或留言",
+  audit: "操作人、对象或原因",
 };
 const typeNames: Record<string, string> = {
   ...kinds,
@@ -293,6 +312,7 @@ function Login({
   done: (op: Operator) => void;
   notice: string;
 }) {
+  const [visible, toggle] = useState(false);
   const [pending, setPending] = useState(false),
     [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -319,7 +339,7 @@ function Login({
       <section>
         <LockKeyhole aria-hidden="true" />
         <h1>运营员登录</h1>
-        <p>管理工作区、制作任务和模型服务。请使用本机配置的运营账号。</p>
+        <p>请使用本机配置的运营账号登录，管理团队和制作服务。</p>
         {notice && <p role="status">{notice}</p>}
         <form onSubmit={submit} aria-busy={pending}>
           <label>
@@ -331,16 +351,26 @@ function Login({
               autoComplete="username"
             />
           </label>
-          <label>
-            运营密码
-            <input
-              type="password"
-              name="password"
-              required
-              maxLength={128}
-              autoComplete="current-password"
-            />
-          </label>
+          <div className="ops-secret">
+            <label htmlFor="operator-password">运营密码</label>
+            <div>
+              <input
+                id="operator-password"
+                type={visible ? "text" : "password"}
+                name="password"
+                required
+                maxLength={128}
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                aria-label={visible ? "隐藏密码" : "显示密码"}
+                onClick={() => toggle(!visible)}
+              >
+                {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
           {error && (
             <p className="ops-error" role="alert">
               {error}
@@ -359,6 +389,11 @@ function Login({
   );
 }
 function Overview({ stats }: { stats: RecordRow }) {
+  const links: Record<string, string> = {
+    organizations: "organizations",
+    users: "users",
+    media: "media",
+  };
   return (
     <div className="ops-overview">
       <dl className="ops-metrics">
@@ -369,7 +404,16 @@ function Overview({ stats }: { stats: RecordRow }) {
           ["media", "成片版本"],
         ].map(([k, label]) => (
           <div key={k}>
-            <dt>{label}</dt>
+            <dt>
+              {links[k] ? (
+                <a href={"#/" + links[k]} aria-label={"查看全部" + label}>
+                  {label}
+                  <ChevronRight size={14} />
+                </a>
+              ) : (
+                label
+              )}
+            </dt>
             <dd>{String(stats[k])}</dd>
           </div>
         ))}
@@ -377,7 +421,12 @@ function Overview({ stats }: { stats: RecordRow }) {
       <div className="ops-summary-line">
         <div>
           <Activity size={19} />
-          <h2>制作任务</h2>
+          <h2>
+            <a href="#/tasks">
+              制作任务
+              <ChevronRight size={16} />
+            </a>
+          </h2>
         </div>
         <dl>
           {[
@@ -386,7 +435,14 @@ function Overview({ stats }: { stats: RecordRow }) {
             ["running", "运行中"],
             ["failed", "失败"],
           ].map(([k, label]) => (
-            <div key={k}>
+            <div
+              key={k}
+              className={
+                k === "failed" && Number(stats[k]) > 0
+                  ? "ops-failed"
+                  : undefined
+              }
+            >
               <dt>{label}</dt>
               <dd>{String(stats[k])}</dd>
             </div>
@@ -395,7 +451,10 @@ function Overview({ stats }: { stats: RecordRow }) {
       </div>
       <div className="ops-storage">
         <Database size={16} />
-        素材登记容量 <strong>{bytes(Number(stats.storage_bytes))}</strong>
+        <a href="#/media">
+          已登记素材 <strong>{bytes(Number(stats.storage_bytes))}</strong>
+          <ChevronRight size={14} />
+        </a>
       </div>
     </div>
   );
@@ -495,7 +554,13 @@ function ChangeStatus({
       <form className="ops-form" onSubmit={save}>
         <label>
           变更原因
-          <textarea name="reason" required maxLength={300} rows={3} autoFocus />
+          <textarea
+            name="reason"
+            required
+            maxLength={300}
+            rows={3}
+            data-initial-focus=""
+          />
         </label>
         {error && (
           <p role="alert" className="ops-error">
@@ -557,9 +622,15 @@ function ListPage({
       });
     return () => controller.abort();
   }, [page, table, offset, query, refresh, revision, expired]);
+  function clearFilter() {
+    setDraft("");
+    setQuery("");
+    setOffset(0);
+  }
   function search(e: FormEvent) {
     e.preventDefault();
     setOffset(0);
+    if (query === draft.trim()) reload((v) => v + 1);
     setQuery(draft.trim());
   }
   const activeCol =
@@ -582,11 +653,20 @@ function ListPage({
             <form className="ops-search" role="search" onSubmit={search}>
               <input
                 aria-label="搜索记录"
-                placeholder="搜索记录"
+                placeholder={searchHints[table] || "搜索记录"}
                 maxLength={160}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
               />
+              {(query || draft) && (
+                <button
+                  type="button"
+                  onClick={clearFilter}
+                  aria-label="清除搜索"
+                >
+                  <X size={16} />
+                </button>
+              )}
               <button aria-label="搜索">
                 <Search size={17} />
               </button>
@@ -606,11 +686,18 @@ function ListPage({
           </p>
         ) : !items.rows.length ? (
           <p className="ops-empty">
-            {query
-              ? "没有匹配的记录。"
-              : page === "overview"
-                ? "尚未收到咨询或演示预约。"
-                : "暂无记录。"}
+            {query ? (
+              <>
+                没有匹配的记录。
+                <button type="button" onClick={clearFilter}>
+                  返回全部记录
+                </button>
+              </>
+            ) : page === "overview" ? (
+              "尚未收到咨询或演示预约。"
+            ) : (
+              "暂无记录。"
+            )}
           </p>
         ) : (
           <div className="ops-table-wrap">
@@ -691,10 +778,11 @@ function ListPage({
   );
 }
 function ConfigPage({
+  onDirty,
   expired,
   notify,
   revision,
-}: Handlers & { revision: number }) {
+}: Handlers & { revision: number; onDirty: (value: boolean) => void }) {
   const [data, setData] = useState<Config | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -741,6 +829,7 @@ function ConfigPage({
         data: { hourly_usd, session_hours, previous: data, reason },
       });
       reload((x) => x + 1);
+      onDirty(false);
       notify("系统配置已保存。");
     } catch (e) {
       if (e instanceof OpsError && e.status === 401) expired();
@@ -758,7 +847,19 @@ function ConfigPage({
         </p>
       )}
       {data ? (
-        <form className="ops-form" onSubmit={save} key={refresh}>
+        <form
+          className="ops-form"
+          onSubmit={save}
+          key={refresh}
+          onChange={(e) => {
+            const f = new FormData(e.currentTarget);
+            onDirty(
+              !!String(f.get("reason") || "").trim() ||
+                Number(f.get("hourly_usd")) !== data.hourly_usd ||
+                Number(f.get("session_hours")) !== data.session_hours,
+            );
+          }}
+        >
           <label>
             本机处理单价（USD / 小时）
             <input
@@ -804,6 +905,22 @@ function readPage(): Page | null {
   return Object.hasOwn(pages, raw) ? (raw as Page) : null;
 }
 function Admin() {
+  const [light, setLight] = useAppearance();
+  const [dirty, setDirty] = useState(false);
+  const allowLeave = useCallback(
+    () => !dirty || window.confirm("系统配置尚未保存，确定放弃修改吗？"),
+    [dirty],
+  );
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   const [operator, setOperator] = useState<Operator | null>(null),
     [checking, setChecking] = useState(true),
     [notice, setNotice] = useState(""),
@@ -815,6 +932,7 @@ function Admin() {
     [loggingOut, setLoggingOut] = useState(false);
   const expired = useCallback(() => {
     setOperator(null);
+    setDirty(false);
     setNotice("运营会话已结束，请重新登录。");
   }, []);
   useEffect(() => {
@@ -836,6 +954,11 @@ function Admin() {
   }, [sessionCheck]);
   useEffect(() => {
     const go = () => {
+      if (!allowLeave()) {
+        history.replaceState(null, "", "#/config");
+        return;
+      }
+      setDirty(false);
       setPage(readPage());
       setMenu(false);
       setNotice("");
@@ -843,18 +966,19 @@ function Admin() {
     };
     addEventListener("hashchange", go);
     return () => removeEventListener("hashchange", go);
-  }, []);
+  }, [allowLeave]);
   useEffect(() => {
     document.title =
       (operator && page ? pages[page].title : "运营员登录") + " · 幕桥内部运营";
   }, [operator, page]);
   async function logout() {
-    if (loggingOut) return;
+    if (loggingOut || !allowLeave()) return;
     setLoggingOut(true);
     try {
       await ops("/logout", { method: "POST", data: {} });
       setOperator(null);
       setMenu(false);
+      setDirty(false);
       setNotice("已退出运营账号。");
     } catch (e) {
       if (e instanceof OpsError && e.status === 401) expired();
@@ -919,6 +1043,7 @@ function Admin() {
             return (
               <a
                 key={k}
+                data-id={k}
                 href={"#/" + k}
                 aria-current={k === page ? "page" : undefined}
                 onClick={() => setMenu(false)}
@@ -937,6 +1062,13 @@ function Admin() {
           </span>
           <div>
             <span>{operator.login}</span>
+            <button
+              aria-label={light ? "切换到深色" : "切换到浅色"}
+              title={light ? "切换到深色" : "切换到浅色"}
+              onClick={() => setLight(!light)}
+            >
+              {light ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
             <a className="ops-home" href="/">
               幕桥官网
             </a>
@@ -948,10 +1080,15 @@ function Admin() {
         </header>
         <main id="ops-content" tabIndex={-1}>
           <div className="ops-heading">
-            <h1>{page ? pages[page].title : "页面不存在"}</h1>
+            <div>
+              <h1>{page ? pages[page].title : "页面不存在"}</h1>
+              {page && <p>{descriptions[page]}</p>}
+            </div>
             {page && (
               <button
                 onClick={() => {
+                  if (!allowLeave()) return;
+                  setDirty(false);
                   setNotice("");
                   reload((v) => v + 1);
                 }}
@@ -961,6 +1098,11 @@ function Admin() {
               </button>
             )}
           </div>
+          {dirty && (
+            <p className="ops-editing" role="status">
+              有未保存的修改
+            </p>
+          )}
           {notice && (
             <p className="ops-feedback" role="status">
               {notice}
@@ -968,6 +1110,7 @@ function Admin() {
           )}
           {page === "config" ? (
             <ConfigPage
+              onDirty={setDirty}
               expired={expired}
               notify={setNotice}
               revision={refresh}

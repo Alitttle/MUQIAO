@@ -1,4 +1,10 @@
 @import "./typography.css";
+@import "./workspace-palette.css";
+
+:root {
+  --ink: var(--color-ink);
+  --ground: var(--color-ground);
+}
 
 * {
   box-sizing: border-box;
@@ -15,9 +21,12 @@ input,
 textarea {
   font: inherit;
 }
-button,
-.ops-panel a {
+a {
   color: var(--color-brand);
+  text-underline-offset: 0.22em;
+}
+button {
+  color: var(--color-ink);
 }
 button {
   display: inline-flex;
@@ -34,17 +43,31 @@ button {
   line-height: var(--leading-control);
   cursor: pointer;
 }
-button:hover {
-  border-color: var(--color-brand);
+button:not(:disabled):hover {
+  background: var(--raised);
+  border-color: var(--control-line);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
 }
 button:disabled {
   opacity: 0.55;
   cursor: default;
 }
 .ops-primary {
-  color: white;
-  background: var(--color-brand);
-  border-color: var(--color-brand);
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+  min-height: 42px;
+}
+button.ops-primary:not(:disabled):hover {
+  background: var(--primary-hover);
 }
 .ops-access {
   max-width: 76rem;
@@ -53,8 +76,8 @@ button:disabled {
   padding: var(--space-6) var(--space-5);
 }
 .ops-access section {
-  width: min(100%, 27rem);
-  margin: clamp(2.5rem, 12vh, 7rem) auto;
+  width: min(100%, 30rem);
+  margin: clamp(1rem, 9vh, 6rem) auto;
   padding: clamp(1.4rem, 3vw, 2.5rem);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
@@ -92,7 +115,7 @@ textarea {
   min-width: 0;
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-ink);
@@ -119,8 +142,9 @@ textarea {
   min-height: 100dvh;
 }
 .ops-sidebar {
-  background: var(--color-night);
-  color: white;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-line);
+  color: var(--color-ink);
   padding: var(--space-5) var(--space-3);
   position: sticky;
   top: 0;
@@ -132,22 +156,20 @@ textarea {
   padding: 0 var(--space-2) var(--space-5);
 }
 .ops-sidebar .mq-brand-logo {
-  --mq-logo-width: 10rem;
-  padding: 0.375rem 0.4375rem;
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  --mq-logo-width: 9rem;
 }
 .ops-sidebar .ops-brand span {
-  color: #bdc6d7;
+  color: var(--color-muted);
+  letter-spacing: 0.06em;
 }
 .ops-sidebar nav {
   display: grid;
   gap: var(--space-1);
 }
 .ops-sidebar nav a {
-  min-height: 2.6rem;
+  min-height: 2.7rem;
   padding: var(--space-2) var(--space-3);
-  color: #d3dbe9;
+  color: var(--color-muted);
   display: flex;
   gap: var(--space-3);
   align-items: center;
@@ -155,13 +177,27 @@ textarea {
   border-radius: var(--radius-control);
   font-weight: var(--weight-medium);
 }
-.ops-sidebar nav a:hover,
-.ops-sidebar nav [aria-current="page"] {
-  color: white;
-  background: #29384e;
+.ops-sidebar nav a:hover {
+  color: var(--color-ink);
+  background: var(--raised);
 }
 .ops-sidebar nav [aria-current="page"] {
-  box-shadow: inset 3px 0 #95b4ff;
+  color: var(--color-ink);
+  background: var(--hover);
+}
+@media (min-width: 801px) {
+  .ops-sidebar nav :is([data-id="providers"], [data-id="config"]) {
+    margin-top: 0.875rem;
+    position: relative;
+  }
+  .ops-sidebar nav :is([data-id="providers"], [data-id="config"])::before {
+    content: "";
+    position: absolute;
+    height: 1px;
+    background: var(--color-line);
+    inset-inline: 0.5rem;
+    top: -0.5625rem;
+  }
 }
 .ops-menu {
   display: none;
@@ -180,7 +216,7 @@ textarea {
   gap: var(--space-3);
 }
 .ops-bar {
-  min-height: 3.6rem;
+  min-height: 3.75rem;
   border-bottom: 1px solid var(--color-line);
   padding: var(--space-2) clamp(1rem, 3vw, 3rem);
   background: var(--color-surface);
@@ -200,7 +236,7 @@ textarea {
   min-width: 0;
 }
 .ops-main main {
-  width: min(100%, 99rem);
+  width: min(100%, 93rem);
   margin: auto;
   padding: var(--space-6) clamp(1rem, 3vw, 3rem) var(--space-12);
 }
@@ -209,6 +245,19 @@ textarea {
 .modal-head {
   justify-content: space-between;
   flex-wrap: wrap;
+}
+.ops-heading > div {
+  min-width: 0;
+  flex: 1 1 13rem;
+}
+.ops-heading p {
+  text-wrap: pretty;
+  font-size: var(--app-body);
+  color: var(--color-muted);
+  margin: 0.25rem 0;
+}
+.ops-heading button {
+  min-height: 40px;
 }
 .ops-heading {
   margin-bottom: var(--space-5);
@@ -240,19 +289,36 @@ textarea {
 }
 .ops-search {
   gap: 0;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-control);
-  max-width: 100%;
+  width: min(20rem, 100%);
+  background: var(--field);
 }
 .ops-search input {
   border: 0;
-  min-height: 2.1rem;
-  width: min(10rem, 100%);
-  padding-inline: var(--space-2);
+  flex: 1 1 8rem;
+  min-height: 2.5rem;
+  padding-inline: 0.75rem;
+  background: transparent;
 }
 .ops-search button {
-  border: 0;
-  min-width: 2.25rem;
+  background: transparent;
+  border: none;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+}
+.ops-overview a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  text-decoration: none;
+}
+.ops-overview a:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
 }
 .ops-metrics {
   margin: 0 0 var(--space-4);
@@ -295,7 +361,8 @@ textarea {
 .ops-summary-line {
   justify-content: space-between;
   padding: var(--space-4) var(--space-5);
-  background: var(--color-soft);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
 }
 .ops-summary-line h2 {
@@ -305,8 +372,12 @@ textarea {
   margin: 0;
   gap: clamp(1rem, 3vw, 3rem);
 }
+.ops-summary-line .ops-failed dd {
+  color: var(--color-error);
+}
 .ops-summary-line dd {
-  margin: 0;
+  margin: 0.25rem 0 0;
+  font-size: var(--app-card);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -322,7 +393,25 @@ textarea {
 }
 .ops-table-wrap {
   overflow: auto;
+  scrollbar-width: thin;
 }
+tbody tr:hover {
+  background: var(--field);
+}
+thead th {
+  white-space: nowrap;
+}
+td {
+  max-width: 32rem;
+  min-width: 5.4rem;
+}
+td:first-child {
+  min-width: 8.5rem;
+}
+td:last-child {
+  min-width: 5.5rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -362,11 +451,11 @@ td:last-child button {
 }
 .ops-status.good {
   color: var(--color-success);
-  background: #eff7f2;
+  background: var(--positive-bg);
 }
 .ops-status.muted-alert {
   color: var(--color-error);
-  background: #faf0f1;
+  background: var(--issue-bg);
 }
 .ops-status.neutral,
 .ops-feedback {
@@ -397,7 +486,7 @@ td:last-child button {
 .ops-error,
 .ops-access .ops-error {
   color: var(--color-error);
-  background: #faf0f1;
+  background: var(--issue-bg);
   margin-block: var(--space-2);
 }
 .ops-form {
@@ -410,6 +499,7 @@ td:last-child button {
   justify-self: start;
 }
 dialog {
+  background: var(--color-surface);
   width: min(28rem, calc(100% - 2rem));
   max-height: 90dvh;
   overflow: auto;
@@ -420,7 +510,7 @@ dialog {
   padding: var(--space-5);
 }
 dialog::backdrop {
-  background: #11182766;
+  background: #030409ad;
 }
 .ops-sr,
 .ops-skip:not(:focus) {
@@ -433,7 +523,7 @@ dialog::backdrop {
 .ops-skip:focus {
   position: fixed;
   z-index: 5;
-  background: white;
+  background: var(--color-surface);
   color: var(--color-brand);
   padding: var(--space-2);
 }
@@ -456,6 +546,7 @@ dialog::backdrop {
     position: relative;
     height: auto;
     padding: var(--space-3) var(--space-4);
+    border-right: 0;
   }
   .ops-side-head {
     padding: 0;
@@ -465,9 +556,8 @@ dialog::backdrop {
   }
   .ops-menu {
     display: inline-flex;
-    border-color: #516078;
-    background: transparent;
-    color: white;
+    color: var(--color-ink);
+    min-height: 42px;
   }
   .ops-sidebar nav {
     display: none;
@@ -480,6 +570,24 @@ dialog::backdrop {
   }
   .ops-bar {
     min-height: 3rem;
+    justify-content: flex-end;
+  }
+  .ops-bar > span {
+    display: none;
+  }
+  .ops-bar div {
+    flex: 1;
+    gap: 8px;
+  }
+  .ops-bar div span {
+    margin-right: auto;
+  }
+  .ops-bar button {
+    min-height: 42px;
+    padding-inline: 10px;
+  }
+  .ops-side-head .ops-brand span {
+    display: none;
   }
 }
 @media (max-width: 680px) {
@@ -520,6 +628,8 @@ dialog::backdrop {
   }
   td {
     display: grid;
+    min-width: 0;
+    max-width: none;
     grid-template-columns: minmax(4.8rem, 29%) minmax(0, 1fr);
     align-items: baseline;
     gap: var(--space-2);
@@ -545,96 +655,109 @@ dialog::backdrop {
 .ops-access .ops-brand {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding-bottom: 18px;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--color-line);
 }
 .ops-access .ops-brand span {
-  padding-left: 18px;
+  padding-left: 1.25rem;
   border-left: 1px solid var(--color-line);
-}
-.ops-access section {
-  margin-top: clamp(2rem, 9vh, 6rem);
-  width: min(100%, 30rem);
-  border-radius: 16px;
 }
 .ops-access .ops-primary {
   min-height: 46px;
-  margin-top: 5px;
-  background: #192434;
-  border-color: #192434;
+  margin-top: 4px;
 }
 .ops-access input {
   min-height: 46px;
-  border-color: #cdd4de;
 }
-.ops-access section > svg {
-  color: #263b5e;
+.ops-secret > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  margin-top: var(--space-2);
+}
+.ops-secret input,
+.ops-secret button {
+  border: 0;
+}
+.ops-secret button {
+  height: 44px;
 }
 .ops-switch-login {
-  padding-top: 20px;
-  margin-top: 24px;
+  padding-top: 1.25rem;
+  margin-top: 1.5rem;
   border-top: 1px solid var(--color-line);
-  font-size: 14px;
+  font-size: var(--app-body);
   color: var(--color-muted);
   text-align: center;
-}
-.ops-switch-login a,
-.ops-home {
-  color: var(--color-brand);
-  text-underline-offset: 3px;
 }
 .ops-switch-login a {
   margin-left: 0.4rem;
 }
-.ops-sidebar .mq-brand-logo {
-  background: transparent;
-  padding: 0;
+.ops-empty button {
+  margin: 0.5rem;
 }
-.ops-sidebar .ops-brand span {
-  color: var(--color-muted);
-  letter-spacing: 0.08em;
+.ops-editing {
+  color: var(--color-warning);
 }
-.ops-sidebar {
-  background: #f0f3f7;
-  color: var(--color-ink);
-}
-.ops-sidebar nav a {
-  color: #364760;
-}
-.ops-sidebar nav a:hover,
-.ops-sidebar nav [aria-current="page"] {
-  color: var(--color-ink);
-  background: #dfe5ed;
-  box-shadow: none;
-}
-.ops-sidebar .ops-menu {
-  color: var(--color-ink);
-  border-color: var(--color-line);
-  background: white;
-}
-.ops-shell .ops-bar {
-  border: 0;
-  background: #f0f3f7;
-}
-.ops-shell .ops-main {
-  background: #f0f3f7;
-  padding: 0 8px 8px 0;
-}
-.ops-main main {
-  border-radius: 16px;
-  background: white;
-  border: 1px solid var(--color-line);
-  min-height: calc(100dvh - 68px);
-}
-.ops-access :is(.ops-brand, .ops-switch-login) {
+.ops-actions,
+.ops-pagination {
   flex-wrap: wrap;
 }
-@media (max-width: 54rem) {
-  .ops-shell .ops-main {
-    padding: 0;
+@media (max-width: 680px) {
+  .ops-search {
+    width: 100%;
+  }
+  .ops-sidebar nav a {
+    padding-inline: var(--space-2);
+    gap: var(--space-2);
+  }
+  .ops-form input,
+  .ops-form textarea,
+  .ops-access input,
+  .ops-search input {
+    font-size: 1rem;
+  }
+  .ops-access {
+    padding: 1rem;
+  }
+  .ops-heading {
+    gap: 8px;
+  }
+  .ops-heading > div {
+    flex-basis: 10rem;
+  }
+  .ops-heading button {
+    align-self: flex-start;
+    margin-top: 6px;
+  }
+  .ops-heading h1 {
+    font-size: 1.375rem;
+  }
+  .ops-heading p {
+    font-size: var(--app-meta);
+  }
+  .ops-summary-line {
+    padding: var(--space-3);
+  }
+  .ops-summary-line dl {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ops-panel-head {
+    gap: var(--space-3);
   }
   .ops-main main {
-    border-radius: 12px 12px 0 0;
+    padding-top: var(--space-2);
+  }
+  .ops-panel button {
+    min-height: 42px;
+  }
+  .ops-storage {
+    margin-block: 0.75rem 1.25rem;
   }
 }

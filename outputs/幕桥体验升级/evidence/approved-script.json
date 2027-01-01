@@ -1,0 +1,59 @@
+{
+  "number": 2,
+  "segments": [
+    {
+      "key": "s1",
+      "start": 2500,
+      "end": 5500,
+      "speaker": "林夏",
+      "lang": "es-MX",
+      "source": "El tren sale mañana.",
+      "target": "列車は明日出発する。"
+    },
+    {
+      "key": "s2",
+      "start": 6040,
+      "end": 11120,
+      "speaker": "周叔",
+      "lang": "es-MX",
+      "source": "Salió hace diez minutos. ¿Dónde encontraste ese boleto?",
+      "target": "10分前に出発した。この切符どこで見つけたの？"
+    },
+    {
+      "key": "s3",
+      "start": 12240,
+      "end": 16940,
+      "speaker": "林夏",
+      "lang": "es-MX",
+      "source": "Mi mamá lo guardaba en un libro. Mire la fecha.",
+      "target": "ママが本の中に保管していた。日付を見てみろ。"
+    },
+    {
+      "key": "s4",
+      "start": 18120,
+      "end": 22380,
+      "speaker": "周叔",
+      "lang": "es-MX",
+      "source": "Cerraron este andén hace veinte años.",
+      "target": "このホームは20年前に閉鎖された。"
+    },
+    {
+      "key": "s5",
+      "start": 23580,
+      "end": 27600,
+      "speaker": "林夏",
+      "lang": "es-MX",
+      "source": "Entonces, ¿por qué sigue andando el reloj?",
+      "target": "それなら、なぜ時計が動いているの？"
+    },
+    {
+      "key": "s6",
+      "start": 29600,
+      "end": 33320,
+      "speaker": "周叔",
+      "lang": "es-MX",
+      "source": "Escucha. Viene alguien.",
+      "target": "聞こえている？ 誰かが近づいてきた。"
+    }
+  ]
+}

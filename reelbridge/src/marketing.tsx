@@ -8,21 +8,16 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Clapperboard,
-  Languages,
-  AudioLines,
-  CalendarDays,
+  Maximize2,
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Menu,
-  Play,
   Plus,
   X,
 } from "lucide-react";
-import script from "../samples/script.json";
-import timeline from "../samples/film/timeline.json";
-import { landingCopy } from "./landing-copy";
+import { Premiere } from "./Premiere";
+import { homeText } from "./home-text";
 import { BrandLogo } from "./BrandLogo";
 import { LanguagePicker } from "./LanguagePicker";
 import {
@@ -40,17 +35,22 @@ import {
   products,
   resources,
   solutions,
+  guidedSteps,
   steps,
   type Visual,
 } from "./marketing-content";
 import "./typography.css";
 import "./marketing.css";
+import "./premiere.css";
 
 type Props = { lang: Lang };
 const route = (lang: Lang, path = "") => "#" + lang + (path ? "/" + path : "");
 const account = (lang: Lang, page: "register" | "login") =>
   "/account/?lang=" + lang + "#" + page;
 const screens = {
+  check: new URL("./marketing-media/check.webp", import.meta.url).href,
+  listen: new URL("./marketing-media/listen.webp", import.meta.url).href,
+  download: new URL("./marketing-media/download.webp", import.meta.url).href,
   upload: new URL("./marketing-media/upload.webp", import.meta.url).href,
   detect: new URL("./marketing-media/detect.webp", import.meta.url).href,
   localize: new URL("./marketing-media/localize.webp", import.meta.url).href,
@@ -62,15 +62,6 @@ const screens = {
     .href,
   calendar: new URL("./marketing-media/calendar.webp", import.meta.url).href,
 };
-const markets = ["en-US", "pt-BR", "es-MX", "ja-JP"] as const;
-const marketColumn = [3, 5, 4, 6];
-
-const clips = [
-  new URL("../samples/film/trailer-en-US.mp4", import.meta.url).href,
-  new URL("../samples/film/trailer-pt-BR.mp4", import.meta.url).href,
-  new URL("../samples/film/trailer-es-MX.mp4", import.meta.url).href,
-  new URL("../samples/film/trailer-ja-JP.mp4", import.meta.url).href,
-];
 const navKeys = Object.keys(groups) as (keyof typeof groups)[];
 
 function Brand({
@@ -114,8 +105,8 @@ function Header({ lang, path }: Props & { path: string }) {
   const actions = (
     <>
       <a href={account(lang, "login")}>{t("登录", "Log in")}</a>
-      <a className="mp-button primary" href={account(lang, "register")}>
-        {t("免费开始", "Start free")}
+      <a className="mp-button primary" href="/app/?demo=1#/dashboard">
+        {t("进入工作台", "Open studio")}
         <ArrowRight size={16} aria-hidden="true" />
       </a>
     </>
@@ -261,6 +252,9 @@ function Footer({ lang, path }: Props & { path: string }) {
           </nav>
           <nav aria-label={t("资源与联系", "Resources and contact")}>
             <strong>{t("资源与联系", "Resources & contact")}</strong>
+            <a href={account(lang, "register")}>
+              {t("创建账号", "Create an account")}
+            </a>
             {["workflow", "resources", "about", "contact"].map((k, i) => (
               <a key={k} href={route(lang, k)}>
                 {
@@ -277,7 +271,15 @@ function Footer({ lang, path }: Props & { path: string }) {
         </div>
         <div className="mp-legal">
           <span>© {new Date().getFullYear()} MUQIAO 幕桥</span>
-          <a href="/voice-credits.txt">HTS Voice “Mei” · CC BY 3.0</a>
+          <a
+            href="/voice-credits.html"
+            hrefLang="zh-CN"
+            {...(path === "contact" || path === "demo"
+              ? { target: "_blank", rel: "noopener" }
+              : {})}
+          >
+            {t("日语声线授权说明", "Japanese voice license")}
+          </a>
           <a href={route(lang, "privacy")}>{t("隐私政策", "Privacy")}</a>
           <a href={route(lang, "terms")}>{t("服务条款", "Terms")}</a>
           <LanguagePicker
@@ -291,181 +293,63 @@ function Footer({ lang, path }: Props & { path: string }) {
     </footer>
   );
 }
-function Shot({ kind, caption }: { kind: Visual; caption: string }) {
+function Shot({
+  kind,
+  caption,
+  lang,
+}: Props & { kind: Visual; caption: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [enlarged, setEnlarged] = useState(false);
+  const text = homeText[lang];
   return (
     <figure className={"mp-shot mp-shot-" + kind}>
       <div>
-        <img
-          src={screens[kind]}
-          loading="lazy"
-          decoding="async"
-          alt={caption}
-        />
+        <button
+          className="mp-zoom"
+          type="button"
+          onClick={() => {
+            setEnlarged(true);
+            dialog.current?.showModal();
+          }}
+          aria-label={text.enlarge + " · " + caption}
+          aria-haspopup="dialog"
+        >
+          <img
+            key={kind}
+            src={screens[kind]}
+            loading={
+              ["check", "listen", "download"].includes(kind) ? "eager" : "lazy"
+            }
+            decoding="async"
+            alt={caption}
+          />
+          <span>
+            <Maximize2 size={17} />
+          </span>
+        </button>
       </div>
       <figcaption>{caption}</figcaption>
-    </figure>
-  );
-}
-function Film({ lang }: Props) {
-  const t = localized(lang),
-    copy = landingCopy[lang];
-  const [market, select] = useState(
-    lang === "zh" || lang === "ja-JP"
-      ? 3
-      : lang === "es-MX"
-        ? 2
-        : lang === "pt-BR"
-          ? 1
-          : 0,
-  );
-  const [playing, play] = useState(false);
-  const [at, setAt] = useState(0);
-  const [mediaError, setMediaError] = useState(false);
-  const video = useRef<HTMLVideoElement>(null);
-  const initialSeek = useRef(0);
-  const resume = useRef(false);
-  const lines = script[0].lines.map((line, i) => [
-    timeline.starts[i],
-    ...line.slice(1),
-  ]);
-  const active = Math.max(
-    0,
-    lines.reduce(
-      (last, line, i) => (Number(line[0]) <= at * 1000 + 30 ? i : last),
-      0,
-    ),
-  );
-  const start = (seconds: number) => {
-    setMediaError(false);
-    initialSeek.current = seconds;
-    resume.current = true;
-    setAt(seconds);
-    if (video.current) {
-      video.current.currentTime = seconds;
-      void video.current.play().catch(() => {});
-    } else play(true);
-  };
-  const changeLanguage = (i: number) => {
-    if (market === i) return;
-    const v = video.current;
-    resume.current = !!v && !v.paused;
-    initialSeek.current = Number(lines[active][0]) / 1000;
-    v?.pause();
-    select(i);
-    setMediaError(false);
-    setAt(initialSeek.current);
-  };
-  return (
-    <figure className="mp-film" data-ui>
-      <div className={"mp-screen" + (playing ? " is-playing" : "")}>
-        {playing ? (
-          <video
-            key={market}
-            controls
-            ref={video}
-            playsInline
-            aria-label={
-              t("原创样片第一集", "Original sample, episode one") +
-              " · " +
-              copy.voices[market]
-            }
-            src={clips[market]}
-            preload="metadata"
-            onLoadedMetadata={(e) => {
-              const current = e.currentTarget;
-              current.currentTime = initialSeek.current;
-              if (resume.current) void current.play().catch(() => {});
-            }}
-            onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
-            onEnded={() => {
-              play(false);
-              setAt(0);
-            }}
-            onError={() => {
-              setMediaError(true);
-              play(false);
-            }}
-          />
-        ) : (
-          <>
-            <img
-              src="/station.jpg"
-              width="1100"
-              height="734"
-              fetchPriority="high"
-              alt={t(
-                "雨夜车站，林夏手握车票望向远处的列车员",
-                "At a rain-soaked station, Lin Xia holds a ticket and looks toward the conductor.",
-              )}
-            />
-            <button
-              onClick={() => start(Number(lines[active][0]) / 1000)}
-              aria-label={t(
-                "播放《末班站台》第一集",
-                "Play The Last Platform, episode one",
-              )}
-            >
-              <Play size={18} fill="currentColor" />
-              {copy.play}
-              <span>00:{timeline.duration / 1000}</span>
-            </button>
-          </>
-        )}
-        {mediaError && (
-          <p role="alert">
-            {t(
-              "样片暂时无法加载。请再次播放。",
-              "The sample could not load. Please try again.",
-            )}
-          </p>
-        )}
-      </div>
-      <figcaption className="mp-film-caption">
-        <div className="mp-film-name">
-          <strong>{copy.episode}</strong>
-          <span>{copy.sample}</span>
+      <dialog
+        ref={dialog}
+        className="mp-lightbox"
+        onClose={() => setEnlarged(false)}
+        aria-label={caption}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div>
+          <span>{caption}</span>
+          <button
+            type="button"
+            aria-label={text.close}
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={22} />
+          </button>
         </div>
-        <div className="mp-film-controls">
-          <span>{copy.audio}</span>
-          <div role="group" aria-label={copy.audio}>
-            {markets.map((m, i) => (
-              <button
-                key={m}
-                data-locale={m}
-                aria-pressed={market === i}
-                onClick={() => changeLanguage(i)}
-              >
-                {copy.voices[i]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div
-          className="mp-cue-track"
-          role="group"
-          aria-label={t("跳至对白片段", "Jump to a dialogue cue")}
-        >
-          {lines.map((line, i) => {
-            const seconds = Number(line[0]) / 1000;
-            const label =
-              String(Math.floor(seconds / 60)).padStart(2, "0") +
-              ":" +
-              String(Math.floor(seconds % 60)).padStart(2, "0");
-            return (
-              <button
-                key={seconds}
-                onClick={() => start(seconds)}
-                aria-pressed={active === i}
-              >
-                <time>{label}</time>
-                <span lang={markets[market]}>{line[marketColumn[market]]}</span>
-                <Play size={12} fill="currentColor" />
-              </button>
-            );
-          })}
-        </div>
-        <small>{copy.looking}</small>
-      </figcaption>
+        {enlarged && <img src={screens[kind]} loading="eager" alt={caption} />}
+      </dialog>
     </figure>
   );
 }
@@ -487,7 +371,7 @@ function FAQ({ lang }: Props) {
 function Process({ lang, full = false }: Props & { full?: boolean }) {
   const t = localized(lang),
     [current, select] = useState(0),
-    active = steps[current];
+    active = guidedSteps[current];
   if (full)
     return (
       <div className="mp-process-list">
@@ -509,6 +393,7 @@ function Process({ lang, full = false }: Props & { full?: boolean }) {
               )}
             </div>
             <Shot
+              lang={lang}
               kind={s.visual}
               caption={
                 read(s.name, lang) + t(" · 工作界面", " · workspace view")
@@ -525,7 +410,7 @@ function Process({ lang, full = false }: Props & { full?: boolean }) {
         role="group"
         aria-label={t("查看制作步骤", "Explore production steps")}
       >
-        {steps.map((s, i) => (
+        {guidedSteps.map((s, i) => (
           <button
             key={s.id}
             aria-pressed={current === i}
@@ -544,135 +429,13 @@ function Process({ lang, full = false }: Props & { full?: boolean }) {
           </Link>
         </div>
         <Shot
+          lang={lang}
           kind={active.visual}
           caption={
             read(active.name, lang) + t(" · 工作界面", " · workspace view")
           }
         />
       </div>
-    </>
-  );
-}
-function Home({ lang }: Props) {
-  const t = localized(lang),
-    copy = landingCopy[lang];
-  return (
-    <>
-      <section className="mp-hero">
-        <div className="mp-wrap">
-          <div className="mp-hero-copy">
-            <div>
-              <h1>{copy.title}</h1>
-              <p className="mp-lead">{copy.lead}</p>
-            </div>
-            <div className="mp-cta">
-              <a className="mp-button primary" href="/app/?demo=1#/dashboard">
-                {copy.tryDemo}
-                <ArrowRight size={17} />
-              </a>
-              <a className="mp-button secondary" href="/app/?demo=1#/convert">
-                {copy.file}
-              </a>
-            </div>
-          </div>
-          <Film lang={lang} />
-        </div>
-      </section>
-      <section className="mp-band">
-        <div className="mp-wrap">
-          <div className="mp-section-head">
-            <h2>
-              {t(
-                "为短剧出海而建的制作工具",
-                "Production tools for global short drama",
-              )}
-            </h2>
-            <Link lang={lang} path="product">
-              {t("查看全部产品", "Explore all products")}
-            </Link>
-          </div>
-          <div className="mp-capabilities">
-            {[0, 2, 3, 5].map((idx, i) => {
-              const p = products[idx];
-              const Icon = [Languages, AudioLines, Clapperboard, CalendarDays][
-                i
-              ];
-              return (
-                <a href={route(lang, "product/" + p.slug)} key={p.slug}>
-                  <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
-                  <h3>
-                    {read(p.name, lang)}
-                    <ArrowUpRight size={18} />
-                  </h3>
-                  <p>
-                    {read(
-                      [
-                        p.features[0],
-                        p.features[1],
-                        p.features[1],
-                        p.features[1],
-                      ][i],
-                      lang,
-                    )}
-                  </p>
-                </a>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-      <section className="mp-band mp-tint">
-        <div className="mp-wrap">
-          <h2>
-            {t(
-              "从一集原片到一次发布",
-              "From a locked cut to a published episode",
-            )}
-          </h2>
-          <Process lang={lang} />
-        </div>
-      </section>
-      <section className="mp-band mp-dark">
-        <div className="mp-wrap mp-feature">
-          <div>
-            <h2>
-              {t(
-                "在画面里校对每一句台词",
-                "Review every line against the picture",
-              )}
-            </h2>
-            <p>
-              {t(
-                "字幕工作台把原片、源语言和角色上下文放在一起。点选时间轴上的对白，对照原文修改译文，再保存为独立版本供人工审核。",
-                "The subtitle studio connects the original picture with source language and character context. Pick a timed line, compare the original and translation, then save a revision for human review.",
-              )}
-            </p>
-            <Link lang={lang} path="product/subtitle-studio">
-              {t("走进字幕工作台", "Explore Subtitle Studio")}
-            </Link>
-          </div>
-          <Shot
-            kind="subtitles"
-            caption={t(
-              "《末班站台》· 西语字幕编辑界面",
-              "The Last Platform · Spanish subtitle editing",
-            )}
-          />
-        </div>
-      </section>
-      <section className="mp-band">
-        <div className="mp-wrap">
-          <h2>{t("按团队找到合适的工作方式", "Workflows for your team")}</h2>
-          <SolutionLinks lang={lang} />
-        </div>
-      </section>
-      <section className="mp-band mp-tint">
-        <div className="mp-wrap mp-faq-layout">
-          <h2>{t("常见问题", "Frequently asked questions")}</h2>
-          <FAQ lang={lang} />
-        </div>
-      </section>
-      <FinalCTA lang={lang} />
     </>
   );
 }
@@ -714,13 +477,27 @@ function PageIntro({
     </div>
   );
 }
-function Page({ lang, path }: Props & { path: string }) {
+const newInquiry = () => ({ name: "", email: "", message: "" });
+type InquiryDraft = ReturnType<typeof newInquiry>;
+type Drafts = Record<"demo" | "contact", InquiryDraft>;
+function Page({
+  lang,
+  path,
+  drafts,
+}: Props & { path: string; drafts: Drafts }) {
   const t = localized(lang),
     [page, id, ...rest] = path.split("/");
   const product = page === "product" && products.find((p) => p.slug === id),
     solution = page === "solutions" && solutions.find((s) => s.slug === id),
     resource = page === "resources" && resources.find((r) => r.slug === id);
-  if (!path) return <Home lang={lang} />;
+  if (!path)
+    return (
+      <Premiere
+        lang={lang}
+        process={<Process lang={lang} />}
+        faq={<FAQ lang={lang} />}
+      />
+    );
   if (!rest.length && product)
     return (
       <>
@@ -743,6 +520,7 @@ function Page({ lang, path }: Props & { path: string }) {
               </ul>
             </div>
             <Shot
+              lang={lang}
               kind={product.visual}
               caption={
                 read(product.name, lang) +
@@ -792,6 +570,7 @@ function Page({ lang, path }: Props & { path: string }) {
               </Link>
             </div>
             <Shot
+              lang={lang}
               kind={p.visual}
               caption={
                 read(p.name, lang) + t(" · 示例工作界面", " · sample workspace")
@@ -955,7 +734,7 @@ function Page({ lang, path }: Props & { path: string }) {
                     width="1100"
                     height="734"
                     alt={t(
-                      "《末班站台》原创分镜",
+                      "AI 短剧《末班站台》剧照",
                       "Original still from The Last Platform",
                     )}
                   />
@@ -966,7 +745,9 @@ function Page({ lang, path }: Props & { path: string }) {
         );
       case "contact":
       case "demo":
-        return <Inquiry lang={lang} demo={page === "demo"} />;
+        return (
+          <Inquiry lang={lang} demo={page === "demo"} draft={drafts[page]} />
+        );
       case "privacy":
       case "terms":
         return <LocalPolicy lang={lang} privacy={page === "privacy"} />;
@@ -984,7 +765,11 @@ function Page({ lang, path }: Props & { path: string }) {
     </>
   );
 }
-function Inquiry({ lang, demo }: Props & { demo: boolean }) {
+function Inquiry({
+  lang,
+  demo,
+  draft,
+}: Props & { demo: boolean; draft: InquiryDraft }) {
   const t = localized(lang),
     [status, set] = useState<"idle" | "sending" | "done" | "error">("idle"),
     [detail, setDetail] = useState("");
@@ -1023,6 +808,10 @@ function Inquiry({ lang, demo }: Props & { demo: boolean }) {
         set("error");
         return;
       }
+      if (
+        Object.entries(draft).every(([key, value]) => data.get(key) === value)
+      )
+        Object.assign(draft, newInquiry());
       set("done");
     } catch {
       setDetail(
@@ -1074,6 +863,11 @@ function Inquiry({ lang, demo }: Props & { demo: boolean }) {
                 {t("姓名", "Name")}
                 <input
                   name="name"
+                  readOnly={status === "sending"}
+                  defaultValue={draft.name}
+                  onChange={(event) => {
+                    draft.name = event.currentTarget.value;
+                  }}
                   autoComplete="name"
                   required
                   maxLength={120}
@@ -1083,6 +877,11 @@ function Inquiry({ lang, demo }: Props & { demo: boolean }) {
                 {t("联系邮箱", "Contact email")}
                 <input
                   name="email"
+                  readOnly={status === "sending"}
+                  defaultValue={draft.email}
+                  onChange={(event) => {
+                    draft.email = event.currentTarget.value;
+                  }}
                   autoComplete="email"
                   type="email"
                   required
@@ -1093,7 +892,17 @@ function Inquiry({ lang, demo }: Props & { demo: boolean }) {
                 {demo
                   ? t("希望演示的内容", "What would you like to see?")
                   : t("留言", "Message")}
-                <textarea name="message" rows={5} required maxLength={4000} />
+                <textarea
+                  name="message"
+                  readOnly={status === "sending"}
+                  defaultValue={draft.message}
+                  onChange={(event) => {
+                    draft.message = event.currentTarget.value;
+                  }}
+                  rows={5}
+                  required
+                  maxLength={4000}
+                />
               </label>
               <p className="mp-caption">
                 {t(
@@ -1174,8 +983,8 @@ function LocalPolicy({ lang, privacy }: Props & { privacy: boolean }) {
               </h3>
               <p>
                 {t(
-                  "当前平台发布由操作者到对应平台完成。工作台保存发布准备资料与人工回执。口型同步仅为提供样片的概念验证，具体功能以当前实例和已配置的模型为准。",
-                  "Operators publish on the relevant platforms. The workspace stores prepared packages and manual receipts. Lip sync is a sample-based proof of concept. Available features depend on the instance and its configured models.",
+                  "请在对应平台手动发布，工作台可保存交付包与发布回执。数字人口型同步在本机处理，请在发布前核对授权和成片效果。",
+                  "Publish manually on each platform. Save packages and receipts in the workspace. Lip sync runs locally. Check permissions and review the final video before publishing.",
                 )}
               </p>
             </>
@@ -1207,6 +1016,11 @@ const legacyPaths = new Set([
 ]);
 function Marketing() {
   const [hash, change] = useState(getHash);
+  // Keep unsent entries in this tab only while reading policies or changing languages.
+  const [drafts] = useState<Drafts>(() => ({
+    demo: newInquiry(),
+    contact: newInquiry(),
+  }));
   useEffect(() => {
     const sync = () => change(getHash());
     window.addEventListener("hashchange", sync);
@@ -1247,12 +1061,14 @@ function Marketing() {
         : titles[page];
     document.title =
       (name ? name + " · " : "") +
-      "MUQIAO 幕桥 · AI-Powered Global Drama Studio";
+      (lang === "zh"
+        ? "幕桥 MUQIAO · AI 短剧出海本地化"
+        : "MUQIAO · AI-Powered Global Drama Studio");
     window.scrollTo(0, 0);
   }, [hash, lang, path, legacy]);
   if (legacy) return null;
   return (
-    <div className="mp-site">
+    <div className={path ? "mp-site" : "mp-site mp-premiere"}>
       <a
         className="mp-skip"
         href="#content"
@@ -1265,7 +1081,7 @@ function Marketing() {
       </a>
       <Header key={hash} lang={lang} path={path} />
       <main id="content" data-route={path} tabIndex={-1}>
-        <Page key={hash} lang={lang} path={path} />
+        <Page key={hash} lang={lang} path={path} drafts={drafts} />
       </main>
       <Footer lang={lang} path={path} />
     </div>

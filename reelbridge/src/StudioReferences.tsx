@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpen, GitCompareArrows } from "lucide-react";
 import {
   api,
-  apiRoot,
   detail,
   duration,
   epLabel,
@@ -214,79 +213,5 @@ export function StudioReferences({
         )}
       </details>
     </div>
-  );
-}
-
-type Visemes = {
-  metadata: {
-    duration: number;
-    sourceOffset: number;
-    frames_per_second: number;
-    method: string;
-  };
-  mouthCues: { start: number; end: number; value: string }[];
-};
-export function LipStudy({ close }: { close: () => void }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [score, setScore] = useState<Visemes | null>(null),
-    [error, setError] = useState(""),
-    [time, setTime] = useState(0);
-  useEffect(() => {
-    let live = true;
-    api<Visemes>("/examples/lipsync-cues")
-      .then((d) => {
-        if (live) setScore(d);
-      })
-      .catch((e) => {
-        if (live) setError(detail(e));
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-  return (
-    <Modal title="二维口型实验" onClose={close}>
-      <p>
-        样片《末班站台》第一集 ·
-        墨西哥西语。此处预览离线生成的二维口型与音素时间，当前项目未接入真人镜头口型生成。
-      </p>
-      <video
-        className="rb-lip-video"
-        aria-label="二维口型实验预览"
-        controls
-        playsInline
-        preload="metadata"
-        src={apiRoot + "/examples/lipsync-demo"}
-        ref={video}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onError={() => setError("无法加载实验视频。")}
-      />
-      <Problem text={error} />
-      {score && (
-        <>
-          <p>
-            {score.metadata.method} · {score.metadata.frames_per_second} fps ·
-            源片 {score.metadata.sourceOffset} 秒起 · {score.metadata.duration}{" "}
-            秒
-          </p>
-          <div className="rb-visemes" aria-label="实验口型时间轴">
-            {score.mouthCues.map((c) => (
-              <button
-                key={c.start}
-                aria-pressed={c.start <= time && time < c.end}
-                title={c.start + " – " + c.end + " 秒"}
-                aria-label={"口型 " + c.value + "，" + c.start + " 秒"}
-                onClick={() => {
-                  if (video.current) video.current.currentTime = c.start;
-                  setTime(c.start);
-                }}
-              >
-                {c.value}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </Modal>
   );
 }

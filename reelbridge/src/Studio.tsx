@@ -1,11 +1,26 @@
+import { Proofread } from "./Proofread";
+import { VoiceManifest } from "./VoiceManifest";
+import { useSubtitleReader } from "./SubtitleReader";
+import { blank, sources } from "./subtitleFiles";
+import { SubtitleConflict } from "./SubtitleConflict";
+import { TimingTools } from "./TimingTools";
+import { useCueHistory } from "./useCueHistory";
+import { preciseTime } from "./cueTiming";
+import { RecordingDialog, type RecordingSession } from "./RecordingDialog";
+import { useStudioDraft, useStudioKeys } from "./studioDraft";
+import { TranslateLine } from "./TranslateLine";
 import { Audition } from "./Audition";
 import { useTranslationMode } from "./TranslationMode";
 import { SourceLanguage } from "./SourceLanguage";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Undo2,
+  Redo2,
+  Clock3,
   AudioLines,
   Check,
   ChevronLeft,
+  ChevronDown,
   ChevronRight,
   Download,
   MoreHorizontal,
@@ -14,13 +29,14 @@ import {
   ListFilter,
   ArrowRight,
   SlidersHorizontal,
-  ScanFace,
   Plus,
   Save,
   Upload,
+  Mic,
 } from "lucide-react";
 import {
   api,
+  ApiError,
   apiRoot,
   detail,
   duration,
@@ -29,10 +45,9 @@ import {
   langs,
   kinds,
   states,
-  parseSubs,
   suspectTranslation,
-  upload,
   type Cue,
+  type Take,
   type StudioData,
   type Workspace,
 } from "./api";
@@ -49,8 +64,11 @@ import {
 } from "./ui";
 
 import { ConvertRevision } from "./ConvertRevision";
+import { sampleBed, lipProgress } from "./api";
 import { StudioPreview } from "./StudioPreview";
-import { StudioReferences, LipStudy } from "./StudioReferences";
+import { StudioReferences } from "./StudioReferences";
+import { FilmComparison } from "./FilmComparison";
+import { LipSync, LipResult, useLipSync } from "./LipSync";
 import "./studio-workbench.css";
 
 type Props = {
@@ -69,7 +87,20 @@ const pages = [
   ["make", "成片合成"],
 ];
 
-export function Studio({
+// A pinned revision belongs to the selected episode and language. Changing
+// stages should reset transient editors but never silently pick a different cut.
+export function Studio(props: Props) {
+  const [version, setVersion] = useState("");
+  return (
+    <StudioStep
+      key={props.tab + "/" + (props.focusTool || "")}
+      {...props}
+      version={version}
+      setVersion={setVersion}
+    />
+  );
+}
+function StudioStep({
   lid,
   tab,
   w,
@@ -78,10 +109,11 @@ export function Studio({
   notify,
   onDirty,
   focusTool,
-}: Props) {
+  version,
+  setVersion,
+}: Props & { version: string; setVersion: (value: string) => void }) {
   const { mode, control } = useTranslationMode(w.context_mt);
   const [data, setData] = useState<StudioData | null>(null),
-    [version, setVersion] = useState(""),
     [epoch, reload] = useState(0),
     [err, setErr] = useState("");
   const [cues, setCues] = useState<Cue[]>([]),
@@ -94,11 +126,10 @@ export function Studio({
     [speed, setSpeed] = useState(1),
     [filter, setFilter] = useState("");
   const [takes, setTakes] = useState<Record<string, string>>({}),
-    [bg, setBg] = useState(""),
-    [rights, setRights] = useState(false);
-  const [record, setRecord] = useState<File | null>(null),
-    [recordError, setRecordError] = useState("");
-  const [quality, setQuality] = useState("standard");
+    [chosenBed, setBg] = useState<string>();
+  const [recording, setRecording] = useState<RecordingSession | null>(null);
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const [chosenQuality, setQuality] = useState<string>();
   const [returnTarget, setReturnTarget] = useState<{
       path: string;
       title: string;
@@ -120,16 +151,38 @@ export function Studio({
   const stamp = jobs.map((j) => j.id + j.state).join(":");
   const editor = !pr?.archived && ["Owner", "Editor"].includes(w.user.role),
     reviewer = !pr?.archived && ["Owner", "Reviewer"].includes(w.user.role);
+  const draftCopy = useStudioDraft({
+    user: w.user.id,
+    lid,
+    enabled: tab === "text" && editor,
+    dirty,
+    cues,
+    source: ep?.source || "",
+    base: editBase.current,
+    active,
+  });
+  const cueList = useRef<HTMLDivElement>(null);
+  const changes = useCueHistory();
+  const reader = useSubtitleReader();
+  const loadedDraft = useRef("");
+  const initialCues = useRef<Cue[] | null>(null);
+  const [comparison, setComparison] = useState<StudioData | null>(null);
+  const [playhead, setPlayhead] = useState(0);
   const { run, pending } = useAction(async () => {
     await refresh();
     reload((x) => x + 1);
   }, notify);
   function mark(value: boolean) {
+    if (!value && dirtyRef.current) draftCopy.forget();
     dirtyRef.current = value;
     setDirty(value);
     onDirty(value);
   }
   useEffect(() => () => onDirty(false), [onDirty]);
+  const setRecordingDirty = useCallback(
+    (value: boolean) => onDirty(value || dirtyRef.current),
+    [onDirty],
+  );
   useEffect(() => {
     let live = true;
     api<StudioData>(
@@ -140,6 +193,20 @@ export function Studio({
         setData(d);
         setErr("");
         if (!dirtyRef.current) {
+          const origin = JSON.stringify([
+            d.versions[0]?.id,
+            d.revision?.id,
+            ep?.source,
+            d.revision ? null : d.transcript,
+          ]);
+          if (loadedDraft.current !== origin) {
+            changes.reset();
+            loadedDraft.current = origin;
+          }
+          initialCues.current =
+            d.revision && d.revision.id !== d.versions[0]?.id
+              ? null
+              : (d.revision?.segments ?? d.transcript);
           setCues(d.revision?.segments ?? d.transcript);
           editBase.current = d.versions[0]?.id ?? null;
           setActive((n) =>
@@ -159,15 +226,70 @@ export function Studio({
     return () => {
       live = false;
     };
-  }, [lid, version, epoch, stamp, ep?.source]);
+  }, [
+    lid,
+    version,
+    epoch,
+    stamp,
+    ep?.source,
+    loc?.latest,
+    loc?.review,
+    loc?.recorded,
+    loc?.approved_takes,
+    loc?.pending_takes,
+  ]);
   useEffect(() => {
     setSource(ep?.source || ep?.detection.language || pr?.source || "");
   }, [ep?.id, ep?.source, ep?.detection.language, pr?.source]);
   const hasData = Boolean(data);
   const waitingForRender = useRef(false);
+  const openedQueue = useRef("");
+  useEffect(() => {
+    const id = lid + "/" + focusTool + "/" + (data?.revision?.id || "");
+    const jumpToCue = focusTool?.startsWith("cue-") ? focusTool.slice(4) : "";
+    if (
+      tab !== "voice" ||
+      (!jumpToCue && focusTool !== "dub-review" && focusTool !== "human")
+    )
+      return;
+    if (
+      openedQueue.current === id ||
+      data?.id !== lid ||
+      !cues.length ||
+      !data.revision
+    )
+      return;
+    openedQueue.current = id;
+    const available = new Set(
+      data.takes.filter((t) => !t.return_reason).map((t) => t.cue),
+    );
+    const pendingKeys = new Set(
+      data.takes
+        .filter((t) => !t.return_reason && !t.approved)
+        .map((t) => t.cue),
+    );
+    const index = cues.findIndex((c) =>
+      jumpToCue
+        ? c.key === jumpToCue
+        : focusTool === "human"
+          ? !available.has(c.key)
+          : pendingKeys.has(c.key),
+    );
+    if (index >= 0) {
+      setFilter("");
+      pick(index);
+    }
+  }, [tab, focusTool, lid, data, cues]);
   const completed = w.media.find(
     (m) => m.loc === lid && m.revision === data?.revision?.id,
   );
+  const bg =
+    chosenBed ??
+    (completed ? completed.manifest.background : sampleBed(w, ep)) ??
+    "";
+  const quality = chosenQuality ?? completed?.manifest.quality ?? "standard";
+  const lip = useLipSync(w, data, completed);
+  const filmPlayer = useRef<HTMLVideoElement>(null);
   const renderRunning = jobs.some(
     (j) => j.kind === "render" && ["queued", "running"].includes(j.state),
   );
@@ -195,6 +317,48 @@ export function Studio({
     target?.scrollIntoView({ block: "center" });
     target?.focus({ preventScroll: true });
   }, [hasData, focusTool]);
+  useEffect(() => {
+    const list = cueList.current;
+    const selected = list?.querySelector<HTMLElement>(".cue.on");
+    if (!list || !selected || !list.clientHeight) return;
+    // Keep page position fixed; only scroll the list that owns the active row.
+    const row = selected.getBoundingClientRect(),
+      viewport = list.getBoundingClientRect();
+    if (row.top < viewport.top) list.scrollTop += row.top - viewport.top;
+    else if (row.bottom > viewport.bottom)
+      list.scrollTop += row.bottom - viewport.bottom;
+  }, [active, filter, modal, hasData]);
+  useStudioKeys({
+    enabled: hasData && !!loc && !!ep && !!pr && tab !== "make",
+    save: () => {
+      if (tab !== "text") return notify("在「语言与字幕」中保存字幕版本。");
+      if (saveBlocked || translating || isDraftInvalid)
+        return notify(
+          saveBlocked ||
+            warning ||
+            (translating ? "正在翻译，请稍后保存。" : "请先添加字幕。"),
+        );
+      if (!dirty && !!revision && !history && isCurrent)
+        return notify("已是最新版本，没有未保存的修改。");
+      void save();
+    },
+    change: stepHistory,
+    move: (delta) => {
+      const next = active + delta;
+      if (cues[next]) {
+        setFilter("");
+        pick(next);
+      }
+    },
+    toggle: () => {
+      const player = video.current;
+      if (player?.paused)
+        void player.play().catch((e) => {
+          if (e?.name !== "AbortError") notify("视频尚未就绪，请稍后重试。");
+        });
+      else player?.pause();
+    },
+  });
   if (!loc || !ep || !pr)
     return <Empty>请从项目中选择一个剧集和目标市场。</Empty>;
   if (!data)
@@ -211,28 +375,50 @@ export function Studio({
       revision?.review === "approved" && revision.language === ep.source,
     cue = cues[active],
     total = ep.meta.duration ?? 0;
-  const saveBlocked = pr.archived
-    ? "项目已归档，恢复项目后即可编辑字幕。"
-    : !editor
-      ? "当前成员没有字幕编辑权限。"
-      : ep.state !== "ready"
-        ? "媒体检测完成后才能保存字幕版本。"
-        : !ep.source
-          ? "请先确认本集源语言。片段源语言只用于当前这段对白。"
-          : pending
-            ? "正在处理，请稍候。"
-            : "";
-  const currentTakes = data.takes.filter((t) => t.cue === cue?.key);
-  const chosen = Object.fromEntries(
-    (revision?.segments ?? []).flatMap((c) => {
-      const preferred = takes[c.key];
-      const t =
-        data.takes.find(
-          (t) => t.id === preferred && t.cue === c.key && t.approved,
-        ) ?? data.takes.find((t) => t.cue === c.key && t.approved);
-      return t ? [[c.key, t.id]] : [];
-    }),
+  const stale = dirty && editBase.current !== (data.versions[0]?.id ?? null);
+  const saveBlocked = stale
+    ? "剧集已有新版本，请先对照最新稿再保存。"
+    : pr.archived
+      ? "项目已归档，恢复项目后即可编辑字幕。"
+      : !editor
+        ? "当前成员没有字幕编辑权限。"
+        : ep.state !== "ready"
+          ? "媒体检测完成后才能保存字幕版本。"
+          : !ep.source
+            ? "请先确认本集源语言。片段源语言只用于当前这段对白。"
+            : pending
+              ? "正在处理，请稍候。"
+              : "";
+  const recordings = new Map<string, Take[]>();
+  for (const t of data.takes) {
+    const found = recordings.get(t.cue);
+    if (found) found.push(t);
+    else recordings.set(t.cue, [t]);
+  }
+  const currentTakes = recordings.get(cue?.key) || [];
+  const chosen: Record<string, string> = Object.create(null);
+  const unrecorded: string[] = [];
+  for (const row of revision?.segments ?? []) {
+    const options = recordings.get(row.key) || [];
+    const selected =
+      options.find((t) => t.approved && t.id === takes[row.key]) ??
+      options.find(
+        (t) => t.approved && t.id === completed?.manifest.takes[row.key],
+      ) ??
+      options.find((t) => t.approved);
+    if (selected) chosen[row.key] = selected.id;
+    if (!options.some((t) => !t.return_reason)) unrecorded.push(row.key);
+  }
+  const soundReady =
+    !!approved && !!cues.length && Object.keys(chosen).length === cues.length;
+  const partiallyRecorded =
+    unrecorded.length > 0 && unrecorded.length < cues.length;
+  const pendingKeys = new Set(
+    data.takes.filter((t) => !t.approved && !t.return_reason).map((t) => t.cue),
   );
+  const nextReview = [...cues.keys()]
+    .map((i) => (i + 1 + active) % cues.length)
+    .find((i) => i !== active && pendingKeys.has(cues[i].key));
   const submitted = jobs.filter(
     (j) => j.state === "queued" || j.state === "running",
   );
@@ -240,7 +426,23 @@ export function Studio({
   const missing = cues.findIndex((c) => !c.target.trim());
   const suspect = suspectTranslation(cues, loc.locale);
   const busyAsr = submitted.some((j) => j.kind === "asr");
-  const creating = tab === "text" && !cues.length && !revision;
+  const creating = tab === "text" && !cues.length && !revision && !dirty;
+  const inspectionNotice = jobs.find((j) => j.kind === "inspect")?.result
+    ?.notice;
+  const canConfirmTranslate =
+    tab === "text" &&
+    !!editor &&
+    !!ep.transcript_count &&
+    !revision &&
+    !ep.source &&
+    !!cues.length &&
+    !dirty &&
+    source !== "mixed";
+  const langDraft = draftCopy.backup;
+  const conflicting =
+    !!langDraft &&
+    (langDraft.base !== (data.versions[0]?.id ?? null) ||
+      langDraft.source !== ep.source);
   const invalidCue = cues.findIndex(
     (c, i) =>
       !c.source.trim() ||
@@ -324,22 +526,128 @@ export function Studio({
     if (video.current) video.current.currentTime = ms / 1000;
     follow(ms, true);
   }
-  function edit(change: Partial<Cue>) {
+  function remember(label: string, field = "") {
     video.current?.pause();
+    changes.remember({ cues, active, dirty }, label, field);
+  }
+  function showCues(lines: Cue[], index: number, modified = true) {
+    const cursor = Math.max(0, Math.min(index, lines.length - 1));
+    const at = Math.max(0, lines[cursor]?.start ?? 0);
+    setFilter("");
+    setCues(lines);
+    setActive(cursor);
+    setPosition(at);
+    if (video.current) video.current.currentTime = at / 1000;
+    mark(modified);
+  }
+  function stepHistory(direction: "undo" | "redo") {
+    if (
+      tab !== "text" ||
+      !editor ||
+      pending ||
+      translating ||
+      busyAsr ||
+      !!modal ||
+      !changes.labels[direction]
+    )
+      return false;
+    const snapshot = changes.move({ cues, active, dirty }, direction);
+    if (!snapshot) return false;
+    video.current?.pause();
+    showCues(snapshot.cues, snapshot.active, snapshot.dirty);
+    if (!snapshot.dirty && stale) reload((x) => x + 1);
+    return true;
+  }
+  function edit(change: Partial<Cue>, single = false) {
+    const field = Object.keys(change)[0];
+    const label = single
+      ? "单句重译"
+      : field === "speaker"
+        ? "修改角色"
+        : field === "source"
+          ? "修改原文"
+          : field === "lang"
+            ? "更改原文语言"
+            : "修改译文";
+    remember(label, single || field === "lang" ? "" : cue.key + ":" + field);
     mark(true);
     setCues((list) =>
       list.map((c, i) => (i === active ? { ...c, ...change } : c)),
     );
   }
-  function save() {
-    return run(async () => {
-      await api("/localizations/" + lid + "/revisions", "POST", {
-        base: editBase.current,
-        segments: cues,
-      });
+  function openProof() {
+    video.current?.pause();
+    setModal("proof");
+  }
+  function focusTranslation(index: number) {
+    setModal("");
+    setFilter("");
+    pick(index);
+    requestAnimationFrame(() =>
+      document.getElementById("studio-target-text")?.focus(),
+    );
+  }
+  function openTiming() {
+    video.current?.pause();
+    setPlayhead(
+      video.current?.readyState
+        ? Math.round(video.current.currentTime * 1000)
+        : position,
+    );
+    setModal("timing");
+  }
+  async function persistText() {
+    try {
+      const saved = await api<{ id: string }>(
+        "/localizations/" + lid + "/revisions",
+        "POST",
+        { base: editBase.current, segments: cues },
+      );
+      editBase.current = saved.id;
+      changes.reset();
       mark(false);
       setVersion("");
-    }, "已保存新的字幕版本。");
+      return saved.id;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409)
+        reload((x) => x + 1);
+      throw error;
+    }
+  }
+  function save() {
+    return run(persistText, "已保存新的字幕版本。");
+  }
+  async function compareLatest() {
+    video.current?.pause();
+    try {
+      const fresh = await api<StudioData>("/localizations/" + lid);
+      if (!fresh.revision || fresh.revision.id === editBase.current)
+        return reload((x) => x + 1);
+      setComparison(fresh);
+      setModal("compare-latest");
+    } catch (error) {
+      notify(detail(error));
+    }
+  }
+  function applyComparedText(lines: Cue[], changed: boolean) {
+    if (!comparison?.revision) return;
+    const fresh = comparison.revision;
+    changes.reset();
+    remember("对照最新稿");
+    initialCues.current = fresh.segments;
+    loadedDraft.current = JSON.stringify([
+      fresh.id,
+      fresh.id,
+      ep?.source,
+      null,
+    ]);
+    editBase.current = fresh.id;
+    setData(comparison);
+    setVersion("");
+    setModal("");
+    setComparison(null);
+    showCues(lines, active, changed);
+    reload((n) => n + 1);
   }
   function job(kind: string, more: Record<string, unknown> = {}) {
     return run(
@@ -354,23 +662,16 @@ export function Studio({
     );
   }
   async function translateAll() {
-    if (isDraftInvalid) return;
+    if (isDraftInvalid || saveBlocked || translating) return;
     if (!dirty) return job("translate", { translation_mode: mode });
     await run(async () => {
-      const saved = await api<{ id: string }>(
-        "/localizations/" + lid + "/revisions",
-        "POST",
-        { base: editBase.current, segments: cues },
-      );
-      editBase.current = saved.id;
-      mark(false);
-      setVersion("");
+      const saved = await persistText();
       try {
         await api("/localizations/" + lid + "/jobs", "POST", {
           kind: "translate",
           translation_mode: mode,
           key: crypto.randomUUID(),
-          base: saved.id,
+          base: saved,
         });
       } catch (e) {
         await refresh();
@@ -381,7 +682,10 @@ export function Studio({
   }
   function changeVersion(v: string) {
     if (dirty && !confirm("切换版本将放弃未保存的字幕修改，继续吗？")) return;
+    changes.reset();
     mark(false);
+    video.current?.pause();
+    setData(null);
     setVersion(v);
     setActive(0);
     setFilter("");
@@ -390,55 +694,34 @@ export function Studio({
   async function importFile(file?: File) {
     if (!file) return;
     try {
-      if (file.size > 1024 * 1024) throw new Error("字幕文件最大 1 MiB。");
-      const raw = await file.text();
-      if (raw.includes("�")) throw new Error("请将文件保存为 UTF-8 后重试。");
-      const next = parseSubs(raw, ep!.source);
-      if (next.length > 500) throw new Error("本集最多 500 段字幕。");
-      const problem = next.findIndex(
-        (c, i) => c.end > total || (i > 0 && c.start < next[i - 1].end),
-      );
-      if (problem >= 0)
-        throw new Error(
-          "第 " +
-            (problem + 1) +
-            " 段时间超出片长或与上一段重叠，请检查时间码。",
-        );
-      if (
-        cues.length &&
-        !confirm("用导入字幕替换当前编辑区？已保存的版本将保留。")
-      )
-        return;
-      setCues(next);
-      setFilter("");
-      setActive(0);
-      mark(true);
+      const defaultSource = ep!.source?.split("-")[0] || "";
+      const sheet = await reader.load(file, {
+        prior: {
+          ...blank(loc!.locale),
+          source: sources.includes(defaultSource) ? defaultSource : "",
+        },
+        studio: { total, original: ep!.source },
+      });
+      if (!sheet) return;
+      const next = sheet.lines;
+      remember("导入原文");
+      showCues(next, 0);
     } catch (e) {
       notify(detail(e));
     } finally {
       if (input.current) input.current.value = "";
     }
   }
-  async function sendRecording() {
-    if (!record || !revision || !rights) return;
-    setRecordError("");
-    const form = new FormData();
-    form.set("file", record);
-    form.set("rights", "true");
-    form.set("cue", cue?.key ?? "");
-    form.set("background", String(modal === "bg"));
-    const ok = await run(
-      () => upload("/revisions/" + revision.id + "/recordings", form),
-      "音轨已导入。",
-    );
-    if (ok) setModal("");
-    else setRecordError("导入未完成，请检查文件和授权。");
-  }
-  function recordDialog(mode: string) {
-    setRights(false);
-    setRecord(null);
-    setRecordError("");
-    setModal(mode);
+  function recordDialog(mode: "human" | "bg") {
+    if (!revision || !loc || (mode === "human" && !cue)) return;
+    document
+      .querySelectorAll<HTMLMediaElement>(".rb-studio video,.rb-studio audio")
+      .forEach((el) => el.pause());
+    setRecording({
+      revision: revision.id,
+      locale: loc.locale,
+      cue: mode === "human" ? cue : undefined,
+    });
   }
   function addCue() {
     const start = cues.at(-1)?.end ?? 0;
@@ -446,21 +729,24 @@ export function Studio({
       notify("末段已到片尾，请先缩短上一片段。");
       return;
     }
-    setCues([
-      ...cues,
-      {
-        key: crypto.randomUUID(),
-        start,
-        end: Math.min(start + 2500, total),
-        speaker: "",
-        lang: ep!.source,
-        source: "",
-        target: "",
-      },
-    ]);
-    setActive(cues.length);
-    setFilter("");
-    mark(true);
+    if (cues.length >= 500)
+      return notify("本集已达 500 段上限，请先合并或移除片段。");
+    remember("添加片段");
+    showCues(
+      [
+        ...cues,
+        {
+          key: crypto.randomUUID(),
+          start,
+          end: Math.min(start + 2500, total),
+          speaker: "",
+          lang: ep!.source,
+          source: "",
+          target: "",
+        },
+      ],
+      cues.length,
+    );
   }
   const selectors = (
     <div className="rb-scope">
@@ -514,6 +800,37 @@ export function Studio({
         api("/episodes/" + ep.id + "/source", "PUT", { source: source.trim() }),
       "源语言已确认。",
     );
+  function confirmAndTranslate() {
+    if (
+      !canConfirmTranslate ||
+      !source.trim() ||
+      busyAsr ||
+      translating ||
+      pending ||
+      ep?.state !== "ready"
+    )
+      return;
+    return run(
+      async () => {
+        await api("/episodes/" + ep.id + "/source", "PUT", {
+          source: source.trim(),
+        });
+        try {
+          await api("/localizations/" + lid + "/jobs", "POST", {
+            kind: "translate",
+            key: crypto.randomUUID(),
+            translation_mode: mode,
+            base: null,
+          });
+        } catch (e) {
+          await refresh();
+          reload((x) => x + 1);
+          throw new Error("原声语言已确认，翻译未提交。" + detail(e));
+        }
+      },
+      "原声已确认，正在生成" + langs[loc!.locale] + "字幕。",
+    );
+  }
   const inspection = (
     <details
       className="inspect"
@@ -538,7 +855,12 @@ export function Studio({
         </span>
       </summary>
       <div className="inspection-body">
-        {creating && ep.state === "ready" && (
+        {typeof inspectionNotice === "string" && !busyAsr && !cues.length && (
+          <p className="rb-start-hint" role="status">
+            {inspectionNotice}
+          </p>
+        )}
+        {creating && ep.state === "ready" && !busyAsr && (
           <p className="rb-start-hint">
             {ep.meta.audio_tracks === 0
               ? "原片没有音轨。"
@@ -554,20 +876,30 @@ export function Studio({
           {ep.meta.audio_tracks ?? "—"} 条音轨 ·{" "}
           {ep.meta.subtitle_tracks ?? "—"} 条内封字幕轨
         </p>
-        <p>
-          检测建议　
-          {ep.detection.language
-            ? (langs[ep.detection.language] || ep.detection.language) +
-              " · 置信度 " +
-              Math.round((ep.detection.confidence ?? 0) * 100) +
-              "%"
-            : "尚无识别结果"}
-          。
-          {ep.detection.speaker_method
-            ? ep.detection.speaker_method + "。"
-            : ""}
-          {ep.detection.language && "请在字幕中核对说话人并填写角色名。"}
-        </p>
+        {ep.detection.subtitle_language ? (
+          <p>
+            随视频导入了
+            {langs[ep.detection.subtitle_language] ||
+              ep.detection.subtitle_language}
+            字幕，共 {ep.transcript_count}{" "}
+            段。调整视频原声语言不会更改字幕原文语言。
+          </p>
+        ) : (
+          <p>
+            检测建议　
+            {ep.detection.language
+              ? (langs[ep.detection.language] || ep.detection.language) +
+                " · 置信度 " +
+                Math.round((ep.detection.confidence ?? 0) * 100) +
+                "%"
+              : "尚无识别结果"}
+            。
+            {ep.detection.speaker_method
+              ? ep.detection.speaker_method + "。"
+              : ""}
+            {ep.detection.language && "请在字幕中核对说话人并填写角色名。"}
+          </p>
+        )}
         <div className="actions">
           <Field label="本集源语言">
             <SourceLanguage
@@ -576,6 +908,21 @@ export function Studio({
               disabled={!editor || pending || translating || busyAsr}
             />
           </Field>
+          {canConfirmTranslate && (
+            <button
+              className="primary"
+              onClick={confirmAndTranslate}
+              disabled={
+                pending ||
+                translating ||
+                busyAsr ||
+                !source.trim() ||
+                isDraftInvalid
+              }
+            >
+              确认并翻译为{langs[loc.locale]} <ArrowRight size={15} />
+            </button>
+          )}
           <button
             disabled={
               !editor ||
@@ -646,7 +993,7 @@ export function Studio({
           aria-label="筛选对白片段"
         />
       </label>
-      <div className="cue-list">
+      <div className="cue-list" ref={cueList}>
         {filtered.slice(page * 12, page * 12 + 12).map(({ cue: c, index }) => (
           <button
             key={c.key}
@@ -658,12 +1005,12 @@ export function Studio({
               <b>{duration(c.start)}</b> {c.speaker || "待标注角色"}
               {tab === "voice" && (
                 <span className={chosen[c.key] ? "rb-voice-approved" : ""}>
-                  {chosen[c.key]
-                    ? " · 已通过"
-                    : data.takes.some(
-                          (t) => t.cue === c.key && !t.return_reason,
-                        )
-                      ? " · 待审"
+                  {pendingKeys.has(c.key)
+                    ? chosen[c.key]
+                      ? " · 备选待审"
+                      : " · 待审"
+                    : chosen[c.key]
+                      ? " · 已通过"
                       : " · 待录"}
                 </span>
               )}
@@ -700,7 +1047,10 @@ export function Studio({
           </>
         )}
         {tab === "text" && (
-          <button disabled={!editor || !total || translating} onClick={addCue}>
+          <button
+            disabled={!editor || !total || translating || pending || busyAsr}
+            onClick={addCue}
+          >
             <Plus size={14} />
             添加片段
           </button>
@@ -752,18 +1102,95 @@ export function Studio({
                   cues.length +
                   " 段，请逐段试听并审核。";
   return (
-    <div className="rb-studio" data-tab={tab}>
+    <div
+      className="rb-studio"
+      data-tab={tab}
+      onPlayCapture={(e) => {
+        if (tab === "text" || !(e.target instanceof HTMLMediaElement)) return;
+        const onlyAudio = e.target instanceof HTMLVideoElement;
+        e.currentTarget
+          .querySelectorAll<HTMLMediaElement>(
+            onlyAudio ? "audio" : "audio,video",
+          )
+          .forEach((media) => {
+            if (media !== e.target && !media.paused) media.pause();
+          });
+      }}
+    >
       <div className="rb-context">
         <div className="rb-title">
-          <button className="text-button" onClick={() => go("projects")}>
+          <button
+            className="text-button"
+            aria-label="返回简易制作"
+            onClick={() => go("produce/" + lid)}
+          >
             <ChevronLeft size={15} />
-            项目工作台
+            <span>简易制作</span>
           </button>
           <h1>{ep.title}</h1>
           <span>{pr.name}</span>
+          <button
+            type="button"
+            className="rb-switch"
+            aria-label="切换剧集、语言与版本"
+            aria-controls="rb-choices"
+            aria-expanded={scopeOpen}
+            onClick={() => setScopeOpen((v) => !v)}
+          >
+            {epLabel(ep.number)} · {langs[loc.locale]}
+            {revision ? " V" + revision.number : ""}
+            {dirty ? " · 未保存" : ""}
+            <ChevronDown size={15} />
+          </button>
         </div>
-        {selectors}
+        <div
+          id="rb-choices"
+          className={"rb-choices" + (scopeOpen ? " is-open" : "")}
+        >
+          {selectors}
+          {!creating && (
+            <div className="versionbar">
+              <label className="field">
+                <span>字幕版本</span>
+                <select
+                  title={
+                    revision
+                      ? revision.origin + " · " + revision.author
+                      : "尚无已保存字幕"
+                  }
+                  value={version}
+                  onChange={(e) => changeVersion(e.target.value)}
+                >
+                  <option value="">
+                    最新版本
+                    {data.versions[0] ? " · V" + data.versions[0].number : ""}
+                  </option>
+                  {data.versions.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      V{v.number} · {v.origin}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {dirty ? (
+                <small
+                  className="rb-unsaved"
+                  title={
+                    draftCopy.error
+                      ? "未能暂存"
+                      : "当前标签页已暂存，按 Ctrl / ⌘ + S 保存"
+                  }
+                >
+                  有未保存修改
+                </small>
+              ) : (
+                revision && <Badge value={revision.review} />
+              )}
+            </div>
+          )}
+        </div>
       </div>
+      <div data-notice-slot />
       <div className="rb-phase">
         <div className="tabs" aria-label="制作工序">
           {pages.map(([key, label]) => (
@@ -784,13 +1211,122 @@ export function Studio({
             </button>
           ))}
         </div>
-        <span className="rb-phase-info">{stepHint}</span>
+        <div className="rb-phase-next">
+          <span className="rb-phase-info">{stepHint}</span>
+          {tab === "text" &&
+            editor &&
+            (changes.labels.undo || changes.labels.redo) && (
+              <div
+                className="mq-cue-history"
+                role="group"
+                aria-label="编辑历史"
+              >
+                {(["undo", "redo"] as const).map((key) => {
+                  const undo = key === "undo";
+                  const label = undo ? "撤销" : "重做";
+                  return (
+                    <button
+                      key={key}
+                      disabled={
+                        pending ||
+                        translating ||
+                        busyAsr ||
+                        !changes.labels[key]
+                      }
+                      aria-label={label}
+                      onClick={() => stepHistory(key)}
+                      title={
+                        label +
+                        changes.labels[key] +
+                        (undo ? " (Ctrl / ⌘ + Z)" : " (Ctrl / ⌘ + Shift + Z)")
+                      }
+                    >
+                      {undo ? <Undo2 size={14} /> : <Redo2 size={14} />}
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          {revision && !dirty && (
+            <button disabled={translating} onClick={() => setModal("export")}>
+              <Download size={14} />
+              导出字幕
+            </button>
+          )}
+        </div>
       </div>
       <Problem text={err} />
+      {history && revision && (
+        <div className="rb-recover" role="status">
+          <div>
+            <strong>正在使用历史字幕 V{revision.number}</strong>
+            <small>
+              切换制作工序会继续使用这版字幕。最新版本为 V
+              {data.versions[0].number}。
+            </small>
+          </div>
+          <button disabled={pending} onClick={() => changeVersion("")}>
+            回到最新版本
+          </button>
+        </div>
+      )}
+      {editor && tab === "text" && !dirty && langDraft && !history && (
+        <section className="rb-recover" role="status">
+          <div>
+            <strong>发现未保存的字幕草稿</strong>
+            <small>
+              {new Date(langDraft.time).toLocaleString("zh-CN", {
+                month: "numeric",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}{" "}
+              · {langDraft.cues.length} 段
+              {conflicting
+                ? " · 剧集已有更新，恢复后请对照最新版本再保存。"
+                : " · 只在当前标签页暂存，未改动已保存的版本。"}
+            </small>
+          </div>
+          <div className="actions">
+            <button
+              disabled={pending || translating || busyAsr}
+              onClick={() => {
+                if (
+                  conflicting &&
+                  !confirm(
+                    "草稿基于不同版本或原声。确定载入草稿并以当前版本为基础另存吗？已保存的版本会保留。",
+                  )
+                )
+                  return;
+                remember("恢复草稿");
+                showCues(langDraft.cues, langDraft.cursor);
+              }}
+            >
+              恢复草稿
+            </button>
+            <button
+              className="text-button"
+              onClick={() => {
+                if (confirm("确定丢弃当前标签页暂存的这份草稿？"))
+                  draftCopy.forget();
+              }}
+            >
+              丢弃
+            </button>
+          </div>
+        </section>
+      )}
+      {dirty && draftCopy.error && (
+        <Problem text="无法暂存草稿。离开或刷新前，请先保存新版本。" />
+      )}
       {lastJob?.state === "failed" && !submitted.length && (
         <div className="rb-failure" role="alert">
           {kinds[lastJob.kind]}失败 · {lastJob.error}
-          <button className="text-button" onClick={() => go("tasks")}>
+          <button
+            className="text-button"
+            onClick={() => go("tasks/" + lastJob.id)}
+          >
             查看任务
           </button>
         </div>
@@ -801,6 +1337,43 @@ export function Studio({
           focusTool === "detection" ||
           !cues.length) &&
         inspection}
+      {tab === "text" &&
+        ep.detection.subtitle_language &&
+        !!cues.length &&
+        !revision &&
+        !translating &&
+        typeof inspectionNotice === "string" && (
+          <div className="notice" role="status">
+            {inspectionNotice}
+          </div>
+        )}
+      {tab === "text" && stale && editor && (
+        <section className="rb-recover" role="status">
+          <div>
+            <strong>字幕已有新版本 V{data.versions[0]?.number}</strong>
+            <small>
+              你的改动还在。对照两份稿子后，可以继续修改，再保存新版本。
+            </small>
+          </div>
+          <button disabled={pending || translating} onClick={compareLatest}>
+            对照最新稿
+          </button>
+        </section>
+      )}
+      {modal === "compare-latest" && comparison?.revision && (
+        <SubtitleConflict
+          key={comparison.revision.id}
+          original={initialCues.current}
+          local={cues}
+          latest={comparison.revision}
+          total={total}
+          close={() => {
+            setModal("");
+            setComparison(null);
+          }}
+          apply={applyComparedText}
+        />
+      )}
       {tab === "text" && warning && (
         <div className="rb-failure" role="alert">
           {warning}
@@ -821,6 +1394,7 @@ export function Studio({
           <button
             disabled={pending || translating || ep.source === "mixed"}
             onClick={() => {
+              remember("统一原文语言");
               setCues(cues.map((c) => ({ ...c, lang: ep.source })));
               mark(true);
             }}
@@ -850,7 +1424,7 @@ export function Studio({
 
           <section className="rb-tools">
             <div className="actions">
-              {(!revision || missing >= 0 || dirty) && editor && (
+              {missing >= 0 && editor && (
                 <button
                   className="primary"
                   disabled={
@@ -940,9 +1514,50 @@ export function Studio({
         </div>
       )}
       {tab === "voice" && (
-        <div className="rb-tools actions">
+        <div className="rb-tools actions mq-voice-tools">
+          {editor &&
+            approved &&
+            partiallyRecorded &&
+            !data.repair_cues?.length && (
+              <button
+                className="primary"
+                disabled={pending || dubbingQueued}
+                onClick={() => job("tts", { cues: unrecorded, voice, speed })}
+              >
+                <AudioLines size={15} />
+                补齐 {unrecorded.length} 段配音
+              </button>
+            )}
+          {approved && reviewer && pendingKeys.size > 0 && (
+            <button
+              className={!soundReady && !unrecorded.length ? "primary" : ""}
+              disabled={pending}
+              onClick={() => {
+                const cursor =
+                  nextReview ?? cues.findIndex((c) => pendingKeys.has(c.key));
+                if (cursor < 0) return;
+                setFilter("");
+                pick(cursor);
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector<HTMLAudioElement>(
+                      ".take[data-pending] audio",
+                    )
+                    ?.focus(),
+                );
+              }}
+            >
+              定位待审录音 · {pendingKeys.size} 段
+            </button>
+          )}
           <button
-            className={approved && !data.repair_cues?.length ? "primary" : ""}
+            className={
+              approved &&
+              unrecorded.length === cues.length &&
+              !data.repair_cues?.length
+                ? "primary"
+                : ""
+            }
             disabled={!approved || !editor || pending || dubbingQueued}
             onClick={() => {
               if (confirm("按角色声线生成本版本全部片段？系统将保留已有录音。"))
@@ -951,45 +1566,16 @@ export function Studio({
           >
             生成全稿配音
           </button>
-          <button onClick={() => go("studio/" + lid + "/make")}>
-            选择音轨并合成
+          <button
+            className={soundReady ? "primary" : ""}
+            onClick={() => go("studio/" + lid + "/make")}
+          >
+            选择音轨并合成 {soundReady && <ArrowRight size={14} />}
           </button>
-        </div>
-      )}
-      {!creating && (
-        <div className="versionbar">
-          <div className="actions">
-            <label>
-              字幕版本{" "}
-              <select
-                value={version}
-                onChange={(e) => changeVersion(e.target.value)}
-              >
-                <option value="">
-                  最新版本
-                  {data.versions[0] ? " · V" + data.versions[0].number : ""}
-                </option>
-                {data.versions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    V{v.number} · {v.origin}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {revision && <Badge value={revision.review} />}
-            <small>
-              {dirty
-                ? "有未保存修改"
-                : revision
-                  ? revision.origin + " · " + revision.author
-                  : "尚无已保存字幕"}
-            </small>
-          </div>
-          {revision && !dirty && (
-            <button disabled={translating} onClick={() => setModal("export")}>
-              <Download size={14} />
-              导出字幕
-            </button>
+          {approved && (
+            <span className="mq-track-total">
+              可用配音 {Object.keys(chosen).length} / {cues.length} 段
+            </span>
           )}
         </div>
       )}
@@ -1003,6 +1589,53 @@ export function Studio({
           onChange={(e) => importFile(e.target.files?.[0])}
         />
       )}
+      {reader.dialog}
+      {modal === "timing" && cue && (
+        <TimingTools
+          key={cue.key}
+          cues={cues}
+          total={total}
+          source={ep.source}
+          index={active}
+          position={playhead}
+          disabled={!editor || pending || translating || busyAsr}
+          close={() => setModal("")}
+          apply={(lines, label) => {
+            remember(label);
+            showCues(lines, active);
+            setModal("");
+          }}
+        />
+      )}
+      {modal === "proof" && tab === "text" && (
+        <Proofread
+          cues={cues}
+          locale={loc.locale}
+          editable={
+            editor && !pending && !translating && !busyAsr && !pr.archived
+          }
+          close={() => setModal("")}
+          locate={focusTranslation}
+          apply={(changed) => {
+            if (
+              !editor ||
+              pending ||
+              translating ||
+              busyAsr ||
+              pr.archived ||
+              !changed.size
+            )
+              return;
+            remember("批量替换");
+            const updated = cues.map((c, i) =>
+              changed.has(i) ? { ...c, target: changed.get(i)! } : c,
+            );
+            setModal("");
+            showCues(updated, changed.keys().next().value ?? active);
+            notify("已替换 " + changed.size + " 段译文。保存后将生成新版本。");
+          }}
+        />
+      )}
       {modal === "tools" && (
         <Modal title="字幕工具" onClose={() => setModal("")}>
           <div className="form">
@@ -1012,6 +1645,7 @@ export function Studio({
               cues.length > 0 &&
               inspection}
             {control}
+            {cues.length > 0 && <button onClick={openProof}>校对与替换</button>}
             <p>
               导入或载入原文只会更换编辑区内容。保存时会新建版本，原有版本保留。
             </p>
@@ -1034,14 +1668,14 @@ export function Studio({
                       confirm("载入剧集原文，替换当前编辑区？历史版本保留。")
                     ) {
                       setModal("");
-                      setCues(data.transcript);
-                      setFilter("");
-                      setActive(0);
-                      mark(true);
+                      remember("载入原文");
+                      showCues(data.transcript, 0);
                     }
                   }}
                 >
-                  载入原文转录
+                  {ep.detection.subtitle_language
+                    ? "载入随片原文"
+                    : "载入原文转录"}
                 </button>
               )}
               <button
@@ -1049,6 +1683,7 @@ export function Studio({
                   !editor ||
                   pending ||
                   (history && !dirty) ||
+                  !!saveBlocked ||
                   !ep.source ||
                   isDraftInvalid ||
                   submitted.some((j) => j.kind === "translate")
@@ -1187,7 +1822,13 @@ export function Studio({
             src={fileUrl(ep.original)}
           />
           <div>
-            <h2>制作{langs[loc.locale]}字幕</h2>
+            <h2>
+              {busyAsr
+                ? "正在转录原声"
+                : ep.state === "failed"
+                  ? "需要重新检查视频"
+                  : "制作" + langs[loc.locale] + "字幕"}
+            </h2>
             <ol>
               <li>确认原片语言，识别对白或导入字幕。</li>
               <li>核对原文和时间码，点击「机器翻译全稿」。</li>
@@ -1196,15 +1837,6 @@ export function Studio({
             <p>源文件会保留。各语言的字幕和配音分别管理。</p>
           </div>
         </section>
-      )}
-      {tab !== "make" && !creating && (
-        <button className="rb-compact-nav" onClick={() => setModal("cues")}>
-          <ListFilter size={15} />
-          剧集与对白{" "}
-          <small>
-            {epLabel(ep.number)} · {cues.length} 段
-          </small>
-        </button>
       )}
       {tab !== "make" && !creating && (
         <div className="editor-grid">
@@ -1216,12 +1848,60 @@ export function Studio({
             id={tab === "voice" ? "tool-dub-review" : "tool-translation"}
             tabIndex={-1}
           >
+            <div data-notice-slot />
             <div className="panel-title">
               <h2>
                 <SlidersHorizontal size={15} />
                 {tab === "text" ? "双语校对" : "配音与试听"}
               </h2>
-              <span>{loc.locale}</span>
+              <button
+                className="rb-compact-nav"
+                onClick={() => setModal("cues")}
+              >
+                <ListFilter size={14} /> 剧集与对白{" "}
+                <small>{cues.length} 段</small>
+              </button>
+              {tab === "text" && missing >= 0 && !translating ? (
+                <button
+                  className="text-button rb-issue-link"
+                  onClick={() => {
+                    const n = [...cues.keys()]
+                      .map((i) => (active + i + 1) % cues.length)
+                      .find((i) => !cues[i].target.trim());
+                    if (n !== undefined) focusTranslation(n);
+                  }}
+                >
+                  待译 {cues.filter((c) => !c.target.trim()).length} 段{" "}
+                  <ChevronRight size={14} />
+                </button>
+              ) : tab === "voice" &&
+                approved &&
+                Object.keys(chosen).length < cues.length ? (
+                <button
+                  className="text-button rb-issue-link"
+                  onClick={() => {
+                    const n = [...cues.keys()]
+                      .map((i) => (active + i + 1) % cues.length)
+                      .find((i) => !chosen[cues[i].key]);
+                    if (n !== undefined) {
+                      setFilter("");
+                      pick(n);
+                    }
+                  }}
+                >
+                  未通过 {cues.length - Object.keys(chosen).length} 段{" "}
+                  <ChevronRight size={14} />
+                </button>
+              ) : tab === "text" && cues.length > 0 ? (
+                <button
+                  className="text-button rb-issue-link"
+                  onClick={openProof}
+                >
+                  校对与替换
+                </button>
+              ) : (
+                <span>{loc.locale}</span>
+              )}
             </div>
             {cue ? (
               tab === "text" ? (
@@ -1260,62 +1940,50 @@ export function Studio({
                       <span>{cue.target.trim() ? "已填写译文" : "待翻译"}</span>
                     )}
                   </div>
-                  <details className="rb-cue-settings">
-                    <summary>
-                      {cue.speaker || "设置角色"} · {duration(cue.start)} –{" "}
-                      {duration(cue.end)}　编辑时间与语言
-                    </summary>
-                    <div className="form-pair rb-timing">
-                      <Field label="开始（秒）">
-                        <input
-                          type="number"
-                          step=".001"
-                          min="0"
-                          value={cue.start / 1000}
-                          onChange={(e) =>
-                            edit({
-                              start: Math.round(Number(e.target.value) * 1000),
-                            })
-                          }
-                          disabled={!editor || pending || translating}
-                        />
-                      </Field>
-                      <Field label="结束（秒）">
-                        <input
-                          type="number"
-                          step=".001"
-                          min="0"
-                          value={cue.end / 1000}
-                          onChange={(e) =>
-                            edit({
-                              end: Math.round(Number(e.target.value) * 1000),
-                            })
-                          }
-                          disabled={!editor || pending || translating}
-                        />
-                      </Field>
-                    </div>
-                    <div className="form-pair rb-speaker">
-                      <Field label="角色">
-                        <input
-                          value={cue.speaker}
-                          onChange={(e) => edit({ speaker: e.target.value })}
-                          disabled={!editor || pending || translating}
-                          placeholder="说话人"
-                        />
-                      </Field>
-                      <Field label="片段源语言">
-                        <SourceLanguage
-                          key={cue.key}
-                          value={cue.lang}
-                          onChange={(value) => edit({ lang: value })}
-                          disabled={!editor || pending || translating}
-                          placeholder={langs[ep.source] || "跟随本集"}
-                          perCue
-                        />
-                      </Field>
-                    </div>
-                  </details>
+                  <div className="mq-cue-controls">
+                    <button
+                      className="mq-open-timing"
+                      aria-label="校时与剪辑"
+                      title="调整时间、平移、拆分与合并台词"
+                      disabled={
+                        !editor || pending || translating || busyAsr || !total
+                      }
+                      onClick={openTiming}
+                    >
+                      <Clock3 size={14} />
+                      <span>
+                        {preciseTime(cue.start)} – {preciseTime(cue.end)}
+                      </span>
+                      校时与剪辑
+                    </button>
+                    <details className="rb-cue-settings">
+                      <summary>
+                        {cue.speaker || "设置角色"} ·{" "}
+                        {langs[cue.lang || ep.source] || "原文语言"}
+                      </summary>
+                      <div className="form-pair rb-speaker">
+                        <Field label="角色">
+                          <input
+                            maxLength={80}
+                            value={cue.speaker}
+                            onChange={(e) => edit({ speaker: e.target.value })}
+                            disabled={!editor || pending || translating}
+                            placeholder="说话人"
+                          />
+                        </Field>
+                        <Field label="片段源语言">
+                          <SourceLanguage
+                            key={cue.key}
+                            value={cue.lang}
+                            onChange={(value) => edit({ lang: value })}
+                            disabled={!editor || pending || translating}
+                            placeholder={langs[ep.source] || "跟随本集"}
+                            perCue
+                          />
+                        </Field>
+                      </div>
+                    </details>
+                  </div>
                   <Field
                     label={
                       "原文 · " +
@@ -1336,6 +2004,7 @@ export function Studio({
                   </Field>
                   <Field label={"译文 · " + langs[loc.locale]}>
                     <textarea
+                      id="studio-target-text"
                       rows={3}
                       value={cue.target}
                       lang={loc.locale}
@@ -1350,6 +2019,14 @@ export function Studio({
                       <p className="hint" id="rb-save-blocked" role="status">
                         {saveBlocked}
                       </p>
+                      {stale && editor && (
+                        <button
+                          disabled={pending || translating}
+                          onClick={compareLatest}
+                        >
+                          核对版本差异
+                        </button>
+                      )}
                       {editor && ep.state === "ready" && !ep.source && (
                         <div className="actions">
                           <Field label="剧集源语言（待确认）">
@@ -1380,24 +2057,60 @@ export function Studio({
                       aria-describedby={
                         saveBlocked ? "rb-save-blocked" : undefined
                       }
+                      title="保存为新版本（Ctrl / ⌘ + S）"
                       onClick={save}
                     >
                       <Save size={15} />
                       {history ? "另存为新版本" : "保存新版本"}
                     </button>
+                    {editor && ep.source && (
+                      <TranslateLine
+                        cue={cue}
+                        index={active}
+                        source={cue.lang || ep.source}
+                        target={loc.locale}
+                        mode={mode}
+                        contextual={w.context_mt}
+                        project={pr.id}
+                        disabled={
+                          pending || translating || busyAsr || isDraftInvalid
+                        }
+                        apply={(target) => edit({ target }, true)}
+                      />
+                    )}
                     <button
-                      disabled={!editor || pending || translating}
+                      disabled={
+                        !editor || pending || translating || cues.length < 2
+                      }
+                      title={
+                        cues.length < 2
+                          ? "请至少保留一段对白"
+                          : "从当前编辑稿移除"
+                      }
                       onClick={() => {
                         if (confirm("从当前草稿移除此片段？")) {
-                          setCues(cues.filter((_, i) => i !== active));
-                          setActive(Math.max(0, active - 1));
-                          mark(true);
+                          remember("移除片段");
+                          showCues(
+                            cues.filter((_, i) => i !== active),
+                            active - 1,
+                          );
                         }
                       }}
                     >
                       移除片段
                     </button>
                   </div>
+                  <button
+                    className="rb-phone-jump text-button"
+                    onClick={() =>
+                      document
+                        .querySelector(".rb-monitor")
+                        ?.scrollIntoView({ block: "start" })
+                    }
+                  >
+                    <Film size={15} />
+                    查看画面与时间轴
+                  </button>
                   <StudioReferences
                     key={
                       cue.key +
@@ -1413,7 +2126,7 @@ export function Studio({
                     data={data}
                     cue={cue}
                     editor={editor && !pending && !translating}
-                    apply={(target) => edit({ target })}
+                    apply={(target) => edit({ target }, true)}
                   />
                 </div>
               ) : (
@@ -1497,9 +2210,33 @@ export function Studio({
                   ) : null}
                   {loc.locale === "ja-JP" && (
                     <small>
-                      本地日语声线默认使用 Open JTalk · Mei，A / B
-                      区分音高。可替换为真人录音。
+                      可先试听角色声线，也可以导入真人录音。{" "}
+                      <a
+                        href="/voice-credits.html"
+                        target="_blank"
+                        rel="noopener"
+                        className="mq-mei-link"
+                      >
+                        日语声线授权说明
+                      </a>
                     </small>
+                  )}
+                  {approved && !dirty && (editor || reviewer) && (
+                    <LipSync
+                      state={lip}
+                      data={data}
+                      active={active}
+                      disabled={pending || renderRunning || !!history}
+                      takes={Object.fromEntries(
+                        revision.segments.map((row) => [
+                          row.key,
+                          chosen[row.key] ??
+                            recordings
+                              .get(row.key)
+                              ?.find((t) => !t.return_reason)?.id,
+                        ]),
+                      )}
+                    />
                   )}
                   <Field label="合成声线">
                     <select
@@ -1541,12 +2278,18 @@ export function Studio({
                       id="tool-human"
                       onClick={() => recordDialog("human")}
                     >
-                      <Upload size={15} />
-                      导入真人录音
+                      <Mic size={15} />
+                      录音或导入
                     </button>
                   </div>
                   {currentTakes.map((t) => (
-                    <div className="take" key={t.id}>
+                    <div
+                      className="take"
+                      data-pending={
+                        !t.approved && !t.return_reason ? "" : undefined
+                      }
+                      key={t.id}
+                    >
                       <strong>
                         {t.mode === "human" ? "真人录音" : "合成配音"}
                       </strong>
@@ -1582,38 +2325,30 @@ export function Studio({
                             <Check size={14} />
                             通过配音
                           </button>
-                          {reviewer &&
-                            cues.some(
-                              (c, i) => i !== active && !chosen[c.key],
-                            ) && (
-                              <button
-                                disabled={pending}
-                                onClick={async () => {
-                                  const next = [...cues.keys()]
-                                    .map((i) => (i + 1 + active) % cues.length)
-                                    .find(
-                                      (i) =>
-                                        i !== active && !chosen[cues[i].key],
-                                    );
-                                  if (next === undefined) return;
-                                  if (
-                                    await run(
-                                      () =>
-                                        api(
-                                          "/takes/" + t.id + "/approve",
-                                          "POST",
-                                        ),
-                                      "已通过配音，已定位到下一段。",
-                                    )
-                                  ) {
-                                    setFilter("");
-                                    pick(next);
-                                  }
-                                }}
-                              >
-                                通过并继续 <ArrowRight size={14} />
-                              </button>
-                            )}
+                          {reviewer && nextReview !== undefined && (
+                            <button
+                              disabled={pending}
+                              onClick={async () => {
+                                const next = nextReview;
+                                if (next === undefined) return;
+                                if (
+                                  await run(
+                                    () =>
+                                      api(
+                                        "/takes/" + t.id + "/approve",
+                                        "POST",
+                                      ),
+                                    "已通过配音，已定位到下一段。",
+                                  )
+                                ) {
+                                  setFilter("");
+                                  pick(next);
+                                }
+                              }}
+                            >
+                              通过并继续 <ArrowRight size={14} />
+                            </button>
+                          )}
                           {reviewer && (
                             <button
                               disabled={pending}
@@ -1632,18 +2367,6 @@ export function Studio({
                     </div>
                   ))}
                   {!currentTakes.length && <small>该片段尚无录音版本。</small>}
-                  <details className="rb-lip-options">
-                    <summary>
-                      <ScanFace size={14} />
-                      口型同步
-                    </summary>
-                    <p>
-                      可查看已生成的二维口型实验和时间轴。真人镜头口型生成尚未接入。
-                    </p>
-                    <button onClick={() => setModal("lip")}>
-                      查看二维口型实验
-                    </button>
-                  </details>
                 </div>
               )
             ) : (
@@ -1656,6 +2379,7 @@ export function Studio({
             )}
           </section>
           <StudioPreview
+            canSync={!!w.lip_sync?.available}
             ep={ep}
             previewId={
               tab === "text" &&
@@ -1671,8 +2395,9 @@ export function Studio({
             locale={loc.locale}
             masters={masters}
             revisionId={dirty ? undefined : revision?.id}
+            editing={dirty}
             cues={cues}
-            takes={data.takes}
+            takes={dirty ? [] : data.takes}
             active={active}
             pick={pick}
             video={video}
@@ -1684,12 +2409,18 @@ export function Studio({
       )}
       {tab === "make" && (
         <section className="production">
+          <div data-notice-slot>
+            {lipProgress(lastJob) && (
+              <p role="status">{lipProgress(lastJob)}</p>
+            )}
+          </div>
           {rendered && (
             <section className="rb-rendered">
               <video
                 controls
                 playsInline
                 preload="metadata"
+                ref={filmPlayer}
                 aria-label={langs[loc.locale] + "审核片预览"}
                 src={fileUrl(rendered.asset)}
               />
@@ -1702,6 +2433,11 @@ export function Studio({
                   使用字幕 V{rendered.manifest.subtitle_version}{" "}
                   和已选配音合成。播放视频检查发音和字幕同步。
                 </p>
+                <LipResult
+                  report={rendered.manifest.qc.lip_sync}
+                  player={filmPlayer}
+                  lines={cues}
+                />
                 <div className="actions">
                   <button
                     className="primary"
@@ -1709,13 +2445,26 @@ export function Studio({
                   >
                     打开成片审核 <ArrowRight size={15} />
                   </button>
+                  <FilmComparison
+                    episode={data.episode}
+                    workspace={w}
+                    locale={loc.locale}
+                    film={rendered}
+                    player={filmPlayer}
+                    firstLine={cues[0]?.start}
+                  />
                   {rendered.review === "approved" && (
-                    <a
-                      className="button-link"
-                      href={fileUrl(rendered.asset, true)}
-                    >
-                      下载 MP4
-                    </a>
+                    <>
+                      <button onClick={() => go("delivery/" + rendered.id)}>
+                        交付文件
+                      </button>
+                      <a
+                        className="button-link"
+                        href={fileUrl(rendered.asset, true)}
+                      >
+                        下载 MP4
+                      </a>
+                    </>
                   )}
                 </div>
               </div>
@@ -1730,43 +2479,27 @@ export function Studio({
               继续配音与审核
             </button>
           ) : null}
-          <div className="section-head">
-            <div>
-              <h2>成片输入清单</h2>
-              <p>每段选用一条已审核音轨，合成后生成独立的 MP4 版本。</p>
-            </div>
-            <Badge value={approved ? "approved" : "待字幕审核"} />
-          </div>
-          {revision?.segments.map((c) => {
-            const available = data.takes.filter(
-              (t) => t.cue === c.key && t.approved,
-            );
-            return (
-              <div className="manifest-row" key={c.key}>
-                <span>{duration(c.start)}</span>
-                <div>
-                  <strong>{c.speaker || "未指定角色"}</strong>
-                  <p>{c.target}</p>
-                </div>
-                <select
-                  aria-label={c.key + " 配音选段"}
-                  value={chosen[c.key] ?? ""}
-                  onChange={(e) =>
-                    setTakes({ ...takes, [c.key]: e.target.value })
-                  }
-                >
-                  {!available.length && <option value="">待审核配音</option>}
-                  {available.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.mode === "human" ? "真人" : "合成"} · {t.voice} ·{" "}
-                      {t.id.slice(-4)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            );
-          })}
+          {revision && (
+            <VoiceManifest
+              key={revision.id}
+              cues={revision.segments}
+              recordings={recordings}
+              selected={chosen}
+              approved={approved}
+              choose={(key, id) => setTakes((prev) => ({ ...prev, [key]: id }))}
+              notify={notify}
+              locate={(row) => go("studio/" + lid + "/voice/cue-" + row.key)}
+            />
+          )}
           {!revision && <Empty>先保存并审核字幕，再准备片段配音。</Empty>}
+          {approved && (editor || reviewer) && (
+            <LipSync
+              state={lip}
+              data={data}
+              takes={chosen}
+              disabled={pending || renderRunning || !!history}
+            />
+          )}
           <div className="toolstrip">
             <div className="actions">
               <Field label="背景声音处理">
@@ -1809,6 +2542,7 @@ export function Studio({
                 onClick={() =>
                   job("render", {
                     takes: chosen,
+                    ...lip.payload,
                     background: bg || null,
                     quality,
                   })
@@ -1854,7 +2588,6 @@ export function Studio({
           {rail}
         </Modal>
       )}
-      {modal === "lip" && <LipStudy close={() => setModal("")} />}
       {returnTarget && (
         <Modal
           title={returnTarget.title}
@@ -1881,7 +2614,7 @@ export function Studio({
           >
             <Field label="退回原因">
               <textarea
-                autoFocus
+                data-initial-focus=""
                 required
                 maxLength={2000}
                 rows={3}
@@ -1895,39 +2628,14 @@ export function Studio({
           </form>
         </Modal>
       )}
-      {(modal === "human" || modal === "bg") && (
-        <Modal
-          title={modal === "bg" ? "导入独立背景音" : "导入真人录音"}
-          onClose={() => {
-            if (!pending) setModal("");
-          }}
-        >
-          <div className="form">
-            <Field label="音频文件">
-              <input
-                type="file"
-                accept=".wav,.mp3,.ogg,.m4a"
-                onChange={(e) => setRecord(e.target.files?.[0] ?? null)}
-              />
-            </Field>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={rights}
-                onChange={(e) => setRights(e.target.checked)}
-              />
-              我已取得这段录音的使用授权。
-            </label>
-            <Problem text={recordError} />
-            <button
-              className="primary"
-              disabled={!rights || !record || pending}
-              onClick={sendRecording}
-            >
-              保存音轨
-            </button>
-          </div>
-        </Modal>
+      {recording && (
+        <RecordingDialog
+          session={recording}
+          run={run}
+          pending={pending}
+          onDirty={setRecordingDirty}
+          close={() => setRecording(null)}
+        />
       )}
     </div>
   );

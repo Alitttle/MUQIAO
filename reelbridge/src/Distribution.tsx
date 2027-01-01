@@ -37,6 +37,7 @@ import {
 import { DistributionCalendar } from "./DistributionCalendar";
 import { DistributionAnalytics } from "./DistributionAnalytics";
 import { DistributionComposer } from "./DistributionComposer";
+import { ProductionPath } from "./ProductionPath";
 import "./distribution.css";
 
 export type DistributionView =
@@ -51,6 +52,8 @@ type Props = {
   go: Navigate;
   view?: DistributionView;
   prepare?: boolean;
+  initialMedia?: string;
+  onDirty: (value: boolean) => void;
 };
 const titles = {
   publish: "人工分发",
@@ -133,14 +136,29 @@ function PublicationRecord({
   );
 }
 
-export function Distribution({ w, refresh, notify, view = "publish", prepare = false }: Props) {
+export function Distribution({
+  w,
+  go,
+  refresh,
+  notify,
+  view = "publish",
+  prepare = false,
+  initialMedia,
+  onDirty,
+}: Props) {
   const { rows, approved } = useMemo(() => publishingData(w), [w]);
   const can = ["Owner", "Publisher"].includes(w.user.role);
   const [search, setSearch] = useState(""),
     [platform, setPlatform] = useState(""),
     [market, setMarket] = useState(""),
     [queue, setQueue] = useState("all");
-  const [composer, setComposer] = useState<string | null>(prepare && ["Owner","Publisher"].includes(w.user.role) ? "" : null),
+  const requested = initialMedia
+    ? approved.find((row) => row.media.id === initialMedia)
+    : undefined;
+  const missing = !!initialMedia && !requested;
+  const [composer, setComposer] = useState<string | null>(
+      prepare && can && approved.length && !missing ? "" : null,
+    ),
     [channelForm, setChannelForm] = useState(false);
   const [target, setTarget] = useState(""),
     [mode, setMode] = useState<"detail" | "receipt" | "schedule">("detail");
@@ -226,6 +244,13 @@ export function Distribution({ w, refresh, notify, view = "publish", prepare = f
       (!platform || c.platform === platform) &&
       (!key || c.account.toLocaleLowerCase().includes(key)),
   );
+  if (view === "publish" && !approved.length && !rows.length)
+    return (
+      <div className="dp-workspace">
+        <Title title={titles[view]} sub={subtitles[view]} />
+        <ProductionPath w={w} go={go} goal="publish" />
+      </div>
+    );
   return (
     <div className="dp-workspace">
       <Title title={titles[view]} sub={subtitles[view]}>
@@ -254,6 +279,25 @@ export function Distribution({ w, refresh, notify, view = "publish", prepare = f
           )
         )}
       </Title>
+      {missing && (
+        <p className="dp-help" role="status">
+          指定的版本不可用。请先核对审核结论和项目归档状态，再选择其他成片。
+        </p>
+      )}
+      {!can ? (
+        <p className="dp-help">
+          当前为只读模式。工作区负责人和发行员可以登记账号、编辑稿件和回执。
+        </p>
+      ) : (
+        !ready &&
+        view !== "channels" &&
+        view !== "analytics" && (
+          <div className="dp-help">
+            有审核通过的成片后，即可添加发布稿件。
+            <button onClick={() => go("review")}>查看审核进度</button>
+          </div>
+        )
+      )}
       <div className="dp-filters">
         <label className="dp-search">
           <Search size={16} />
@@ -288,12 +332,16 @@ export function Distribution({ w, refresh, notify, view = "publish", prepare = f
             ))}
           </select>
         )}
-        {(search || platform || (view !== "channels" && market)) && (
+        {(search ||
+          platform ||
+          (view !== "channels" && market) ||
+          queue !== "all") && (
           <button
             onClick={() => {
               setSearch("");
               setPlatform("");
               setMarket("");
+              setQueue("all");
             }}
           >
             清除筛选
@@ -418,12 +466,18 @@ export function Distribution({ w, refresh, notify, view = "publish", prepare = f
         </section>
       )}
       {view === "analytics" && <DistributionAnalytics rows={filtered} />}
-      {composer !== null && (
+      {composer !== null && can && (
         <DistributionComposer
           w={w}
           approved={approved}
           date={composer}
-          close={() => setComposer(null)}
+          initialMedia={requested?.media.id}
+          onDirty={onDirty}
+          close={() => {
+            onDirty(false);
+            setComposer(null);
+            if (prepare) go("publish");
+          }}
           refresh={refresh}
           notify={notify}
         />

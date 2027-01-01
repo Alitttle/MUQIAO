@@ -19,6 +19,31 @@ VOICES = {
 }
 
 
+# Pin the graph, vocabulary and the two different voices per language together.
+KOKORO_REV = "1939ad2a8e416c0acfeecc08a694d14ef25f2231"
+KOKORO = {
+    "onnx/model_quantized.onnx": "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478",
+    "tokenizer.json": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",
+    "voices/af_heart.bin": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b",
+    "voices/am_michael.bin": "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1",
+    "voices/ef_dora.bin": "f66ec66bd295acb18372e37008533a9a3228483ccd294e7538d5d9294ac9a532",
+    "voices/em_alex.bin": "27809e9eafdcbcfff90a3016c697568676531de2a2c39cee29c96c7bd6b83e95",
+    "voices/pf_dora.bin": "3da7b5b2d91847ebf5646f57631af6ececae3c29a89cd300f06edf9aa6cfe9ee",
+    "voices/pm_alex.bin": "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a",
+    "voices/jf_alpha.bin": "56b479360aad9f367aeb8cef908f9201cf48b4555e488c5f4590c9dfcd978bb6",
+    "voices/jm_kumo.bin": "09e959d239724c734d65661f06f14cdabcddfd476bfaaad905a937099ae9e64f"
+}
+
+
+def install_cast(content):
+    for name, expected in KOKORO.items():
+        target = content / Path(name).name
+        fetch(f"https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/{KOKORO_REV}/{name}", target)
+        with target.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != expected:
+                raise ValueError(f"Voice model checksum mismatch: {name}")
+
+
 def fetch(url, dest):
     req = urllib.request.Request(url, headers={"User-Agent": "ReelBridge-local/0.1"})
     with urllib.request.urlopen(req, timeout=45) as response, dest.open("wb") as f:
@@ -27,7 +52,7 @@ def fetch(url, dest):
 
 def install(name):
     dest = MODELS / name
-    translation = name not in {*VOICES, "whisper-tiny", "speaker-campplus", "m2m100"}
+    translation = name not in {*VOICES, "kokoro", "whisper-tiny", "speaker-campplus", "m2m100"}
     if dest.is_dir() and (
         not translation
         or (
@@ -40,7 +65,9 @@ def install(name):
         stage = Path(staging)
         content = stage / "content"
         content.mkdir()
-        if name == "m2m100":
+        if name == "kokoro":
+            install_cast(content)
+        elif name == "m2m100":
             repo = "mydubber-org/m2m100-418M-ct2-int8"
             with urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}", timeout=30) as response:
                 commit = json.load(response)["sha"]
@@ -141,6 +168,7 @@ if __name__ == "__main__":
         nargs="+",
         choices=[
             "m2m100",
+            "kokoro",
             "whisper-tiny",
             "speaker-campplus",
             "en-es",

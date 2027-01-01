@@ -1,20 +1,25 @@
 import { useState } from "react";
 
+import { preference, remember } from "./preferences";
 const key = "muqiao-translation-mode";
 export function useTranslationMode(enabled?: boolean) {
   const [mode, select] = useState(() => {
-    const saved = localStorage.getItem(key);
+    const saved = preference(key);
     return saved === "fast" || saved === "context" ? saved : "auto";
   });
   function change(value: string) {
     select(value);
-    localStorage.setItem(key, value);
+    remember(key, value);
   }
   const control = enabled ? (
     <div className="translation-mode">
       <label>
         翻译方式
-        <select value={mode} onChange={(e) => change(e.target.value)}>
+        <select
+          aria-label="翻译方式"
+          value={mode}
+          onChange={(e) => change(e.target.value)}
+        >
           <option value="auto">自动选择</option>
           <option value="context">语境翻译</option>
           <option value="fast">快速翻译</option>

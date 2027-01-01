@@ -1,0 +1,117 @@
+.mq-manifest-head,
+.mq-manifest-filters,
+.mq-manifest-pager,
+.mq-track-choice,
+.mq-manifest-head > strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mq-manifest-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.mq-manifest-head div {
+  flex: 1 1 280px;
+}
+.mq-manifest-head h2 {
+  font-size: var(--app-section);
+}
+.mq-manifest-head p {
+  margin: 7px 0 0;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.mq-manifest-head > strong {
+  font-size: 14px;
+  font-weight: 600;
+  gap: 6px;
+  color: var(--color-warning);
+}
+.mq-manifest-head > strong.is-ready {
+  color: var(--green);
+}
+.mq-manifest-filters {
+  flex-wrap: wrap;
+  margin: 0 0 15px;
+  gap: 6px;
+}
+.mq-manifest-pager {
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  padding-top: 12px;
+}
+.mq-manifest-filters button {
+  font-size: 13px;
+}
+.mq-manifest-filters button[aria-pressed="true"] {
+  border-color: var(--accent-line);
+  color: var(--blue);
+  background: var(--soft);
+}
+.rb-studio .mq-track {
+  grid-template-columns: 48px minmax(0, 1fr) minmax(240px, 38%);
+  gap: 12px;
+}
+.rb-studio .mq-track p {
+  line-height: 1.6;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.mq-track strong {
+  overflow-wrap: anywhere;
+}
+.mq-track-choice {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 8px;
+  min-width: 0;
+}
+.mq-track-choice > span {
+  overflow-wrap: anywhere;
+}
+.mq-track-choice .icon {
+  flex: none;
+  min-width: 34px;
+  min-height: 34px;
+  color: var(--blue);
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+}
+.mq-track-choice select {
+  min-width: 0;
+  flex: 1;
+}
+.rb-studio .mq-track-choice .text-button {
+  padding-left: 0;
+}
+.rb-studio .rb-tools.mq-voice-tools {
+  justify-content: flex-start;
+  gap: 6px 9px;
+}
+.mq-voice-tools .mq-track-total {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+@container rb-edit (max-width:700px) {
+  .rb-studio .mq-track {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .rb-studio .mq-track-choice {
+    grid-column: 2;
+  }
+  .rb-studio .mq-track-choice .icon {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .mq-voice-tools .mq-track-total {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}

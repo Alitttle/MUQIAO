@@ -1,18 +1,13 @@
 """Independent conversion, save, legacy dubbing and permission regression suite."""
 
-import os
-import sys
-import tempfile
 import uuid
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-temp = tempfile.TemporaryDirectory(prefix="muqiao-translation-")
-os.environ["REEL_DATA"] = temp.name
-for key in ["REEL_DATABASE_URL", "REEL_OLLAMA_MODEL", "REEL_REDIS_URL", "REEL_S3_ENDPOINT"]:
-    os.environ.pop(key, None)
+import sys
 
+# Embedded Python does not add the script directory to its search path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from isolated_runtime import ROOT, temp
 from fastapi.testclient import TestClient
 from app.main import app
 from app.db import Session, Take, engine
@@ -68,6 +63,12 @@ def check(name):
 
 
 try:
+    from app import terminology, providers
+    glossary = "ja-JP | Lin = リン\n* | LIN = Lin\nes-MX | lin = Lina"
+    assert terminology.for_market(glossary, "ja-JP") == {"Lin": "リン"}
+    assert terminology.for_market(glossary, "pt-BR") == {"LIN": "Lin"}
+    assert providers.glossary_translate("en", "ja", ["Lin!", "LIN"], glossary, "ja-JP") == ["リン!", "リン"]
+    check("地区译法优先于全局译法，不依赖行序或专名大小写")
     file_path = "/subtitles/translate"
     preview_path = "/subtitles/audition"
     source = dict(
@@ -82,8 +83,46 @@ try:
     ep = next(e for e in w["episodes"] if e["number"] == 1)
     tracks = {loc["locale"]: loc for loc in w["localizations"] if loc["episode"] == ep["id"]}
     es, ja = tracks["es-MX"], tracks["ja-JP"]
+    current_cast = call("/settings").json()["cast"]
+    if current_cast:
+        import io
+        import os
+        import wave
+        from unittest.mock import patch
+        from app import cast
+
+        examples = {
+            "ja-JP": "駅の時計がまだ動いてる。", "en-US": "The station clock is still running.",
+            "es-MX": "El reloj de la estación todavía funciona.", "pt-BR": "O relógio da estação ainda funciona.",
+        }
+        for locale in current_cast:
+            voices = []
+            for preset in ("A", "B"):
+                data = call(preview_path, {"text": examples[locale], "target": locale, "voice": preset})
+                assert data.headers["content-language"] == locale
+                with wave.open(io.BytesIO(data.content)) as audio:
+                    assert audio.getframerate() == 24_000 and audio.getnframes() > 12_000
+                voices.append(data.content)
+            assert voices[0] != voices[1]
+            a, b = cast.VOICES[locale]
+            assert a != b and (cast._styles(a) != cast._styles(b)).any()
+        with patch.dict(os.environ, {"REEL_PIPER_JA_JP_A": "custom.onnx"}):
+            assert not providers.use_cast("ja-JP", "A")
+        long_line = "a" * 620 + ". final words"
+        assert "".join(cast._parts(long_line)).replace(" ", "") == long_line.replace(" ", "")
+        check("按地区试听两套独立声线，保留自定义模型优先级与长台词末尾")
     base = info(es["id"])["revision"]
     jp = info(ja["id"])["revision"]
+    call(file_path, {**body, "project": ep["project"]}, expected=404, owner=peer)
+    providers.validate_translation([{"target":"電車が来る。"},{"target":"Lin Xia"},{"target":"2026"}],"ja-JP")
+    for wrong in ("Thank you!", "Good morning.", "Gracias!", "안녕"):
+        try:
+            providers.validate_translation([{"target":"電車が来る。"},{"target":wrong}],"ja-JP")
+        except Exception as exc:
+            assert "第 2 段" in str(exc), exc
+        else:
+            raise AssertionError(wrong)
+    check("单段译法建议隔离项目资料，日文中混入常用外语短句仍可定位，拉丁人名和数字保留")
     out = call(file_path, body).json()
     row = out["segments"][0]
     assert (row["start"], row["end"], row["speaker"], row["lang"], row["source"]) == (
@@ -127,7 +166,7 @@ try:
     tmp = Path(temp.name) / "preview.mp4"
     tmp.write_bytes(movie.content)
     preview = media.probe(tmp)
-    assert preview["duration"] == 90000 and preview["audio_languages"] == ["jpn"]
+    assert preview["duration"] == ep["meta"]["duration"] == 36_000 and preview["audio_languages"] == ["jpn"]
     assert info(ja["id"])["takes"] == [] and info(ja["id"])["revision"] == jp
     assert snapshot()["media"] == w["media"] and snapshot()["jobs"] == w["jobs"]
     check("当前译稿生成带日语音轨的临时试配，跨组织、英文、错误时间码和超限均拦截，未改字幕和正式成片")
@@ -188,7 +227,8 @@ try:
     call("/revisions/" + rid + "/approve", {})
     assert run(submit(ja["id"], command("tts", base=rid))["id"])["state"] == "succeeded"
     take = call("/localizations/" + ja["id"] + "?revision=" + rid).json()["takes"][0]
-    assert "Open JTalk" in take["voice"] or "Piper" in take["voice"]
+    assert take["voice"].startswith(("Open JTalk / ", "Piper / ", "Kokoro / "))
+    assert "ja-JP" in take["voice"]
     old_asset = call("/assets/" + take["asset"]).content
     with Session.begin() as db:
         db.get(Take, take["id"]).voice = "eSpeak NG / ja-JP / A"

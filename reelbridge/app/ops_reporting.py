@@ -170,7 +170,7 @@ def provider_status(page=Depends(Page), db=Depends(database)):
         (
             "tts",
             "语音合成",
-            "Piper / Open JTalk / eSpeak NG",
+            ("Kokoro / " if providers.cast_locales() else "") + "Piper / Open JTalk / eSpeak NG",
             "本地语音包：" + "、".join(voices) if voices else fallback,
         ),
     ]

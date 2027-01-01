@@ -1,19 +1,23 @@
 1
-00:00:02,000 --> 00:00:11,900
+00:00:01,960 --> 00:00:07,380
 When the clock strikes twelve, the recording will play.
 
 2
-00:00:18,000 --> 00:00:28,300
+00:00:08,660 --> 00:00:13,100
 You have been looking after it all this time?
 
 3
-00:00:36,600 --> 00:00:46,000
+00:00:14,200 --> 00:00:18,500
 I promised I would wait here for you.
 
 4
-00:00:55,700 --> 00:01:06,100
-I can hear her voice again.
+00:00:19,250 --> 00:00:23,240
+Sweetheart, it's time to come home.
 
 5
-00:01:15,500 --> 00:01:27,300
+00:00:24,000 --> 00:00:27,300
+I can hear her voice again.
+
+6
+00:00:28,320 --> 00:00:32,700
 Thank you. We can go home now.

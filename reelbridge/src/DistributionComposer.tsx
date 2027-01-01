@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Clapperboard, Plus, X } from "lucide-react";
 import { api, detail, epLabel, fileUrl, type Workspace } from "./api";
 import { Field, Modal, Problem, useAction, type Notify } from "./ui";
@@ -23,6 +23,8 @@ type Props = {
   w: Workspace;
   approved: ApprovedVersion[];
   date: string;
+  initialMedia?: string;
+  onDirty: (v: boolean) => void;
   close: () => void;
   refresh: () => Promise<void>;
   notify: Notify;
@@ -87,26 +89,46 @@ export function DistributionComposer({
   w,
   approved,
   date,
+  initialMedia,
+  onDirty,
   close,
   refresh,
   notify,
 }: Props) {
+  function suggestedTitle(id: string) {
+    const v = approved.find((item) => item.media.id === id);
+    return v
+      ? (
+          v.project.name +
+          " · " +
+          epLabel(v.episode.number) +
+          " " +
+          v.episode.title
+        ).slice(0, 180)
+      : "";
+  }
   const fresh = (media: string, platform: string): Variant => ({
     media,
     platform,
     account: "",
-    title: "",
+    title: suggestedTitle(media),
     description: "",
     tags: "",
     cover: "",
     schedule: date ? date + "T09:00" : "",
   });
   const [drafts, setDrafts] = useState<Variant[]>(() => [
-    fresh(approved[0]?.media.id || "", platformNames[0]),
+    fresh(initialMedia || approved[0]?.media.id || "", platformNames[0]),
   ]);
   const [active, setActive] = useState(0),
     [error, setError] = useState("");
   const { run, pending } = useAction(refresh, notify);
+  const [initial] = useState(() => JSON.stringify(drafts));
+  const dirty = JSON.stringify(drafts) !== initial;
+  useEffect(() => {
+    onDirty(dirty || pending);
+    return () => onDirty(false);
+  }, [dirty, pending, onDirty]);
   const draft = drafts[active],
     selected = approved.find((v) => v.media.id === draft.media);
   function change(updates: Partial<Variant>) {
@@ -172,7 +194,11 @@ export function DistributionComposer({
     <Modal
       title="准备人工发布"
       onClose={() => {
-        if (!pending) close();
+        if (
+          !pending &&
+          (!dirty || window.confirm("稿件尚未保存，确定放弃本次编辑吗？"))
+        )
+          close();
       }}
     >
       <div className="dp-composer">
@@ -201,7 +227,17 @@ export function DistributionComposer({
                 name="media"
                 value={draft.media}
                 required
-                onChange={(e) => change({ media: e.target.value, cover: "" })}
+                onChange={(e) =>
+                  change({
+                    media: e.target.value,
+                    cover: "",
+                    title:
+                      draft.title === suggestedTitle(draft.media) ||
+                      !draft.title
+                        ? suggestedTitle(e.target.value)
+                        : draft.title,
+                  })
+                }
               >
                 {options.map((v) => (
                   <option key={v.media.id} value={v.media.id}>
@@ -311,7 +347,9 @@ export function DistributionComposer({
           {selected && <ChannelPreview variant={draft} version={selected} />}
           <div className="dp-composer-footer">
             <Problem text={error} />
-            <small>排期到达后，由发行员前往平台发布并登记回执。</small>
+            <small>
+              保存后会创建本机任务。到期时，请到平台手动发布，再回来登记回执。
+            </small>
             <button className="primary" disabled={pending || !selected}>
               保存发布资料
             </button>

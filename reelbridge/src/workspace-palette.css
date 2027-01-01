@@ -1,0 +1,53 @@
+/* Colour adapts to the user's choice. Media, captions and artwork stay in their original colour space. */
+:root {
+  color-scheme: dark;
+  --color-ground: light-dark(#fafafa, #0e0f11);
+  --color-surface: light-dark(#fff, #191a1d);
+  --color-ink: light-dark(#16171a, #f5f5f6);
+  --color-muted: light-dark(#585d68, #afb1ba);
+  --color-brand: light-dark(#1b55b9, #8cc8ff);
+  --color-line: light-dark(#e0e1e5, #303136);
+  --color-soft: light-dark(#eaf2ff, #1a2b41);
+  --color-success: light-dark(#116644, #75dbb7);
+  --color-warning: light-dark(#825304, #ffcd83);
+  --color-error: light-dark(#af2a34, #ff9c99);
+  --surface: var(--color-surface);
+  --field: light-dark(#f6f7f9, #131416);
+  --raised: light-dark(#eff0f3, #26272a);
+  --hover: light-dark(#ebecf0, #303136);
+  --control-line: light-dark(#cbccd1, #414248);
+  --accent-line: light-dark(#9ebce7, #446887);
+  --primary: light-dark(#17181c, #f4f4f4);
+  --on-primary: light-dark(#fff, #141518);
+  --primary-hover: light-dark(#37393e, #dedfe2);
+  --action: #215ab9;
+  --positive-bg: light-dark(#e2f6eb, #142f28);
+  --issue-bg: light-dark(#fff0f0, #3a2021);
+  --warn-bg: light-dark(#fff4e1, #382b1a);
+  --shadow-overlay: 0 18px 70px #0003;
+  --app-title: 1.55rem;
+  --app-section: 1.125rem;
+  --app-card: 1rem;
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-media: 10px;
+  --panel-pad: clamp(16px, 2cqi, 26px);
+  --bar-height: 60px;
+  --grid-gap: clamp(16px, 1.9cqi, 28px);
+  color: var(--ink);
+  background: var(--ground);
+  accent-color: var(--blue);
+  scrollbar-color: var(--control-line) transparent;
+  scrollbar-width: thin;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-appearance="light"] {
+  color-scheme: light;
+}
+:root:not([data-appearance="light"]) .mq-brand-logo {
+  filter: invert(1) hue-rotate(180deg);
+}
+::selection {
+  color: var(--ink);
+  background: var(--accent-line);
+}

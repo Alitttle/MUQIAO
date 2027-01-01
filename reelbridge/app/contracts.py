@@ -44,6 +44,10 @@ class ProjectInput(Input):
         return list(dict.fromkeys(value))
 
 
+class ProjectUpdate(ProjectInput):
+    previous: ProjectInput | None = None
+
+
 class SourceInput(Input):
     source: str = Field(min_length=2, max_length=32)
 
@@ -83,7 +87,29 @@ class ImportTranslation(Subtitles):
         return language(value, True)
 
 
-class JobInput(Input):
+LipSide = Literal["auto", "left", "center", "right", "skip"]
+
+
+LipCue = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,48}$")]
+# Signed milliseconds of visual delay. One UI step is two acoustic encoder ticks.
+LipDelay = Annotated[int, Field(strict=True, ge=-240, le=240, multiple_of=40)]
+
+
+class LipOptions(Input):
+    lip_sync: bool = False
+    lip_targets: dict[LipCue, LipSide] = Field(default_factory=dict, max_length=500)
+    lip_delays: dict[LipCue, LipDelay] = Field(default_factory=dict, max_length=500)
+
+
+class LipPreview(Input):
+    base: str = Field(min_length=1, max_length=64)
+    cue: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,48}$")
+    take: str = Field(min_length=1, max_length=64)
+    target: LipSide = "auto"
+    delay_ms: LipDelay = 0
+
+
+class JobInput(LipOptions):
     kind: Literal["asr", "translate", "tts", "render"]
     key: str = Field(min_length=8, max_length=100)
     base: str | None = None
@@ -97,7 +123,20 @@ class JobInput(Input):
     speed: float = Field(default=1.0, ge=0.75, le=1.5)
 
 
+class ConfirmStep(LipOptions):
+    """Confirm only the draft or individual takes shown in the guided editor."""
+
+    stage: Literal["subtitles", "voices"]
+    key: str = Field(min_length=8, max_length=100)
+    base: str = Field(min_length=1, max_length=64)
+    start_next: bool = False
+    background: str | None = Field(default=None, min_length=1, max_length=64)
+    segments: list[Cue] | None = Field(default=None, min_length=1, max_length=500)
+    takes: dict[str, str] = Field(default_factory=dict, max_length=500)
+
+
 class FileTranslation(Input):
+    project: str | None = Field(default=None, min_length=1, max_length=64)
     translation_mode: Literal["auto", "fast", "context"] = "auto"
     source: Literal["es", "en", "pt", "ja", "zh", "fr", "ko"]
     target: Literal["en-US", "pt-BR", "es-MX", "ja-JP"]
@@ -111,6 +150,7 @@ class PreviewSpeech(Input):
 
 
 class DubPreview(Input):
+    lip_sync: bool = False
     segments: list[Cue] = Field(min_length=1, max_length=120)
 
 

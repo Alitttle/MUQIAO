@@ -1,0 +1,227 @@
+.rb-studio .mq-cue-controls {
+  order: 2;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 5px;
+  min-width: 0;
+}
+.rb-studio .mq-cue-controls details {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.rb-studio .mq-cue-controls details[open] {
+  flex-basis: 100%;
+}
+.rb-studio button.mq-open-timing {
+  padding: 4px 0;
+  min-height: 32px;
+  color: var(--blue);
+  font-size: 13px;
+  flex-wrap: wrap;
+  border-color: transparent;
+  background: none;
+  column-gap: 6px;
+  row-gap: 3px;
+}
+.rb-studio .mq-open-timing span {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rb-studio .mq-cue-history {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb-studio .rb-phase-next .mq-cue-history button {
+  min-height: 32px;
+  padding: 4px 7px;
+}
+.rb-studio .mq-cue-history button:disabled {
+  color: var(--muted);
+  background: transparent;
+}
+@media (min-width: 661px) {
+  .rb-studio dialog:has(.mq-timing-dialog) {
+    width: min(620px, calc(100% - 32px));
+    padding: 23px;
+  }
+}
+.mq-timing-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.mq-timing-dialog :is(p, small) {
+  color: var(--muted);
+  margin: 0;
+}
+.mq-timing-meta,
+.mq-timing-readout,
+.mq-cut-meta,
+.mq-shift-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mq-timing-meta,
+.mq-timing-readout,
+.mq-cut-meta {
+  justify-content: space-between;
+}
+.mq-timing-dialog b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.mq-timing-meta > span {
+  overflow-wrap: anywhere;
+}
+.mq-timing-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rb-studio .mq-timing-modes button {
+  padding: 7px 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 14px;
+  min-height: 36px;
+  color: var(--muted);
+}
+.rb-studio .mq-timing-modes button[aria-pressed="true"] {
+  background: var(--raised);
+  border-color: var(--control-line);
+  color: var(--ink);
+}
+.mq-timing-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.mq-timing-dialog .mq-seconds {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.mq-seconds label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--ink);
+}
+.shell .rb-studio .mq-seconds label input {
+  background: var(--field);
+  color: var(--ink);
+  border-color: var(--control-line);
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  min-height: 41px;
+  font-variant-numeric: tabular-nums;
+}
+.mq-seconds > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.rb-studio .mq-seconds > div button {
+  font-size: 13px;
+  padding: 4px 8px;
+  min-height: 32px;
+  gap: 4px;
+}
+.mq-cut-piece,
+.mq-merged-text {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.mq-merged-text div {
+  white-space: pre-wrap;
+}
+.mq-merged-text div + div {
+  color: var(--blue);
+}
+.mq-merged-text,
+.mq-timing-readout {
+  padding: 12px 14px;
+  background: var(--field);
+  border-radius: 9px;
+}
+.rb-studio .mq-timing-dialog > .actions {
+  justify-content: flex-end;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.rb-studio .mq-track-scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rb-studio .mq-track-scale select {
+  font-size: 13px;
+  min-height: 32px;
+  padding-block: 4px;
+  width: auto;
+}
+.rb-studio .rb-track-lane button {
+  box-shadow: inset -1px 0 var(--field);
+}
+.rb-studio .rb-track-lane button:focus-visible {
+  outline-offset: -2px;
+  outline-color: var(--ink);
+}
+.rb-studio .rb-timeboard header output {
+  font-variant-numeric: tabular-nums;
+}
+@container rb-edit (max-width:515px) {
+  .rb-studio .rb-timeboard header output {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .rb-studio .rb-ruler span:nth-child(even) {
+    display: none;
+  }
+  .rb-studio .mq-track-scale select {
+    min-height: 38px;
+  }
+}
+@media (max-width: 575px) {
+  .mq-timing-inputs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .mq-timing-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mq-timing-dialog {
+    gap: 12px;
+  }
+  .mq-timing-dialog > .actions button {
+    flex: 1;
+    min-height: 42px;
+  }
+  .rb-studio .mq-seconds > div button,
+  .rb-studio .mq-timing-modes button {
+    min-height: 40px;
+  }
+  .rb-studio button.mq-open-timing {
+    min-height: 40px;
+  }
+}

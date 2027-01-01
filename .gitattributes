@@ -8,6 +8,11 @@
 *.json text eol=lf
 *.md text eol=lf
 *.html text eol=lf
+# Offline downloads are compared byte-for-byte with the embedded copies.
+reelbridge/samples/localized/*.srt text eol=crlf
+reelbridge/public/voice-credits.txt text eol=crlf
+outputs/幕桥体验升级/*.srt text eol=lf
+outputs/幕桥体验升级/*.vtt text eol=lf
 *.jpg binary
 *.png binary
 *.webp binary

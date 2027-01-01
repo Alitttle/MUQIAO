@@ -29,6 +29,21 @@ with TemporaryDirectory() as folder:
         assert team.put(route + "/team", json={"member": other_user["id"], "responsibility": "发行"}).status_code == 404
         assert other.get(route + "/resources").status_code == 404
         assert team.patch(route + "/references", json={"voices": {"林夏": "B"}, "glossary": "站台 = andén"}).is_success
+        stored = team.get(api + "/workspace").json()["projects"][0]
+        prior = {k: stored[k] for k in ("name", "context", "source", "locales", "glossary", "voices")}
+        assert team.put(route, json={**prior, "previous": prior}).is_success
+        assert team.patch(route + "/references", json={
+            "voices": {"林夏": "A"}, "previous": {"voices": {}}
+        }).status_code == 409
+        assert team.patch(route + "/references", json={
+            "glossary": "新词", "previous": {"glossary": "旧词"}
+        }).status_code == 409
+        assert team.patch(route + "/references", json={
+            "glossary": "ja-JP | 駅 = 駅", "previous": {"glossary": prior["glossary"]}
+        }).is_success
+        assert team.put(route, json={**prior, "previous": prior}).status_code == 409
+        latest = team.get(api + "/workspace").json()["projects"][0]
+        assert latest["glossary"] == "ja-JP | 駅 = 駅" and latest["voices"] == {"林夏": "B"}
         materials = route + "/resources"
 
         def upload(content, name="剧本.txt", kind="script", previous=""):

@@ -15,7 +15,10 @@ export type Visual =
   | "produce"
   | "review"
   | "distribute"
-  | "calendar";
+  | "calendar"
+  | "check"
+  | "listen"
+  | "download";
 export type Product = {
   slug: string;
   name: Copy;
@@ -118,8 +121,8 @@ export const products: Product[] = [
         "Import an authorized human recording into the matching segment.",
       ),
       c(
-        "从已审核的录音中选择各段采用的版本。",
-        "Choose an approved take for each segment in the final mix.",
+        "选定配音，试看数字人口型，再合成整集。",
+        "Choose the take and preview lip sync before rendering the episode.",
       ),
     ],
     process: c(
@@ -339,7 +342,46 @@ export const solutions = [
     product: 5,
   },
 ];
-export const steps: { id: string; name: Copy; text: Copy; visual: Visual }[] = [
+type Step = { id: string; name: Copy; text: Copy; visual: Visual };
+export const guidedSteps: Step[] = [
+  {
+    id: "upload",
+    name: c("导入视频", "Import video"),
+    text: c(
+      "选择目标语言。有字幕就和视频一起导入，没有字幕可自动识别对白。",
+      "Choose a language. Add your subtitles with the video or let the studio transcribe the dialogue.",
+    ),
+    visual: "upload",
+  },
+  {
+    id: "check",
+    name: c("校对字幕", "Check subtitles"),
+    text: c(
+      "点击时间码听原声，直接修改译文。只需要字幕的话，这一步就能下载。",
+      "Play the original line by clicking its timecode. Edit the translation in place or download the subtitles now.",
+    ),
+    visual: "check",
+  },
+  {
+    id: "listen",
+    name: c("试听配音", "Listen to voices"),
+    text: c(
+      "试听角色配音，点「试看片段」对比同步前后的口型。多人同框时可指定说话人。",
+      "Listen to the dub and preview a line before and after lip sync. Choose the speaker when several people are on screen.",
+    ),
+    visual: "listen",
+  },
+  {
+    id: "download",
+    name: c("预览下载", "Preview and download"),
+    text: c(
+      "检查画面、声音和字幕。审核通过后，下载成片或包含字幕与配音的交付包。",
+      "Check the picture, sound and captions. After approval, download the video or the package with subtitles and voice tracks.",
+    ),
+    visual: "download",
+  },
+];
+export const steps: Step[] = [
   {
     id: "upload",
     name: c("上传", "Upload"),
@@ -411,8 +453,8 @@ export const faq: [Copy, Copy][] = [
       "Can I translate Spanish subtitles into Japanese without a video?",
     ),
     c(
-      "可以。在字幕快译中导入 SRT 或 VTT，选择西班牙语和日语。逐句试听、修改后，下载保留原时间码的字幕，或保存到已有剧集。",
-      "Yes. In Subtitle Translator, open an SRT or VTT file and select Spanish and Japanese. Listen to and edit the lines, then download the timed subtitles or save them to an episode.",
+      "可以。把西语 SRT、VTT 文件拖进字幕快译，也可以直接粘贴对白。选择日语，逐句校对后就能下载字幕，或保存到剧集。",
+      "Yes. Drop a Spanish SRT or VTT file into Subtitle Translator, or paste the lines. Choose Japanese, check the translation, then export the file or add it to an episode.",
     ),
   ],
   [
@@ -446,8 +488,8 @@ export const faq: [Copy, Copy][] = [
   [
     c("口型同步开放到什么程度？", "What is available for lip sync?"),
     c(
-      "当前提供西语样片的二维口型同步概念验证，可对照时间点检查口型。任意真人视频的自动改口型仍属规划。",
-      "A 2D proof of concept lets you inspect timed mouth shapes on the Spanish sample. Automatic lip replacement on arbitrary live-action footage is planned.",
+      "在配音页打开「数字人口型同步」，先试看一句，再合成整集。可指定画面中的说话人，也可跳过画外音。处理需要本地模型和 NVIDIA 显卡，遮挡或大幅侧脸会保留原画。",
+      "Turn on lip sync in Dubbing. Preview a line, choose the speaker or skip a voice-over before rendering the episode. Local models and an NVIDIA GPU are required. Obscured faces and extreme profiles are left unchanged.",
     ),
   ],
   [
@@ -543,8 +585,8 @@ export const resources = [
         "The local edition renders a separate MP4 from a subtitle revision and selected takes. Production jobs retain status and failure reasons, and review notes can point to timecodes.",
       ),
       c(
-        "二维口型同步为样片实验。当前分发由人工在平台完成，工作台管理排期和回执。逐平台自动发布取决于官方接口与权限验证。",
-        "2D lip sync is a sample-based experiment. Operators publish on each platform while the workspace manages schedules and receipts. Automation depends on verified platform APIs and permissions.",
+        "口型同步可按对白指定说话人。发布由人工在各平台完成，工作台记录排期和回执。",
+        "Choose the speaker for each line of lip sync. Publish on each platform and keep schedules and receipts in the workspace.",
       ),
     ],
   },

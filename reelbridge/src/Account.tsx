@@ -1,6 +1,13 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  MailOpen,
+} from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { LanguagePicker } from "./LanguagePicker";
 import { landingCopy } from "./landing-copy";
@@ -14,16 +21,17 @@ import {
 import "./account.css";
 
 const params = new URLSearchParams(location.search);
-const lang = preferredLanguage();
-const t = localized(lang);
-const titles = {
-  login: t("登录幕桥", "Sign in to MUQIAO"),
-  register: t("创建工作区", "Create a workspace"),
-  forgot: t("找回密码", "Forgot your password?"),
-  verify: t("验证邮箱", "Verify your email"),
-  reset: t("设置新密码", "Reset your password"),
-};
-type Screen = keyof typeof titles;
+function pageTitles(lang: Lang) {
+  const t = localized(lang);
+  return {
+    login: t("登录幕桥", "Sign in to MUQIAO"),
+    register: t("创建工作区", "Create a workspace"),
+    forgot: t("找回密码", "Forgot your password?"),
+    verify: t("验证邮箱", "Verify your email"),
+    reset: t("设置新密码", "Reset your password"),
+  };
+}
+type Screen = keyof ReturnType<typeof pageTitles>;
 const dashboard = "/app/#/dashboard";
 
 function nextWorkspace() {
@@ -48,59 +56,195 @@ function nextWorkspace() {
 function route() {
   const [screen = "", query = ""] = location.hash.slice(1).split("?");
   return {
-    screen: (Object.hasOwn(titles, screen) ? screen : "login") as Screen,
+    screen: (Object.hasOwn(pageTitles("zh"), screen)
+      ? screen
+      : "login") as Screen,
     query: new URLSearchParams(query),
   };
 }
 
-const failure: Record<number, string> = {
-  400: t(
-    "链接已失效或已使用，请重新申请。",
-    "This link has expired or has already been used. Request a new one.",
-  ),
-  401: t(
-    "登录信息无效，请核对账号和密码。",
-    "Check your account and password, then sign in again.",
-  ),
-  403: t(
-    "当前账号或组织已暂停，请联系运营方。",
-    "This account or workspace is suspended. Contact the operator.",
-  ),
-  409: t("该账号已完成绑定。", "This account has already been linked."),
-  422: t(
-    "请检查邮箱、用户名或密码格式。",
-    "Check the format of your email, username or password.",
-  ),
-  429: t("请求过于频繁，请稍后再试。", "Too many requests. Try again shortly."),
-};
+function createAccountClient(lang: Lang) {
+  const t = localized(lang);
+  const failure: Record<number, string> = {
+    400: t(
+      "链接已失效或已使用，请重新申请。",
+      "This link has expired or has already been used. Request a new one.",
+    ),
+    401: t(
+      "登录信息无效，请核对账号和密码。",
+      "Check your account and password, then sign in again.",
+    ),
+    403: t(
+      "当前账号或组织已暂停，请联系运营方。",
+      "This account or workspace is suspended. Contact the operator.",
+    ),
+    409: t("该账号已完成绑定。", "This account has already been linked."),
+    422: t(
+      "请检查邮箱、用户名或密码格式。",
+      "Check the format of your email, username or password.",
+    ),
+    429: t(
+      "请求过于频繁，请稍后再试。",
+      "Too many requests. Try again shortly.",
+    ),
+  };
 
-async function post(path: string, data: Record<string, string>) {
-  const response = await fetch("/api/v1/" + path, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json", "X-Reel-Request": "studio" },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    const result = await response.json().catch(() => null);
-    const detail =
-      lang === "zh" && typeof result?.detail === "string"
-        ? result.detail
-        : failure[response.status];
-    throw new Error(
-      detail ||
-        t(
-          "请求未完成，请稍后重试。",
-          "The request could not be completed. Try again.",
-        ),
-    );
+  return async function post(path: string, data: Record<string, string>) {
+    const response = await fetch("/api/v1/" + path, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Reel-Request": "studio",
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      const detail =
+        lang === "zh" && typeof result?.detail === "string"
+          ? result.detail
+          : failure[response.status];
+      throw new Error(
+        detail ||
+          t(
+            "请求未完成，请稍后重试。",
+            "The request could not be completed. Try again.",
+          ),
+      );
+    }
+  };
+}
+function MailMessage({
+  screen,
+  email,
+  lang,
+  onRetry,
+}: {
+  screen: Screen;
+  email: string;
+  lang: Lang;
+  onRetry: () => void;
+}) {
+  const t = localized(lang);
+  const [invalid, setInvalid] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const reset = screen === "forgot";
+  async function selectMessage(file: File | undefined) {
+    if (!file) return;
+    setInvalid(false);
+    const requested = location.hash;
+    try {
+      if (file.size > 65536 || !file.name.toLowerCase().endsWith(".txt"))
+        throw new Error();
+      // Read only a manually selected file. Never navigate to an address supplied by the file.
+      const message = (await file.text()).replace(/\r\n/g, "\n");
+      const recipient = message
+        .match(/^To: ([^\n]+)\n/)?.[1]
+        .trim()
+        .toLowerCase();
+      const urls = message.match(/^https?:\/\/\S+$/gm);
+      if (!recipient || (email && email !== recipient) || urls?.length !== 1)
+        throw new Error();
+      const url = new URL(urls[0]);
+      const [route, suffix] = url.hash.split("?");
+      const query = new URLSearchParams(suffix);
+      const token = query.get("token");
+      const link = screen === "verify";
+      if (
+        url.origin !== location.origin ||
+        url.username ||
+        url.password ||
+        url.pathname !== "/account/" ||
+        route !== (reset ? "#reset" : "#verify") ||
+        !token ||
+        !/^[A-Za-z0-9_-]{43}$/.test(token) ||
+        (link ? query.get("mode") !== "link" : query.has("mode"))
+      )
+        throw new Error();
+      if (location.hash === requested && input.current)
+        location.hash = route + "?token=" + token + (link ? "&mode=link" : "");
+    } catch {
+      setInvalid(true);
+    } finally {
+      if (input.current) input.current.value = "";
+    }
   }
+  const label = reset
+    ? t("打开重置邮件", "Open a reset message")
+    : t("打开验证邮件", "Open a verification message");
+  return (
+    <div className="account-mail-help">
+      <strong>
+        {t("在哪里查看验证邮件？", "Where can I find the verification email?")}
+      </strong>
+      <p>
+        {t(
+          "邮件会保存在项目的以下目录。你也可以打开邮件，把里面的完整链接复制到浏览器。",
+          "Local mode saves links in the project folder below. You can also open the message and copy its link into the browser.",
+        )}
+      </p>
+      <code>.local-data/private-mail/</code>
+      <input
+        type="file"
+        hidden
+        accept=".txt,text/plain"
+        aria-label={label}
+        ref={input}
+        onChange={(e) => void selectMessage(e.currentTarget.files?.[0])}
+      />
+      <button
+        type="button"
+        className="account-submit"
+        onClick={() => input.current?.click()}
+      >
+        <MailOpen size={18} />
+        {label}
+      </button>
+      <p className="account-note">
+        {t(
+          "请选择收件人匹配的最新 .txt 文件。只在本机读取链接，不上传邮件。",
+          "Choose the latest .txt message for this address. Only the link is used, on this device.",
+        )}
+      </p>
+      {invalid && (
+        <p role="alert" className="account-error">
+          {t(
+            "这封邮件与本次申请不匹配。请核对收件人和邮件用途，选择最新的文件。",
+            "This message doesn’t match the request. Select the latest message for the right address and action.",
+          )}
+        </p>
+      )}
+      {email && (
+        <button className="account-plain" type="button" onClick={onRetry}>
+          {t("换个邮箱", "Use another email")}
+        </button>
+      )}
+    </div>
+  );
 }
 
 function AccountForm({ screen, query }: ReturnType<typeof route>) {
+  const [lang, setLang] = useState(preferredLanguage);
+  const t = localized(lang),
+    titles = pageTitles(lang),
+    post = createAccountClient(lang);
+  const [visible, setVisible] = useState(false),
+    [email, setEmail] = useState(""),
+    [mismatch, setMismatch] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    document.documentElement.lang = siteLanguages[lang].tag;
+    rememberLanguage(lang);
+  }, [lang]);
+
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [done, setDone] = useState(false);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (done) heading.current?.focus({ preventScroll: true });
+  }, [screen, done]);
   const token = query.get("token") || "";
   const legacy = query.get("mode") === "link";
   const registerDetails = screen === "verify" && !!token && !legacy;
@@ -129,15 +273,21 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const values = Object.fromEntries(
-      new FormData(event.currentTarget),
-    ) as Record<string, string>;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form)) as Record<
+      string,
+      string
+    >;
     setBusy(true);
+    setMismatch(false);
+    setVisible(false);
+    for (const name of ["email", "login", "name", "organization"])
+      if (values[name]) values[name] = values[name].trim();
     setError("");
     try {
       if (screen === "login") {
         await post("session/login", values);
-        location.assign(nextWorkspace());
+        if (form.isConnected) location.assign(nextWorkspace());
         return;
       }
       if (needsMail)
@@ -147,13 +297,18 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
       else if (screen === "verify" && legacy)
         await post("accounts/link/confirm", { token });
       else {
-        if (values.password !== values.confirm)
+        if (values.password !== values.confirm) {
+          setMismatch(true);
+          form.querySelector<HTMLInputElement>("[name=confirm]")?.focus();
           throw new Error(
             t("两次密码输入不一致。", "The passwords do not match."),
           );
+        }
         delete values.confirm;
         await post("accounts/" + screen, { ...values, token });
       }
+      if (!form.isConnected) return;
+      setEmail(values.email?.trim().toLowerCase() || "");
       setDone(true);
       if (token)
         history.replaceState(
@@ -180,7 +335,11 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
   function changeLanguage(next: Lang) {
     const url = new URL(location.href);
     url.searchParams.set("lang", next);
-    location.assign(url.href);
+    history.replaceState(null, "", url.href);
+    setLang(next);
+    setError("");
+    setMismatch(false);
+    setVisible(false);
   }
   return (
     <div className="account-layout">
@@ -192,9 +351,9 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
       </header>
       <main className="account-stage">
         <aside className="account-still" aria-hidden="true">
-          <img src="/station.jpg" alt="" />
+          <img src="/platform-night.webp" fetchPriority="high" alt="" />
           <div>
-            <span>{landingCopy[lang].sample}　 /　01:30</span>
+            <span>{landingCopy[lang].sample}　 /　00:36</span>
             <strong>{landingCopy[lang].episode}</strong>
             <p>{landingCopy[lang].voices.join("　·　")}</p>
           </div>
@@ -211,7 +370,9 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
               aria-hidden="true"
             />
           )}
-          <h1 id="account-heading">{title}</h1>
+          <h1 id="account-heading" tabIndex={-1} ref={heading}>
+            {title}
+          </h1>
           {done ? (
             <>
               <p role="status">
@@ -236,24 +397,22 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
                         )}
               </p>
               {!completed && (
-                <div className="account-mail-help">
-                  <strong>
-                    {t(
-                      "在哪里查看验证邮件？",
-                      "Where can I find the verification email?",
-                    )}
-                  </strong>
-                  <p>
-                    {t(
-                      "本机版不会向外发信。在项目文件夹中打开以下目录，找到收件人匹配的最新文本文件，将其中的完整链接复制到浏览器。",
-                      "Local mode does not send external mail. In the project folder, open the directory below. Copy the full link from the latest text file addressed to you into your browser.",
-                    )}
-                  </p>
-                  <code>.local-data/private-mail/</code>
-                </div>
+                <MailMessage
+                  lang={lang}
+                  screen={screen}
+                  email={email}
+                  onRetry={() => {
+                    setDone(false);
+                    setEmail("");
+                  }}
+                />
               )}
               <a
-                className="account-submit"
+                className={
+                  completed
+                    ? "account-submit"
+                    : "account-plain account-login-link"
+                }
                 href={
                   screen === "reset" || !completed ? "#login" : nextWorkspace()
                 }
@@ -274,13 +433,13 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
                     )
                   : screen === "register"
                     ? t(
-                        "验证邮箱后，为团队建立独立的制作工作区。",
-                        "Verify your email to set up a production workspace for your team.",
+                        "本机版会将验证邮件保存在这台电脑上。打开邮件后即可完成注册。",
+                        "Local edition. Open the message saved on this computer to finish setup.",
                       )
                     : screen === "forgot"
                       ? t(
-                          "输入已验证的邮箱，申请一个有效期为 30 分钟的重置链接。",
-                          "Enter your verified email to request a reset link valid for 30 minutes.",
+                          "输入已验证的邮箱后，在这台电脑上打开重置邮件。链接 30 分钟内有效。",
+                          "Open the message saved on this computer within 30 minutes to reset your password.",
                         )
                       : noResetLink
                         ? t(
@@ -313,7 +472,14 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
                   <ArrowRight size={16} />
                 </a>
               ) : (
-                <form onSubmit={submit} aria-busy={busy}>
+                <form
+                  onSubmit={submit}
+                  aria-busy={busy}
+                  onInput={() => {
+                    if (error) setError("");
+                    if (mismatch) setMismatch(false);
+                  }}
+                >
                   {screen === "login" && (
                     <label>
                       {t("邮箱或用户名", "Email or username")}
@@ -361,42 +527,85 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
                     </>
                   )}
                   {needsPassword && (
-                    <label>
-                      {screen === "login"
-                        ? t("密码", "Password")
-                        : t(
-                            "新密码（8–128 个字符）",
-                            "New password (8–128 characters)",
-                          )}
-                      <input
-                        name="password"
-                        type="password"
-                        minLength={8}
-                        maxLength={128}
-                        required
-                        autoComplete={
-                          screen === "login"
-                            ? "current-password"
-                            : "new-password"
-                        }
-                      />
-                    </label>
-                  )}
-                  {needsPassword && screen !== "login" && (
-                    <label>
-                      {t("确认新密码", "Confirm new password")}
-                      <input
-                        type="password"
-                        name="confirm"
-                        minLength={8}
-                        maxLength={128}
-                        required
-                        autoComplete="new-password"
-                      />
-                    </label>
+                    <>
+                      <div className="account-password">
+                        <label htmlFor="account-password">
+                          {screen === "login"
+                            ? t("密码", "Password")
+                            : t(
+                                "新密码（8–128 个字符）",
+                                "New password (8–128 characters)",
+                              )}
+                        </label>
+                        <div>
+                          <input
+                            id="account-password"
+                            name="password"
+                            type={visible ? "text" : "password"}
+                            minLength={8}
+                            maxLength={128}
+                            required
+                            autoComplete={
+                              screen === "login"
+                                ? "current-password"
+                                : "new-password"
+                            }
+                          />
+                          <button
+                            type="button"
+                            className="account-reveal"
+                            aria-controls={
+                              screen === "login"
+                                ? "account-password"
+                                : "account-password account-confirm"
+                            }
+                            aria-label={
+                              screen === "login"
+                                ? visible
+                                  ? t("隐藏密码", "Hide password")
+                                  : t("显示密码", "Show password")
+                                : visible
+                                  ? t(
+                                      "隐藏两次输入的密码",
+                                      "Hide both passwords",
+                                    )
+                                  : t(
+                                      "显示两次输入的密码",
+                                      "Show both passwords",
+                                    )
+                            }
+                            onClick={() => setVisible((v) => !v)}
+                          >
+                            {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                          </button>
+                        </div>
+                      </div>
+                      {screen !== "login" && (
+                        <label>
+                          {t("确认新密码", "Confirm new password")}
+                          <input
+                            id="account-confirm"
+                            type={visible ? "text" : "password"}
+                            name="confirm"
+                            minLength={8}
+                            maxLength={128}
+                            required
+                            autoComplete="new-password"
+                            aria-invalid={mismatch || undefined}
+                            aria-describedby={
+                              mismatch ? "account-problem" : undefined
+                            }
+                          />
+                        </label>
+                      )}
+                    </>
                   )}
                   {error && (
-                    <p role="alert" className="account-error">
+                    <p
+                      id="account-problem"
+                      role="alert"
+                      className="account-error"
+                    >
                       {error}
                     </p>
                   )}
@@ -445,10 +654,18 @@ function AccountForm({ screen, query }: ReturnType<typeof route>) {
             </>
           )}
           {(screen === "login" || screen === "register") && !done && (
-            <a className="account-demo" href="/app/?demo=1#/dashboard">
-              {t("体验演示工作区", "Explore the demo workspace")}
-              <ArrowRight size={15} />
-            </a>
+            <div className="account-sample">
+              <a className="account-demo" href="/app/?demo=1#/dashboard">
+                {t("体验演示工作区", "Explore the demo workspace")}
+                <ArrowRight size={15} />
+              </a>
+              <p>
+                {t(
+                  "免注册，可用样片或自己的文件开始。",
+                  "No sign-up needed. Start with the sample or your own file.",
+                )}
+              </p>
+            </div>
           )}
         </section>
       </main>
@@ -465,6 +682,4 @@ function Accounts() {
   }, []);
   return <AccountForm key={fragment} {...route()} />;
 }
-document.documentElement.lang = siteLanguages[lang].tag;
-rememberLanguage(lang);
 createRoot(document.getElementById("root")!).render(<Accounts />);

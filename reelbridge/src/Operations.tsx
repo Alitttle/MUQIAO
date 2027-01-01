@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { roleNames } from "./roles";
+import { ProductionPath } from "./ProductionPath";
 import { RotateCcw } from "lucide-react";
 import {
   api,
   detail,
   kinds,
+  lipProgress,
   states,
   time,
   type Config,
@@ -27,10 +30,19 @@ type Props = {
   go: Navigate;
   notify: Notify;
 };
-export function Tasks({ w, refresh, go, notify }: Props) {
+export function Tasks({
+  w,
+  refresh,
+  go,
+  notify,
+  jobId,
+}: Props & { jobId?: string }) {
   const [filter, set] = useState("all");
   const { run, pending } = useAction(refresh, notify);
+  const pinned = jobId && w.jobs.find((j) => j.id === jobId);
   const jobs = w.jobs.filter((j) => filter === "all" || j.state === filter);
+  if (pinned)
+    jobs.sort((a, b) => Number(b.id === jobId) - Number(a.id === jobId));
   return (
     <>
       <Title title="制作任务" sub="本地队列 · 媒体检测、模型推理与视频合成">
@@ -66,33 +78,53 @@ export function Tasks({ w, refresh, go, notify }: Props) {
           </div>
         </details>
       )}
-      <div className="toolbar">
-        <label>
-          任务状态{" "}
-          <select value={filter} onChange={(e) => set(e.target.value)}>
-            <option value="all">全部状态</option>
-            {["queued", "running", "succeeded", "failed", "cancelled"].map(
-              (x) => (
-                <option key={x} value={x}>
-                  {states[x]}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
-        <small>显示 {jobs.length} 项 · 最近 150 项任务</small>
-      </div>
+      {jobId && !pinned && (
+        <p className="muted">这项任务已不在最近的记录中。</p>
+      )}
+      {!!w.jobs.length && (
+        <div className="toolbar">
+          <label>
+            任务状态{" "}
+            <select value={filter} onChange={(e) => set(e.target.value)}>
+              <option value="all">全部状态</option>
+              {["queued", "running", "succeeded", "failed", "cancelled"].map(
+                (x) => (
+                  <option key={x} value={x}>
+                    {states[x]}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <small>显示 {jobs.length} 项 · 最近 150 项任务</small>
+        </div>
+      )}
       {jobs.length ? (
         <div className="record-list">
           {jobs.map((j) => {
-            const ep = w.episodes.find((e) => e.id === j.episode),
-              l = w.localizations.find((l) => l.id === j.loc);
+            const ep = w.episodes.find((e) => e.id === j.episode);
+            const l =
+              w.localizations.find((l) => l.id === j.loc) ??
+              w.localizations.find((l) => l.episode === ep?.id);
+            const film =
+              j.kind === "render" && j.state === "succeeded"
+                ? w.media.find((m) => m.id === j.result.media)
+                : undefined;
+            const archived = w.projects.find(
+              (p) => p.id === ep?.project,
+            )?.archived;
             return (
-              <article className="record" key={j.id}>
+              <article
+                className="record"
+                data-current={j.id === jobId || undefined}
+                key={j.id}
+              >
                 <div className="record-copy">
                   <strong>{kinds[j.kind]}</strong>
+                  {lipProgress(j) && <p>{lipProgress(j)}</p>}
                   <p>
-                    {ep?.title} · {l?.locale || "原片"} · {time(j.created)}
+                    {ep?.title} · {(j.loc && l?.locale) || "原片"} ·{" "}
+                    {time(j.created)}
                   </p>
                   <small>
                     {j.provider || "本地 Worker"} · 尝试 {j.attempts}/3 ·{" "}
@@ -104,6 +136,20 @@ export function Tasks({ w, refresh, go, notify }: Props) {
                 </div>
                 <div className="actions">
                   <Badge value={j.state} />
+                  {film && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        go(
+                          film.review === "approved"
+                            ? "delivery/" + film.id
+                            : "review/" + film.id,
+                        )
+                      }
+                    >
+                      {film.review === "approved" ? "查看交付" : "查看成片"}
+                    </button>
+                  )}
                   {l && (
                     <button
                       onClick={() =>
@@ -123,6 +169,7 @@ export function Tasks({ w, refresh, go, notify }: Props) {
                     </button>
                   )}
                   {["Owner", "Editor"].includes(w.user.role) &&
+                    !archived &&
                     j.state === "failed" &&
                     j.attempts < 3 && (
                       <button
@@ -151,10 +198,13 @@ export function Tasks({ w, refresh, go, notify }: Props) {
             );
           })}
         </div>
+      ) : w.jobs.length ? (
+        <div className="task-reset">
+          <Empty>没有符合筛选条件的任务。</Empty>
+          <button onClick={() => set("all")}>查看全部任务</button>
+        </div>
       ) : (
-        <Empty>
-          当前没有匹配的任务。上传剧集或在制作台提交翻译、配音、合成后，进度会显示在这里。
-        </Empty>
+        <ProductionPath w={w} go={go} goal="tasks" />
       )}
     </>
   );
@@ -228,11 +278,24 @@ export function Settings({
               <dd>{cfg?.neural.join("、") || "待安装声线"}</dd>
               <dt>日语配音</dt>
               <dd>
-                {cfg?.neural.includes("ja-JP")
-                  ? "Piper"
-                  : cfg?.japanese_tts
-                    ? "Open JTalk · Mei（A / B 为不同音高）"
-                    : "未安装日语词典或声线，请导入录音"}
+                {cfg?.cast?.includes("ja-JP")
+                  ? "Kokoro · 双声线 "
+                  : cfg?.neural.includes("ja-JP")
+                    ? "Piper "
+                    : ""}
+                {cfg?.japanese_tts ? (
+                  <a
+                    href="/voice-credits.html"
+                    target="_blank"
+                    rel="noopener"
+                    className="mq-mei-link"
+                  >
+                    Mei 声线授权说明
+                  </a>
+                ) : (
+                  !cfg?.neural.includes("ja-JP") &&
+                  "未安装日语词典或声线，请导入录音"
+                )}
               </dd>
               <dt>离线备选声线</dt>
               <dd>eSpeak NG · 英语、西班牙语、葡萄牙语</dd>
@@ -245,7 +308,7 @@ export function Settings({
             <div>
               <h2>成员与访问</h2>
               <p>
-                {w.user.name} · {w.user.role}
+                {w.user.name} · {roleNames[w.user.role] || w.user.role}
               </p>
             </div>
             <div>
@@ -274,12 +337,14 @@ export function Settings({
                       >
                         {["Editor", "Reviewer", "Publisher", "Viewer"].map(
                           (r) => (
-                            <option key={r}>{r}</option>
+                            <option key={r} value={r}>
+                              {roleNames[r]}
+                            </option>
                           ),
                         )}
                       </select>
                     ) : (
-                      <small>{m.role}</small>
+                      <small>{roleNames[m.role] || m.role}</small>
                     )}
                   </div>
                 ))}
@@ -305,6 +370,16 @@ export function Settings({
                     onClick={async () => {
                       if (confirm("退出当前工作区？可以用账号密码重新登录。")) {
                         await api("/session/logout", "POST");
+                        try {
+                          for (const k of Object.keys(sessionStorage))
+                            if (
+                              k.startsWith("mq-qt-v2:") ||
+                              k.startsWith("mq-studio:")
+                            )
+                              sessionStorage.removeItem(k);
+                        } catch {
+                          /* Optional browser storage. */
+                        }
                         location.assign("/");
                       }
                     }}
@@ -352,7 +427,9 @@ export function Settings({
                 <Field label="成员角色">
                   <select name="role">
                     {["Editor", "Reviewer", "Publisher", "Viewer"].map((r) => (
-                      <option key={r}>{r}</option>
+                      <option key={r} value={r}>
+                        {roleNames[r]}
+                      </option>
                     ))}
                   </select>
                 </Field>

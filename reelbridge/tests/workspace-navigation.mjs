@@ -32,7 +32,9 @@ try {
       (l) => l.episode === ep.id && l.locale === "es-MX",
     );
   const pages = [
-    ["dashboard", "工作区总览"],
+    ["dashboard", "AI 短剧出海本地化"],
+    ["library", "我的项目"],
+    ["start", "从视频开始"],
     ["convert", "字幕快译"],
     ["detection", "语言识别"],
     ["translation", "多语言翻译"],
@@ -106,8 +108,12 @@ try {
   await page.goto(base + "/#/projects");
   await page.getByRole("button", { name: "打开导航", exact: true }).click();
   const nav = page.getByRole("navigation", { name: "工作区导航" });
-  assert.equal(await nav.locator(".nav-group").count(), 10);
-  assert.equal(await nav.locator(".nav-group button").count(), 30);
+  assert.equal(await nav.locator(".nav-group").count(), 12);
+  for (const group of await nav.locator("details.nav-group").all()) {
+    assert.ok((await group.locator("button").count()) <= 6);
+  }
+  assert.equal(await nav.locator(".nav-group button").count(), 31);
+  assert.equal(await nav.locator(".nav-start").count(), 1);
   await nav.getByRole("button", { name: "剧集与素材", exact: true }).click();
   await page
     .getByRole("heading", { name: "剧集与素材", exact: true })
@@ -133,6 +139,66 @@ try {
   await page.getByRole("button", { name: /翻译与本地化/ }).click();
   await page.waitForURL("**/#/studio/" + loc.id + "/text");
   await page.getByLabel(/^译文/).waitFor();
+  await page.keyboard.press("Control+k");
+  const query = dialog.getByLabel("搜索工作区内容");
+  await query.fill("第1集 日文");
+  const option = dialog.getByRole("option").first();
+  await option.waitFor();
+  assert.match(await option.innerText(), /ja-JP/);
+  await query.fill("下载成片");
+  assert.match(await option.innerText(), /交付管理/);
+  await query.fill("西语转日语");
+  assert.match(await option.innerText(), /字幕快译/);
+  await query.press("Enter");
+  await page.waitForURL("**/#/convert");
+  await page.locator(".qt h1").waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const guide = page.getByRole("button", { name: "新手指南", exact: true });
+  await guide.click();
+  await page.getByRole("dialog", { name: "新手指南", exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "搜索工作区", exact: true }).click();
+  await query.waitFor();
+  assert.ok(await query.evaluate((e) => e === document.activeElement));
+  await page.keyboard.insertText("配音");
+  assert.equal(await query.inputValue(), "配音");
+  await option.waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  assert.ok(
+    await page
+      .locator(".topbar .global-search")
+      .evaluate((e) => e === document.activeElement),
+  );
+  const toggle = page.getByRole("button", { name: "打开导航", exact: true });
+  await toggle.click();
+  const sidebar = page.locator("#workspace-sidebar");
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("aria-current") === "page",
+  );
+  await sidebar.locator(".mq-home-link").focus();
+  await page.keyboard.press("Tab");
+  assert.ok(
+    await sidebar
+      .locator(".brand-home")
+      .evaluate((e) => e === document.activeElement),
+  );
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(
+    await sidebar
+      .locator(".mq-home-link")
+      .evaluate((e) => e === document.activeElement),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("aria-label") === "打开导航",
+  );
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
   assert.deepEqual(errors, []);
   writeFileSync(
     resolve(out, "导航验收.json"),
@@ -143,9 +209,11 @@ try {
         widths: [1440, 1024, 768, 390],
         checks: results,
         interaction: [
-          "九组业务导航",
+          "六个常用入口和五组可展开工具",
+          "320 像素下从快译打开指南、搜索和导航，键盘焦点循环与关闭后还原",
           "素材搜索、展开和下载",
           "快捷键搜索和回车跳转",
+          "按集数与语言组合查找，按操作名称直达快译与交付",
           "12 步流程进入对应剧集与语言",
           "真实数据总览与本地 Inter 字体",
         ],

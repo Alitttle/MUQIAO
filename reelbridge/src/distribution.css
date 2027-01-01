@@ -1,9 +1,9 @@
 .dp-workspace {
-  --dp-line: #dce2eb;
-  --dp-text: #172238;
-  --dp-muted: #58677c;
-  --dp-blue: #345ae0;
-  --dp-tint: #edf1ff;
+  --dp-line: var(--line);
+  --dp-text: var(--ink);
+  --dp-muted: var(--muted);
+  --dp-blue: var(--blue);
+  --dp-tint: var(--soft);
   min-width: 0;
 }
 .dp-workspace h2,
@@ -55,7 +55,7 @@
   display: flex;
   align-items: center;
   gap: 0.48rem;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--dp-line);
   border-radius: 7px;
   padding: 0 0.7rem;
@@ -78,7 +78,7 @@
 .dp-filters select,
 .dp-panel-head select {
   border: 1px solid var(--dp-line);
-  background: #fff;
+  background: var(--surface);
   border-radius: 7px;
   padding: 0.5rem 0.6rem;
   color: var(--dp-text);
@@ -89,7 +89,7 @@
 .dp-metrics {
   border: 1px solid var(--dp-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   overflow: hidden;
   margin-bottom: 1rem;
   min-width: 0;
@@ -129,7 +129,7 @@
   height: 66px;
   display: grid;
   place-content: center;
-  background: #edf0f5;
+  background: var(--raised);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -194,7 +194,7 @@
 }
 .dp-segments {
   border: 1px solid var(--dp-line);
-  background: #f4f6fa;
+  background: var(--field);
   border-radius: 7px;
   padding: 2px;
 }
@@ -206,7 +206,7 @@
 }
 .dp-segments button[aria-pressed="true"],
 .dp-variant-strip button[aria-pressed="true"] {
-  background: white;
+  background: var(--surface);
   color: var(--dp-blue);
   box-shadow: 0 0 0 1px var(--dp-line);
 }
@@ -235,7 +235,7 @@
   border-right: 1px solid var(--dp-line);
   border-top: 1px solid var(--dp-line);
   padding: 6px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: none;
 }
 .dp-grid .dp-day:nth-child(7n) {
@@ -254,7 +254,7 @@
   font-weight: var(--weight-medium);
 }
 .dp-adjacent b {
-  color: #748197;
+  color: var(--muted);
 }
 .dp-today b {
   align-self: flex-start;
@@ -268,8 +268,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: #e4eaff;
-  color: #253e98;
+  background: var(--soft);
+  color: var(--blue);
   border-left: 2px solid var(--dp-blue);
   padding: 0.13rem 0.25rem;
   font-size: var(--app-caption);
@@ -405,7 +405,7 @@
   min-width: 0;
 }
 .dp-preview {
-  background: #f4f6fa;
+  background: var(--field);
   border: 1px solid var(--dp-line);
   border-radius: 9px;
   overflow: hidden;
@@ -422,7 +422,7 @@
   margin: 0.6rem 0;
   border: 1px solid var(--dp-line);
   border-radius: 7px;
-  background: #fff;
+  background: var(--surface);
 }
 .dp-preview-inner header,
 .dp-preview-copy {

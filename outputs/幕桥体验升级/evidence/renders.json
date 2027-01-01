@@ -1,0 +1,838 @@
+[
+  {
+    "episode": 1,
+    "locale": "es-MX",
+    "duration_ms": 36000,
+    "size": 17080862,
+    "render_seconds": 92.766,
+    "sha256": "99ede55f3aebfec64f0c71f2512df8cf676ffb74365d2047ec878da87e101b23",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 439,
+      "planned": 532,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s2": {
+          "first": 162,
+          "preserved": 33
+        },
+        "s5": {
+          "first": 589,
+          "preserved": 3
+        },
+        "s6": {
+          "first": 720,
+          "preserved": 57
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 57,
+          "end": 135
+        },
+        {
+          "key": "s2",
+          "start": 135,
+          "end": 162
+        },
+        {
+          "key": "s2",
+          "start": 195,
+          "end": 277
+        },
+        {
+          "key": "s3",
+          "start": 347,
+          "end": 406
+        },
+        {
+          "key": "s4",
+          "start": 406,
+          "end": 513
+        },
+        {
+          "key": "s5",
+          "start": 555,
+          "end": 589
+        },
+        {
+          "key": "s5",
+          "start": 592,
+          "end": 614
+        },
+        {
+          "key": "s6",
+          "start": 696,
+          "end": 720
+        },
+        {
+          "key": "s6",
+          "start": 777,
+          "end": 783
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 1,
+    "locale": "pt-BR",
+    "duration_ms": 36000,
+    "size": 17057505,
+    "render_seconds": 89.75,
+    "sha256": "44ad52333108d15f1e8ee467d612940593de5b3239aaacfaa4bc75a7897b0c90",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 439,
+      "planned": 532,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s2": {
+          "first": 162,
+          "preserved": 33
+        },
+        "s5": {
+          "first": 589,
+          "preserved": 3
+        },
+        "s6": {
+          "first": 720,
+          "preserved": 57
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 57,
+          "end": 135
+        },
+        {
+          "key": "s2",
+          "start": 135,
+          "end": 162
+        },
+        {
+          "key": "s2",
+          "start": 195,
+          "end": 277
+        },
+        {
+          "key": "s3",
+          "start": 347,
+          "end": 406
+        },
+        {
+          "key": "s4",
+          "start": 406,
+          "end": 513
+        },
+        {
+          "key": "s5",
+          "start": 555,
+          "end": 589
+        },
+        {
+          "key": "s5",
+          "start": 592,
+          "end": 614
+        },
+        {
+          "key": "s6",
+          "start": 696,
+          "end": 720
+        },
+        {
+          "key": "s6",
+          "start": 777,
+          "end": 783
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 1,
+    "locale": "en-US",
+    "duration_ms": 36000,
+    "size": 17075807,
+    "render_seconds": 80.891,
+    "sha256": "8d9301656bbba6434c92ad571055784f1436eaa3fed55ae61b1009a588e8649b",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 439,
+      "planned": 532,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s2": {
+          "first": 162,
+          "preserved": 33
+        },
+        "s5": {
+          "first": 589,
+          "preserved": 3
+        },
+        "s6": {
+          "first": 720,
+          "preserved": 57
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 57,
+          "end": 135
+        },
+        {
+          "key": "s2",
+          "start": 135,
+          "end": 162
+        },
+        {
+          "key": "s2",
+          "start": 195,
+          "end": 277
+        },
+        {
+          "key": "s3",
+          "start": 347,
+          "end": 406
+        },
+        {
+          "key": "s4",
+          "start": 406,
+          "end": 513
+        },
+        {
+          "key": "s5",
+          "start": 555,
+          "end": 589
+        },
+        {
+          "key": "s5",
+          "start": 592,
+          "end": 614
+        },
+        {
+          "key": "s6",
+          "start": 696,
+          "end": 720
+        },
+        {
+          "key": "s6",
+          "start": 777,
+          "end": 783
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 1,
+    "locale": "ja-JP",
+    "duration_ms": 36000,
+    "size": 17192644,
+    "render_seconds": 84.031,
+    "sha256": "ff6fb90144c605aecf1e9372f38cc01ef3496d93186ee20ffdacd9b82a1e632d",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 439,
+      "planned": 532,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s2": {
+          "first": 162,
+          "preserved": 33
+        },
+        "s5": {
+          "first": 589,
+          "preserved": 3
+        },
+        "s6": {
+          "first": 720,
+          "preserved": 57
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 57,
+          "end": 135
+        },
+        {
+          "key": "s2",
+          "start": 135,
+          "end": 162
+        },
+        {
+          "key": "s2",
+          "start": 195,
+          "end": 277
+        },
+        {
+          "key": "s3",
+          "start": 347,
+          "end": 406
+        },
+        {
+          "key": "s4",
+          "start": 406,
+          "end": 513
+        },
+        {
+          "key": "s5",
+          "start": 555,
+          "end": 589
+        },
+        {
+          "key": "s5",
+          "start": 592,
+          "end": 614
+        },
+        {
+          "key": "s6",
+          "start": 696,
+          "end": 720
+        },
+        {
+          "key": "s6",
+          "start": 777,
+          "end": 783
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 2,
+    "locale": "ja-JP",
+    "duration_ms": 36000,
+    "size": 15005635,
+    "render_seconds": 78.563,
+    "sha256": "de04f6e30bd234bfe05a255ab4bfbdd4ceb90aedb747551328e3ff6a9f233425",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 393,
+      "planned": 416,
+      "fps": 24.0,
+      "segments": 5,
+      "total": 5,
+      "skipped": {},
+      "partial": {
+        "s4": {
+          "first": 515,
+          "preserved": 23
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 68,
+          "end": 169
+        },
+        {
+          "key": "s2",
+          "start": 206,
+          "end": 264
+        },
+        {
+          "key": "s3",
+          "start": 362,
+          "end": 457
+        },
+        {
+          "key": "s4",
+          "start": 498,
+          "end": 515
+        },
+        {
+          "key": "s4",
+          "start": 538,
+          "end": 594
+        },
+        {
+          "key": "s5",
+          "start": 647,
+          "end": 713
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 2,
+    "locale": "en-US",
+    "duration_ms": 36000,
+    "size": 14986195,
+    "render_seconds": 68.062,
+    "sha256": "7aa2c66bdd5f529ea6f4a82b229b79b2a1e02a9d3d1e6f0c27b7e447567fb1ff",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 393,
+      "planned": 416,
+      "fps": 24.0,
+      "segments": 5,
+      "total": 5,
+      "skipped": {},
+      "partial": {
+        "s4": {
+          "first": 515,
+          "preserved": 23
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 68,
+          "end": 169
+        },
+        {
+          "key": "s2",
+          "start": 206,
+          "end": 264
+        },
+        {
+          "key": "s3",
+          "start": 362,
+          "end": 457
+        },
+        {
+          "key": "s4",
+          "start": 498,
+          "end": 515
+        },
+        {
+          "key": "s4",
+          "start": 538,
+          "end": 594
+        },
+        {
+          "key": "s5",
+          "start": 647,
+          "end": 713
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 2,
+    "locale": "pt-BR",
+    "duration_ms": 36000,
+    "size": 14962686,
+    "render_seconds": 71.515,
+    "sha256": "3c8a4b62729fb4733ad388caf49894a16f76eaa52a4389a710a271b6b697c10d",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 393,
+      "planned": 416,
+      "fps": 24.0,
+      "segments": 5,
+      "total": 5,
+      "skipped": {},
+      "partial": {
+        "s4": {
+          "first": 515,
+          "preserved": 23
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 68,
+          "end": 169
+        },
+        {
+          "key": "s2",
+          "start": 206,
+          "end": 264
+        },
+        {
+          "key": "s3",
+          "start": 362,
+          "end": 457
+        },
+        {
+          "key": "s4",
+          "start": 498,
+          "end": 515
+        },
+        {
+          "key": "s4",
+          "start": 538,
+          "end": 594
+        },
+        {
+          "key": "s5",
+          "start": 647,
+          "end": 713
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 2,
+    "locale": "es-MX",
+    "duration_ms": 36000,
+    "size": 14904227,
+    "render_seconds": 72.312,
+    "sha256": "81f77c1dfdc70498898d2d310b223435fd4a52cdbc0169d1eac643fb6cb68760",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 393,
+      "planned": 416,
+      "fps": 24.0,
+      "segments": 5,
+      "total": 5,
+      "skipped": {},
+      "partial": {
+        "s4": {
+          "first": 515,
+          "preserved": 23
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 68,
+          "end": 169
+        },
+        {
+          "key": "s2",
+          "start": 206,
+          "end": 264
+        },
+        {
+          "key": "s3",
+          "start": 362,
+          "end": 457
+        },
+        {
+          "key": "s4",
+          "start": 498,
+          "end": 515
+        },
+        {
+          "key": "s4",
+          "start": 538,
+          "end": 594
+        },
+        {
+          "key": "s5",
+          "start": 647,
+          "end": 713
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 3,
+    "locale": "es-MX",
+    "duration_ms": 36000,
+    "size": 15633529,
+    "render_seconds": 90.625,
+    "sha256": "802bf670dddeadc4e912379578c34d4d4a7120ed9cab8c63cf42a059b5b57cc8",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 538,
+      "planned": 627,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s1": {
+          "first": 57,
+          "preserved": 42
+        },
+        "s2": {
+          "first": 207,
+          "preserved": 35
+        },
+        "s6": {
+          "first": 737,
+          "preserved": 12
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 36,
+          "end": 57
+        },
+        {
+          "key": "s1",
+          "start": 92,
+          "end": 137
+        },
+        {
+          "key": "s1",
+          "start": 144,
+          "end": 207
+        },
+        {
+          "key": "s2",
+          "start": 242,
+          "end": 332
+        },
+        {
+          "key": "s3",
+          "start": 332,
+          "end": 426
+        },
+        {
+          "key": "s4",
+          "start": 482,
+          "end": 574
+        },
+        {
+          "key": "s5",
+          "start": 574,
+          "end": 659
+        },
+        {
+          "key": "s6",
+          "start": 689,
+          "end": 737
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 3,
+    "locale": "en-US",
+    "duration_ms": 36000,
+    "size": 15662286,
+    "render_seconds": 74.016,
+    "sha256": "ced672710a295c45f854b9b2129dc743ce29394b664525afca44c7af698b8f44",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 538,
+      "planned": 627,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s1": {
+          "first": 57,
+          "preserved": 42
+        },
+        "s2": {
+          "first": 207,
+          "preserved": 35
+        },
+        "s6": {
+          "first": 737,
+          "preserved": 12
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 36,
+          "end": 57
+        },
+        {
+          "key": "s1",
+          "start": 92,
+          "end": 137
+        },
+        {
+          "key": "s1",
+          "start": 144,
+          "end": 207
+        },
+        {
+          "key": "s2",
+          "start": 242,
+          "end": 332
+        },
+        {
+          "key": "s3",
+          "start": 332,
+          "end": 426
+        },
+        {
+          "key": "s4",
+          "start": 482,
+          "end": 574
+        },
+        {
+          "key": "s5",
+          "start": 574,
+          "end": 659
+        },
+        {
+          "key": "s6",
+          "start": 689,
+          "end": 737
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 3,
+    "locale": "pt-BR",
+    "duration_ms": 36000,
+    "size": 15666989,
+    "render_seconds": 85.391,
+    "sha256": "39629fe7c5e2428a83a3beef40643e8f266a81f850e81e4c9afb4b69217f80aa",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 538,
+      "planned": 627,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s1": {
+          "first": 57,
+          "preserved": 42
+        },
+        "s2": {
+          "first": 207,
+          "preserved": 35
+        },
+        "s6": {
+          "first": 737,
+          "preserved": 12
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 36,
+          "end": 57
+        },
+        {
+          "key": "s1",
+          "start": 92,
+          "end": 137
+        },
+        {
+          "key": "s1",
+          "start": 144,
+          "end": 207
+        },
+        {
+          "key": "s2",
+          "start": 242,
+          "end": 332
+        },
+        {
+          "key": "s3",
+          "start": 332,
+          "end": 426
+        },
+        {
+          "key": "s4",
+          "start": 482,
+          "end": 574
+        },
+        {
+          "key": "s5",
+          "start": 574,
+          "end": 659
+        },
+        {
+          "key": "s6",
+          "start": 689,
+          "end": 737
+        }
+      ],
+      "state": "partial"
+    }
+  },
+  {
+    "episode": 3,
+    "locale": "ja-JP",
+    "duration_ms": 36000,
+    "size": 15690616,
+    "render_seconds": 84.594,
+    "sha256": "6d216287bf6907312619d534c47a77f6094a8a693b78c31ab1a723d5fa1c4bcc",
+    "lip_sync": {
+      "engine": "MuseTalk 1.5",
+      "frames": 538,
+      "planned": 627,
+      "fps": 24.0,
+      "segments": 6,
+      "total": 6,
+      "skipped": {},
+      "partial": {
+        "s1": {
+          "first": 57,
+          "preserved": 42
+        },
+        "s2": {
+          "first": 207,
+          "preserved": 35
+        },
+        "s6": {
+          "first": 737,
+          "preserved": 12
+        }
+      },
+      "ranges": [
+        {
+          "key": "s1",
+          "start": 36,
+          "end": 57
+        },
+        {
+          "key": "s1",
+          "start": 92,
+          "end": 137
+        },
+        {
+          "key": "s1",
+          "start": 144,
+          "end": 207
+        },
+        {
+          "key": "s2",
+          "start": 242,
+          "end": 332
+        },
+        {
+          "key": "s3",
+          "start": 332,
+          "end": 426
+        },
+        {
+          "key": "s4",
+          "start": 482,
+          "end": 574
+        },
+        {
+          "key": "s5",
+          "start": 574,
+          "end": 659
+        },
+        {
+          "key": "s6",
+          "start": 689,
+          "end": 737
+        }
+      ],
+      "state": "partial"
+    }
+  }
+]

@@ -63,7 +63,7 @@ async function measure(mode, dims, modal = false) {
         visibilityProperty: true,
       });
     const groups =
-      ".rb-context,.rb-title,.rb-phase,.rb-action-row,.tabs,.rb-convert,.rb-convert-main,.versionbar,.rb-scope,.editor-grid,.rb-tools,.edit-panel,.actions,.rb-translation-form,.rb-cue-state,.rb-jump,.form-pair,.rb-monitor,.rb-sourcebar,.rb-segments,.rb-monitor-meta,.rb-screens,.rb-timeboard,.rb-ruler,.rb-track,.manifest-row,.toolstrip,.production,.panel-title,.form,.rb-cue-settings[open],.take,.rb-cue-filter,.cue-panel,.rb-rail";
+      ".rb-context,.rb-choices,.rb-title,.rb-phase,.rb-phase-next,.rb-recover,.rb-transport,.rb-transport>div,.rb-action-row,.tabs,.rb-convert,.rb-convert-main,.versionbar,.rb-scope,.editor-grid,.rb-tools,.edit-panel,.actions,.rb-translation-form,.rb-cue-state,.rb-jump,.form-pair,.rb-monitor,.rb-sourcebar,.rb-segments,.rb-monitor-meta,.rb-screens,.rb-timeboard,.rb-ruler,.rb-track,.manifest-row,.toolstrip,.production,.panel-title,.form,.rb-cue-settings[open],.take,.rb-cue-filter,.cue-panel,.rb-rail";
     const panels = [root, ...root.querySelectorAll(groups)].filter(valid);
     if (document.documentElement.scrollWidth > innerWidth + 1) {
       const offenders = [...document.querySelectorAll(".shell *")]
@@ -147,8 +147,7 @@ async function measure(mode, dims, modal = false) {
           top &&
           !el.contains(top) &&
           !top.contains(el) &&
-          !el.matches(":disabled") &&
-          !top.closest(".toast")
+          !el.matches(":disabled")
         )
           notes.add(name(el) + " covered by " + name(top));
       }

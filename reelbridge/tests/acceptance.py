@@ -3,29 +3,32 @@
 import argparse
 import hashlib
 import json
-import os
 import shutil
-import sys
-import tempfile
+import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+import sys
+
+# Embedded Python does not add the script directory to its search path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from isolated_runtime import ROOT, temp
+from fastapi.testclient import TestClient
+from app.db import engine
+from app.schema import upgrade
+from app.sample import sample_files
+from app.main import app
+from app import media
+from app.worker import claim, run_one
+
 args = argparse.ArgumentParser()
+args.add_argument("--lip-sync", action="store_true", help="Render all masters with the local lip model")
 args.add_argument("--matrix", action="store_true", help="Render all 3 episodes × 4 markets")
 args.add_argument(
     "--evidence", action="store_true", help="Write a verified sample and the measured results"
 )
+args.add_argument("--output", type=Path, help="Write the current render set to a separate verification folder")
 args = args.parse_args()
-temp = tempfile.TemporaryDirectory(prefix="reelbridge-acceptance-")
-os.environ["REEL_DATA"] = temp.name
-os.environ.pop("REEL_DATABASE_URL", None)
-from fastapi.testclient import TestClient
-from app.db import engine
-from app.schema import upgrade
-from app.main import app
-from app import media
-from app.worker import claim, run_one
+destination = args.output or (ROOT / "evidence" if args.evidence else None)
 
 upgrade()
 client = TestClient(app, headers={"X-Reel-Request": "studio"})
@@ -55,9 +58,12 @@ def state():
     return request("GET", "/workspace").json()
 
 
-def drain():
+def drain(gpu=False):
     while work := claim():
-        run_one(*work)
+        if gpu:
+            subprocess.run([sys.executable, "-m", "app.worker", *work], cwd=ROOT, timeout=2700, check=True)
+        else:
+            run_one(*work)
 
 
 def job(loc, kind, **kwargs):
@@ -67,7 +73,7 @@ def job(loc, kind, **kwargs):
     path = "/localizations/" + loc + "/jobs"
     ident = request("POST", path, 202, json=payload).json()["id"]
     assert request("POST", path, 202, json=payload).json()["id"] == ident
-    drain()
+    drain(gpu=kind == "render" and args.lip_sync)
     result = next(j for j in state()["jobs"] if j["id"] == ident)
     assert result["state"] == "succeeded", (kind, result["error"])
     assert result["result"]["usage"]["local_api_fee_usd"] == 0
@@ -76,7 +82,7 @@ def job(loc, kind, **kwargs):
 
 
 def upload_episode(project, number):
-    path = ROOT / "samples" / f"ep{number}.mp4"
+    path = ROOT / "samples" / sample_files()[number - 1]["video"]["file"]
     with path.open("rb") as f:
         result = request(
             "POST",
@@ -87,7 +93,7 @@ def upload_episode(project, number):
         ).json()
     drain()
     ep = next(x for x in state()["episodes"] if x["id"] == result["episode"])
-    assert ep["state"] == "ready" and ep["source"] == "" and ep["meta"]["duration"] == 90000
+    assert ep["state"] == "ready" and ep["source"] == "" and ep["meta"]["duration"] == 36_000
     assert request("GET", "/assets/" + ep["original"]).content == path.read_bytes()
     return ep
 
@@ -178,20 +184,26 @@ def localize(ep, loc, first, fixture=False):
             data={"rights": "true", "background": "true"},
             files={"file": ("bed.wav", bed.read_bytes(), "audio/wav")},
         ).json()["id"]
-    render = job(lid, "render", base=rid, takes=selected, background=background, quality="high")
+    render = job(lid, "render", base=rid, takes=selected, background=background, quality="high",
+                 lip_sync=args.lip_sync)
     master = next(m for m in state()["media"] if m["id"] == render["result"]["media"])
     out = Path(temp.name) / f"{lid}.mp4"
     out.write_bytes(request("GET", "/assets/" + master["asset"]).content)
     qc = media.probe(out)
     assert (
-        qc["video_codec"] == "h264" and "aac" in qc["audio_codecs"] and abs(qc["duration"] - 90000) < 300
+        qc["video_codec"] == "h264" and "aac" in qc["audio_codecs"] and abs(qc["duration"] - ep["meta"]["duration"]) < 300
     )
     media.ffmpeg(*media.input_args(out), "-f", "null", "-")
     assert master["manifest"]["takes"] == selected and master["manifest"]["qc"]["frame_decoded"]
+    sync = master["manifest"]["qc"].get("lip_sync")
+    if args.lip_sync:
+        assert sync and sync["segments"] == len(selected) and sync["frames"] > 250, sync
+    else:
+        assert sync is None
     filename = f"ep{ep['number']:02d}-{loc['locale']}"
-    if args.evidence:
-        dest = ROOT / "evidence"
-        dest.mkdir(exist_ok=True)
+    if destination:
+        dest = destination
+        dest.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(out, dest / (filename + ".mp4"))
         (dest / (filename + ".srt")).write_text(srt, "utf-8")
         sample = request("GET", f"/examples/{ep['number']}/{loc['locale']}", 206, headers={"range": "bytes=0-31"})
@@ -204,6 +216,7 @@ def localize(ep, loc, first, fixture=False):
             "duration_ms": qc["duration"],
             "size": out.stat().st_size,
             "render_seconds": render["elapsed"],
+            "lip_sync": sync,
             "sha256": hashlib.sha256(out.read_bytes()).hexdigest(),
         }
     )
@@ -328,8 +341,8 @@ try:
         assert j["state"] == "failed" and j["error"]
         request("POST", f"/jobs/{j['id']}/retry", 409 if attempt == 2 else 200)
     check("无效素材失败定位和有限重试")
-    if args.evidence:
-        (ROOT / "evidence" / "acceptance.json").write_text(
+    if destination:
+        (destination / "acceptance.json").write_text(
             json.dumps(
                 {
                     "checks": checks,

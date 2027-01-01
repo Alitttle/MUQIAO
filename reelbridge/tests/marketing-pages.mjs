@@ -143,7 +143,9 @@ try {
   await open("zh");
   assert.equal(await page.locator("main section").count(), 7);
   assert.equal(await page.locator("footer").count(), 1);
-  await page.locator('.mp-film-controls button[data-locale="pt-BR"]').click();
+  await page
+    .locator('.mp-film .mp-film-controls button[data-locale="pt-BR"]')
+    .click();
   assert.match(
     await page.locator(".mp-cue-track button[aria-pressed=true]").textContent(),
     /O último trem/,
@@ -151,21 +153,23 @@ try {
   await page.locator(".mp-cue-track button").nth(1).click();
   await page.waitForFunction(
     () =>
-      document.querySelector("video")?.readyState >= 2 &&
-      document.querySelector("video").currentTime >= 4 &&
-      Math.abs(document.querySelector("video").duration - 32) < 0.1,
+      document.querySelector(".mp-film video")?.readyState >= 2 &&
+      document.querySelector(".mp-film video").currentTime >= 4 &&
+      Math.abs(document.querySelector(".mp-film video").duration - 32) < 0.1,
   );
   assert.match(
     await page.locator(".mp-cue-track button[aria-pressed=true]").textContent(),
     /Partiu há/,
   );
-  await page.locator("video").evaluate((v) => v.pause());
+  await page.locator(".mp-film video").evaluate((v) => v.pause());
   for (const locale of ["en-US", "es-MX", "ja-JP", "pt-BR"]) {
     await page
-      .locator('.mp-film-controls button[data-locale="' + locale + '"]')
+      .locator(
+        '.mp-film .mp-film-controls button[data-locale="' + locale + '"]',
+      )
       .click();
     await page.waitForFunction((locale) => {
-      const v = document.querySelector("video");
+      const v = document.querySelector(".mp-film video");
       return (
         v?.currentSrc.includes(locale) &&
         v.readyState >= 2 &&
@@ -185,7 +189,7 @@ try {
     await cue.click();
     await page.waitForFunction(
       ([i, t]) => {
-        const v = document.querySelector("video");
+        const v = document.querySelector(".mp-film video");
         return (
           v &&
           !v.seeking &&
@@ -198,9 +202,15 @@ try {
       },
       [i, [0, 4, 10.25, 16.25, 21.5, 26.75][i]],
     );
-    await page.locator("video").evaluate((v) => v.pause());
+    await page.locator(".mp-film video").evaluate((v) => v.pause());
   }
-  await page.locator(".mp-steps button").nth(3).click();
+  assert.deepEqual(await page.locator(".mp-steps button").allTextContents(), [
+    "导入视频",
+    "校对字幕",
+    "试听配音",
+    "预览下载",
+  ]);
+  await page.locator(".mp-steps button").nth(2).click();
   assert.match(await page.locator(".mp-step-detail h3").textContent(), /配音/);
   await page.locator(".mp-faq summary").first().click();
   assert.equal(await page.locator(".mp-faq details[open]").count(), 1);
@@ -244,7 +254,7 @@ try {
   await page.getByRole("heading", { name: "品質管理", exact: true }).waitFor();
   await page.goto(base);
   await page
-    .getByRole("heading", { name: "ひとつの場面を、4言語で。", exact: true })
+    .getByRole("heading", { name: "ショートドラマをAIで多言語化", exact: true })
     .waitFor();
   await open("en", "product/quality-control");
   await page
@@ -256,6 +266,28 @@ try {
   );
   console.log("Navigation passed");
   assert.deepEqual([...publicApi], []);
+  await open("en", "contact");
+  const unsent = {
+    name: "A QA",
+    email: "qa@example.test",
+    message: "Una consulta en español",
+  };
+  for (const [field, value] of Object.entries(unsent))
+    await page.locator("[name=" + field + "]").fill(value);
+  await open("ja-JP", "contact");
+  await page.locator(".mp-form a").click();
+  await page.locator('main[data-route="privacy"]').waitFor();
+  await open("en", "demo");
+  assert.equal(await page.locator("[name=message]").inputValue(), "");
+  await open("en", "contact");
+  for (const [field, value] of Object.entries(unsent))
+    assert.equal(
+      await page.locator("[name=" + field + "]").inputValue(),
+      value,
+    );
+  interactions.push(
+    "Contact draft retained when switching languages and reading policies, independent from demo",
+  );
   for (const kind of ["contact", "demo"]) {
     await open("en", kind);
     await page.locator("[name=name]").fill("MUQIAO QA");
@@ -277,6 +309,7 @@ try {
     console.log(kind + " inquiry persisted");
   }
   await open("zh", "demo");
+  assert.equal(await page.locator("[name=message]").inputValue(), "");
   await page.route("**/api/v1/inquiries", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
   );
@@ -296,7 +329,7 @@ try {
   await open("en");
   assert.equal(
     await page.locator(".mp-actions a").last().getAttribute("href"),
-    "/account/?lang=en#register",
+    "/app/?demo=1#/dashboard",
   );
   assert.equal(
     await page.locator(".mp-actions a[href$='#login']").getAttribute("href"),
@@ -323,10 +356,14 @@ try {
   });
   await open("en");
   await page.locator(".mp-actions a").last().click();
+  await page.waitForURL("**/#/dashboard");
+  await page.locator(".desk .desk-stage").waitFor();
+  await open("en");
+  await page.locator(".mp-footer a[href$='#register']").click();
   await page.getByRole("heading", { name: "Create a workspace" }).waitFor();
   await page.locator(".account-brand").click();
   await page
-    .getByRole("heading", { name: "One scene, four languages." })
+    .getByRole("heading", { name: "AI localization for short dramas" })
     .waitFor();
   await page.locator(".mp-actions a[href$='#login']").click();
   await page.getByRole("heading", { name: "Sign in to MUQIAO" }).waitFor();

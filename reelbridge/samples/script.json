@@ -1,21 +1,170 @@
 [
-  {"title":"遗落的车票","lines":[
-    [2500,11200,"林夏","Is the last train still here?","¿Todavía está aquí el último tren?","O último trem ainda está aqui?","終電はまだ出ていませんか？"],
-    [15600,25000,"周叔","It left ten minutes ago. Where did you find that ticket?","Salió hace diez minutos. ¿Dónde encontraste ese boleto?","Partiu há dez minutos. Onde você achou essa passagem?","十分前に出たよ。その切符はどこで？"],
-    [30600,40400,"林夏","My mother kept it in a book. Look at the date.","Mi mamá lo guardaba en un libro. Mire la fecha.","Minha mãe guardava numa agenda. Olhe a data.","母が本に挟んでいたんです。日付を見て。"],
-    [47000,56400,"周叔","This platform closed twenty years ago.","Cerraron este andén hace veinte años.","Essa plataforma fechou há vinte anos.","このホームは二十年前に閉鎖された。"],
-    [63100,71800,"林夏","Then why is the clock still running?","Entonces, ¿por qué sigue andando el reloj?","Então por que o relógio continua funcionando?","じゃあ、どうして時計はまだ動いているの？"],
-    [78400,87900,"周叔","Listen. Someone is coming.","Escucha. Viene alguien.","Escute. Está vindo alguém.","聞こえるか。誰かが来る。"]]},
-  {"title":"失物窗口","lines":[
-    [3000,12700,"林夏","The window is open. Does anyone still work here?","La ventanilla está abierta. ¿Todavía trabaja alguien aquí?","O guichê está aberto. Alguém ainda trabalha aqui?","窓口が開いてる。まだ誰かいるの？"],
-    [17200,28000,"周叔","Every night a woman used to wait by that window.","Una mujer esperaba junto a esa ventanilla todas las noches.","Uma mulher esperava junto ao guichê todas as noites.","毎晩、あの窓口で待つ女性がいた。"],
-    [34500,44800,"林夏","She wrote my name on the back of this photograph.","Ella escribió mi nombre detrás de esta foto.","Ela escreveu meu nome atrás desta fotografia.","この写真の裏に私の名前が。"],
-    [51500,62000,"周叔","Turn it over. There is a second name.","Dale la vuelta. Hay otro nombre.","Vire a foto. Tem mais um nome.","よく見て。もう一人の名前がある。"],
-    [71600,86100,"林夏","I know that handwriting. It is yours.","Conozco esa letra. Es la suya.","Conheço essa letra. É sua.","この筆跡、知ってる。あなたの字ね。"]]},
-  {"title":"零点广播","lines":[
-    [2000,11900,"周叔","When the clock strikes twelve, the recording will play.","Cuando den las doce, se va a oír la grabación.","À meia-noite a gravação vai tocar.","十二時になったら録音が流れる。"],
-    [18000,28300,"林夏","You have been looking after it all this time?","¿Todo este tiempo estuvo cuidando la grabación?","Você guardou essa gravação esse tempo todo?","ずっと守ってきたんですか？"],
-    [36600,46000,"周叔","I promised I would wait here for you.","Prometí que te esperaría aquí.","Prometi que esperaria você aqui.","ここで君を待つと約束した。"],
-    [55700,66100,"林夏","I can hear her voice again.","Otra vez puedo oír su voz.","Consigo ouvir a voz dela de novo.","また母の声が聞こえる。"],
-    [75500,87300,"林夏","Thank you. We can go home now.","Gracias. Ahora sí podemos ir a casa.","Obrigada. Agora podemos ir para casa.","ありがとう。もう家に帰ろう。"]]}
+  {
+    "title": "遗落的车票",
+    "lines": [
+      [
+        2500,
+        5500,
+        "林夏",
+        "Is the last train still here?",
+        "¿Todavía está aquí el último tren?",
+        "O último trem ainda está aqui?",
+        "終電はまだ出ていませんか？"
+      ],
+      [
+        6040,
+        11120,
+        "周叔",
+        "It left ten minutes ago. Where did you find that ticket?",
+        "Salió hace diez minutos. ¿Dónde encontraste ese boleto?",
+        "Partiu há dez minutos. Onde você achou essa passagem?",
+        "十分前に出たよ。その切符はどこで？"
+      ],
+      [
+        12240,
+        16940,
+        "林夏",
+        "My mother kept it in a book. Look at the date.",
+        "Mi mamá lo guardaba en un libro. Mire la fecha.",
+        "Minha mãe guardava numa agenda. Olhe a data.",
+        "母が本に挟んでいたんです。日付を見て。"
+      ],
+      [
+        18120,
+        22380,
+        "周叔",
+        "This platform closed twenty years ago.",
+        "Cerraron este andén hace veinte años.",
+        "Essa plataforma fechou há vinte anos.",
+        "このホームは二十年前に閉鎖された。"
+      ],
+      [
+        23580,
+        27600,
+        "林夏",
+        "Then why is the clock still running?",
+        "Entonces, ¿por qué sigue andando el reloj?",
+        "Então por que o relógio continua funcionando?",
+        "じゃあ、どうして時計はまだ動いているの？"
+      ],
+      [
+        29600,
+        33320,
+        "周叔",
+        "Listen. Someone is coming.",
+        "Escucha. Viene alguien.",
+        "Escute. Está vindo alguém.",
+        "聞こえるか。誰かが来る。"
+      ]
+    ]
+  },
+  {
+    "title": "失物窗口",
+    "lines": [
+      [
+        2350,
+        7580,
+        "林夏",
+        "The window is open. Does anyone still work here?",
+        "La ventanilla está abierta. ¿Todavía trabaja alguien aquí?",
+        "O guichê está aberto. Alguém ainda trabalha aqui?",
+        "窓口が開いてる。まだ誰かいるの？"
+      ],
+      [
+        8890,
+        14100,
+        "周叔",
+        "Every night a woman used to wait by that window.",
+        "Una mujer esperaba junto a esa ventanilla todas las noches.",
+        "Uma mulher esperava junto ao guichê todas as noites.",
+        "毎晩、あの窓口で待つ女性がいた。"
+      ],
+      [
+        15200,
+        20420,
+        "林夏",
+        "She wrote my name on the back of this photograph.",
+        "Ella escribió mi nombre detrás de esta foto.",
+        "Ela escreveu meu nome atrás desta fotografia.",
+        "この写真の裏に私の名前が。"
+      ],
+      [
+        21900,
+        26230,
+        "周叔",
+        "Turn it over. There is a second name.",
+        "Dale la vuelta. Hay otro nombre.",
+        "Vire a foto. Tem mais um nome.",
+        "よく見て。もう一人の名前がある。"
+      ],
+      [
+        27800,
+        33060,
+        "林夏",
+        "I know that handwriting. It is yours.",
+        "Conozco esa letra. Es la suya.",
+        "Conheço essa letra. É sua.",
+        "この筆跡、知ってる。あなたの字ね。"
+      ]
+    ]
+  },
+  {
+    "title": "零点广播",
+    "lines": [
+      [
+        1960,
+        7380,
+        "周叔",
+        "When the clock strikes twelve, the recording will play.",
+        "Cuando den las doce, se va a oír la grabación.",
+        "À meia-noite a gravação vai tocar.",
+        "十二時になったら録音が流れる。"
+      ],
+      [
+        8660,
+        13100,
+        "林夏",
+        "You have been looking after it all this time?",
+        "¿Todo este tiempo estuvo cuidando la grabación?",
+        "Você guardou essa gravação esse tempo todo?",
+        "ずっと守ってきたんですか？"
+      ],
+      [
+        14200,
+        18500,
+        "周叔",
+        "I promised I would wait here for you.",
+        "Prometí que te esperaría aquí.",
+        "Prometi que esperaria você aqui.",
+        "ここで君を待つと約束した。"
+      ],
+      [
+        19250,
+        23240,
+        "母亲",
+        "Sweetheart, it's time to come home.",
+        "Cariño, es hora de volver a casa.",
+        "Querida, está na hora de voltar para casa.",
+        "もう帰っておいで。"
+      ],
+      [
+        24000,
+        27300,
+        "林夏",
+        "I can hear her voice again.",
+        "Otra vez puedo oír su voz.",
+        "Consigo ouvir a voz dela de novo.",
+        "また母の声が聞こえる。"
+      ],
+      [
+        28320,
+        32700,
+        "林夏",
+        "Thank you. We can go home now.",
+        "Gracias. Ahora sí podemos ir a casa.",
+        "Obrigada. Agora podemos ir para casa.",
+        "ありがとう。もう家に帰ろう。"
+      ]
+    ]
+  }
 ]

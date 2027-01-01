@@ -78,17 +78,73 @@ try {
     }
   }
   await page.goto(base + "/account/#register");
+  await page.locator("input[name=email]").fill(email);
   await page.locator(".account-head select").selectOption("en");
   await page.waitForURL("**/account/?lang=en#register");
   assert.match(page.url(), /lang=en#register$/);
-  await page.getByLabel("Email address").fill(email);
+  assert.equal(await page.getByLabel("Email address").inputValue(), email);
   await page.getByRole("button", { name: "Request verification link" }).click();
   await page.getByRole("heading", { name: "Request received" }).waitFor();
-  await page.goto(mail("verify"));
+  const chooseMail = async (action) => {
+    const dir = resolve(data, "private-mail");
+    const link = mail(action);
+    const name = readdirSync(dir).find((f) =>
+      readFileSync(resolve(dir, f), "utf8").includes(link),
+    );
+    assert.ok(name);
+    const input = page.locator(".account-mail-help input[type=file]");
+    const before = page.url();
+    const message = readFileSync(resolve(dir, name), "utf8");
+    for (const wrong of [
+      message.replace(email, "different@example.test"),
+      message.replace(new URL(link).origin, "https://example.invalid"),
+      message.replace(
+        "#" + action + "?",
+        action === "reset" ? "#verify?" : "#reset?",
+      ),
+      message + "\n" + link,
+    ]) {
+      await input.setInputFiles({
+        name: "wrong.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(wrong),
+      });
+      await page
+        .getByRole("alert")
+        .filter({ hasText: "match the request" })
+        .waitFor();
+      assert.ok(page.url() === before);
+    }
+    const chooser = page.waitForEvent("filechooser");
+    await page.locator(".account-mail-help button.account-submit").click();
+    await (await chooser).setFiles(resolve(dir, name));
+    await page.waitForFunction(
+      (s) => location.hash.startsWith("#" + s + "?token="),
+      action,
+    );
+    assert.equal(new URL(page.url()).origin, new URL(base).origin);
+  };
+  await chooseMail("verify");
+
   await page.getByLabel("Your name").fill("Browser QA");
   await page.getByLabel("Organization name").fill("Isolated Browser QA");
   await page.getByLabel("New password (", { exact: false }).fill(password);
   await page.getByLabel("Confirm new password").fill(password);
+  await page.getByRole("button", { name: "Show both passwords" }).click();
+  assert.equal(
+    await page.locator("input[name=confirm]").getAttribute("type"),
+    "text",
+  );
+  await page.locator(".account-head select").selectOption("ja-JP");
+  assert.ok(
+    (await page.locator("input[name=password]").inputValue()) === password,
+  );
+  assert.equal(
+    await page.locator("input[name=confirm]").getAttribute("type"),
+    "password",
+  );
+  await page.locator(".account-head select").selectOption("en");
+  assert.equal(await page.getByLabel("Your name").inputValue(), "Browser QA");
   await page
     .getByRole("button", { name: "Verify and create workspace" })
     .click();
@@ -106,11 +162,15 @@ try {
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Request reset link" }).click();
   await page.getByRole("heading", { name: "Request received" }).waitFor();
-  await page.goto(mail("reset"));
+  await chooseMail("reset");
   await page.getByLabel("New password (", { exact: false }).fill(newPassword);
   await page.getByLabel("Confirm new password").fill(password);
   await page.getByRole("button", { name: "Save new password" }).click();
   await page.getByRole("alert").filter({ hasText: "do not match" }).waitFor();
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.getAttribute("name")),
+    "confirm",
+  );
   await page.getByLabel("Confirm new password").fill(newPassword);
   await page.getByRole("button", { name: "Save new password" }).click();
   await page.getByRole("heading", { name: "Password updated" }).waitFor();
@@ -180,7 +240,7 @@ try {
     await page.locator("input[name='organization']").fill("Isolated locale QA");
     await page.locator("input[name='password']").fill(password);
     await page.locator("input[name='confirm']").fill(password);
-    await page.locator("form button").click();
+    await page.locator("form button.account-submit").click();
     await page.getByRole("heading", { name: ready }).waitFor();
     await page.goto(base + "/account/?lang=" + lang + "#forgot");
     await page.locator("input[name='email']").fill(recipient);
@@ -200,7 +260,8 @@ try {
         viewports,
         errors,
         flows: [
-          "language switch",
+          "language switch with in-memory form retention and password re-masking",
+          "local verification and reset files, wrong recipient, purpose, host and ambiguous message",
           "registration",
           "empty workspace",
           "password mismatch and reset",

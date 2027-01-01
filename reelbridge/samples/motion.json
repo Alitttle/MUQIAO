@@ -1,0 +1,264 @@
+[
+  {
+    "video": {
+      "file": "motion-ep1.mp4",
+      "size": 27007852,
+      "hash": "b01bff879362f6ef8db34146f0acdcb4c2a9af9f08e228a239e4c3abf5f73938",
+      "meta": {
+        "duration": 36000,
+        "width": 540,
+        "height": 960,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_languages": [
+          "eng"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "motion-ep1.jpg",
+      "size": 71777,
+      "hash": "598b8047bb0a3231c1f574dc946cd721675053faf3412fa3677493e3cc115df9",
+      "meta": {}
+    },
+    "shots": [
+      [
+        0.0,
+        "arrival"
+      ],
+      [
+        2.375,
+        "ask"
+      ],
+      [
+        5.625,
+        "zhou-test"
+      ],
+      [
+        9.5,
+        "hand"
+      ],
+      [
+        11.541666666666666,
+        "book"
+      ],
+      [
+        14.458333333333334,
+        "mother"
+      ],
+      [
+        16.916666666666668,
+        "ago"
+      ],
+      [
+        21.375,
+        "waiting"
+      ],
+      [
+        23.125,
+        "why"
+      ],
+      [
+        25.583333333333332,
+        "clockwise"
+      ],
+      [
+        26.916666666666668,
+        "chime"
+      ],
+      [
+        29.0,
+        "listen"
+      ],
+      [
+        32.625,
+        "train"
+      ]
+    ],
+    "background": {
+      "file": "station-rain.m4a",
+      "size": 588276,
+      "hash": "f547fbc099c482d8a4412c59191ebae3a28e849934f57bde6a8bc555fc7c46b2",
+      "meta": {
+        "duration": 36000,
+        "width": 0,
+        "height": 0,
+        "fps": 0.0,
+        "video_codec": null,
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_languages": [
+          "und"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    }
+  },
+  {
+    "video": {
+      "file": "motion-ep2.mp4",
+      "size": 23524221,
+      "hash": "c49d28d0f98ec3b1e8f047b8db6104a462db99c3928f3d8b7603ed4c0a239e2b",
+      "meta": {
+        "duration": 36000,
+        "width": 540,
+        "height": 960,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_languages": [
+          "eng"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "motion-ep2.jpg",
+      "size": 53633,
+      "hash": "05d220d28d2c5d0e1dc227befa65a2456765a3220938c02dc693c8a7a48d8051",
+      "meta": {}
+    },
+    "shots": [
+      [
+        0.0,
+        "window"
+      ],
+      [
+        2.8333333333333335,
+        "see"
+      ],
+      [
+        7.041666666666667,
+        "stillPhoto"
+      ],
+      [
+        8.583333333333334,
+        "remember"
+      ],
+      [
+        11.0,
+        "mother_then"
+      ],
+      [
+        15.083333333333334,
+        "look"
+      ],
+      [
+        19.041666666666668,
+        "stillPhoto"
+      ],
+      [
+        20.75,
+        "turn"
+      ],
+      [
+        24.75,
+        "signed"
+      ],
+      [
+        26.958333333333332,
+        "revelation"
+      ],
+      [
+        29.708333333333332,
+        "remember"
+      ],
+      [
+        31.791666666666668,
+        "walk"
+      ],
+      [
+        34.0,
+        "machine"
+      ]
+    ]
+  },
+  {
+    "video": {
+      "file": "motion-ep3.mp4",
+      "size": 25240751,
+      "hash": "c9491ffafa48870b17e3419bda6ce0cab311fa629a65c887ee646c15c9e81df1",
+      "meta": {
+        "duration": 36000,
+        "width": 540,
+        "height": 960,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_languages": [
+          "eng"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "motion-ep3.jpg",
+      "size": 97115,
+      "hash": "88c1ec19f6f0a8de4ff4787c5d29df59a8a6fa8b4c3384f84ea05af8571afb4b",
+      "meta": {}
+    },
+    "shots": [
+      [
+        0.0,
+        "chime"
+      ],
+      [
+        1.5,
+        "twelve"
+      ],
+      [
+        5.708333333333333,
+        "dial"
+      ],
+      [
+        8.625,
+        "duet"
+      ],
+      [
+        10.875,
+        "kept"
+      ],
+      [
+        13.833333333333334,
+        "vow"
+      ],
+      [
+        17.75,
+        "roll"
+      ],
+      [
+        20.083333333333332,
+        "call"
+      ],
+      [
+        23.916666666666668,
+        "hearing"
+      ],
+      [
+        27.458333333333332,
+        "walk"
+      ],
+      [
+        28.708333333333332,
+        "thanks"
+      ],
+      [
+        31.208333333333332,
+        "home"
+      ]
+    ]
+  }
+]

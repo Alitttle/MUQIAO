@@ -1,0 +1,384 @@
+{
+  "archive": "幕桥动态短剧体验版.zip",
+  "bytes": 406449616,
+  "files": 131,
+  "sha256": "711f7bf6825d7ad26d1571ec879355f444b545daa014bffe5e1610e124900261",
+  "entry": "幕桥动态短剧/打开演示.html",
+  "browser": "159.0.8154.113",
+  "check": "reelbridge/tests/offline-showcase.mjs",
+  "scope": "桌面 Chrome 无头浏览器，在七种窗口尺寸直接打开本地文件和完整解压的副本。未使用实体手机。",
+  "local": {
+    "checks": [
+      {
+        "width": 1440,
+        "height": 900,
+        "bounds": [
+          [
+            "episode",
+            26,
+            72,
+            900
+          ],
+          [
+            "story",
+            116,
+            773,
+            900
+          ],
+          [
+            "languages",
+            116,
+            158,
+            900
+          ]
+        ],
+        "links": 31,
+        "allFilms": true
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "bounds": [
+          [
+            "episode",
+            24,
+            70,
+            768
+          ],
+          [
+            "story",
+            107,
+            668,
+            768
+          ],
+          [
+            "languages",
+            107,
+            149,
+            768
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "bounds": [
+          [
+            "episode",
+            18,
+            64,
+            768
+          ],
+          [
+            "story",
+            95,
+            655,
+            768
+          ],
+          [
+            "languages",
+            95,
+            137,
+            768
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "bounds": [
+          [
+            "episode",
+            12,
+            58,
+            390
+          ],
+          [
+            "story",
+            74,
+            368,
+            390
+          ],
+          [
+            "languages",
+            74,
+            116,
+            390
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "bounds": [
+          [
+            "episode",
+            18,
+            64,
+            1024
+          ],
+          [
+            "story",
+            102,
+            544,
+            1024
+          ],
+          [
+            "languages",
+            102,
+            144,
+            1024
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "bounds": [
+          [
+            "episode",
+            104,
+            150,
+            844
+          ],
+          [
+            "story",
+            166,
+            622,
+            844
+          ],
+          [
+            "languages",
+            636,
+            678,
+            844
+          ]
+        ],
+        "links": 31,
+        "allFilms": true
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "bounds": [
+          [
+            "episode",
+            102,
+            148,
+            568
+          ],
+          [
+            "story",
+            164,
+            471,
+            568
+          ],
+          [
+            "languages",
+            485,
+            527,
+            568
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      }
+    ],
+    "errors": []
+  },
+  "extracted": {
+    "checks": [
+      {
+        "width": 1440,
+        "height": 900,
+        "bounds": [
+          [
+            "episode",
+            26,
+            72,
+            900
+          ],
+          [
+            "story",
+            116,
+            773,
+            900
+          ],
+          [
+            "languages",
+            116,
+            158,
+            900
+          ]
+        ],
+        "links": 31,
+        "allFilms": true
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "bounds": [
+          [
+            "episode",
+            24,
+            70,
+            768
+          ],
+          [
+            "story",
+            107,
+            668,
+            768
+          ],
+          [
+            "languages",
+            107,
+            149,
+            768
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "bounds": [
+          [
+            "episode",
+            18,
+            64,
+            768
+          ],
+          [
+            "story",
+            95,
+            655,
+            768
+          ],
+          [
+            "languages",
+            95,
+            137,
+            768
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "bounds": [
+          [
+            "episode",
+            12,
+            58,
+            390
+          ],
+          [
+            "story",
+            74,
+            368,
+            390
+          ],
+          [
+            "languages",
+            74,
+            116,
+            390
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "bounds": [
+          [
+            "episode",
+            18,
+            64,
+            1024
+          ],
+          [
+            "story",
+            102,
+            544,
+            1024
+          ],
+          [
+            "languages",
+            102,
+            144,
+            1024
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "bounds": [
+          [
+            "episode",
+            104,
+            150,
+            844
+          ],
+          [
+            "story",
+            166,
+            622,
+            844
+          ],
+          [
+            "languages",
+            636,
+            678,
+            844
+          ]
+        ],
+        "links": 31,
+        "allFilms": true
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "bounds": [
+          [
+            "episode",
+            102,
+            148,
+            568
+          ],
+          [
+            "story",
+            164,
+            471,
+            568
+          ],
+          [
+            "languages",
+            485,
+            527,
+            568
+          ]
+        ],
+        "links": 31,
+        "allFilms": false
+      }
+    ],
+    "errors": []
+  }
+}

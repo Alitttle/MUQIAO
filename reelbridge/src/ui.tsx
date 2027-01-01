@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { X, AlertCircle, Check, LoaderCircle } from "lucide-react";
 import { detail, states } from "./api";
 
@@ -49,15 +49,20 @@ export function Badge({ value }: { value: string }) {
 export function Modal({
   title,
   onClose,
+  closeLabel,
   children,
 }: {
   title: string;
   onClose: () => void;
+  closeLabel?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current!;
+    // React's autoFocus runs while a native dialog is still hidden.
+    const initial = d.querySelector<HTMLElement>("[data-initial-focus]");
+    if (initial) initial.autofocus = true;
     d.showModal();
     return () => d.close();
   }, []);
@@ -72,8 +77,13 @@ export function Modal({
     >
       <div className="modal-head">
         <h2 id="dialog-title">{title}</h2>
-        <button className="icon" onClick={onClose} aria-label="关闭">
-          <X size={19} />
+        <button
+          type="button"
+          className={closeLabel ? "modal-finish" : "icon"}
+          onClick={onClose}
+          aria-label={closeLabel || "关闭"}
+        >
+          {closeLabel || <X size={19} />}
         </button>
       </div>
       {children}
@@ -104,7 +114,7 @@ export function Title({
   children,
 }: {
   title: string;
-  sub?: string;
+  sub?: ReactNode;
   children?: ReactNode;
 }) {
   return (

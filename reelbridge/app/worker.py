@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from fastapi import HTTPException
-from sqlalchemy import func, select, update
+from sqlalchemy import case, func, select, update
 
 from . import infrastructure, media, providers
 from .db import (
@@ -27,14 +27,20 @@ from .db import (
     uid,
 )
 from .workflow import new_revision
+from .quick_start import after_inspection
 from .ops_models import OpsSwitch
 
 TIMEOUT = 570
+LIP_TIMEOUT = 2700
+
+
+def limit():
+    return case((Job.payload["lip_sync"].as_boolean().is_(True), LIP_TIMEOUT), else_=TIMEOUT)
 
 
 def claim():
     with Session.begin() as db:
-        stale = (Job.state == "running", Job.started < now() - TIMEOUT - 30)
+        stale = (Job.state == "running", Job.started < now() - limit() - 30)
         expired = db.execute(
             update(Job)
             .where(*stale, Job.attempts >= 3)
@@ -67,6 +73,7 @@ def claim():
             .values(
                 state="running",
                 attempts=Job.attempts + 1,
+                result={},
                 started=now(),
                 finished=None,
                 error="",
@@ -98,6 +105,29 @@ def fail(ident, token, message):
             log(db, j.org, j.actor, "任务失败", j.id, message[:500])
 
 
+def report_progress(ident, token):
+    # The job's main transaction owns the finished media only. Small, rate-limited
+    # updates make work visible during inference and stop on a cancelled attempt.
+    last, previous = 0, ""
+
+    def report(phase, done, total):
+        nonlocal last, previous
+        instant = time.monotonic()
+        if phase == previous and instant - last < 1.5 and done != total:
+            return
+        with Session.begin() as monitor:
+            active = monitor.execute(
+                update(Job)
+                .where(Job.id == ident, Job.attempt_token == token, Job.state == "running")
+                .values(result={"progress": {"phase": phase, "done": done, "total": total}})
+            ).rowcount
+            if not active:
+                raise media.StudioError("本次口型任务已取消。")
+        previous, last = phase, instant
+
+    return report
+
+
 def perform(ident, token):
     clock = time.monotonic()
     with tempfile.TemporaryDirectory(dir=DATA) as tmp, Session.begin() as db:
@@ -126,13 +156,14 @@ def perform(ident, token):
                 raise media.StudioError("项目已归档，制作结果未提交。")
 
         if j.kind == "inspect":
-            info = media.probe(src)
+            info = original.meta if spec.get("start", {}).get("subtitles") else media.probe(src)
             out = work / "poster.jpg"
             media.poster(src, out)
             guard()
             ep.poster = media.store_file(db, ep.org, p.id, out, "poster.jpg", "poster", "image/jpeg").id
             original.meta, ep.state = info, "ready"
             result, provider = {"metadata": info}, "FFprobe / FFmpeg"
+            after_inspection(db, j, ep, info, result)
         elif j.kind == "asr":
             cues, detection = providers.transcribe(src, original.meta["duration"])
             guard()
@@ -193,7 +224,13 @@ def perform(ident, token):
             bg = media.asset_path(db.get(Asset, spec["background"])) if spec["background"] else None
             dest = work / "master.mp4"
             quality = spec.get("quality", "standard")
-            qc = media.compose(src, original.meta, rev.segments, clips, bg, dest, work, quality, locale=loc.locale)
+            qc = media.compose(
+                src, original.meta, rev.segments, clips, bg, dest, work, quality, locale=loc.locale,
+                lip_sync=spec.get("lip_sync", False), lip_targets=spec.get("lip_targets"),
+                lip_delays=spec.get("lip_delays"),
+                source_digest=original.digest,
+                progress=report_progress(ident, token) if spec.get("lip_sync") else None,
+            )
             guard()
             num = (db.scalar(select(func.max(Media.number)).where(Media.loc == loc.id)) or 0) + 1
             asset = media.store_file(
@@ -220,6 +257,8 @@ def perform(ident, token):
                     "takes": spec["takes"],
                     "background": spec["background"],
                     "quality": quality,
+                    "lip_targets": spec.get("lip_targets", {}),
+                    "lip_delays": spec.get("lip_delays", {}),
                     "qc": qc,
                 },
             )
@@ -227,7 +266,7 @@ def perform(ident, token):
             db.flush()
             result, provider = (
                 {"media": version.id, "version": num, "duration": qc["duration"]},
-                "FFmpeg / libx264",
+                ("MuseTalk 1.5 + FFmpeg" if qc.get("lip_sync", {}).get("frames") else "FFmpeg / libx264"),
             )
         else:
             raise media.StudioError("未知任务类型。")
@@ -265,9 +304,11 @@ def serve(stop):
             infrastructure.wait_for_job(stop)
             continue
         try:
+            with Session() as db:
+                timeout = db.scalar(select(limit()).where(Job.id == work[0])) or TIMEOUT
             result = subprocess.run(
                 [sys.executable, "-m", "app.worker", *work],
-                timeout=TIMEOUT,
+                timeout=timeout,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             if result.returncode:

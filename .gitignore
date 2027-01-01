@@ -2,6 +2,7 @@
 /_附件阅读副本/
 /outputs/*
 !/outputs/幕桥重构验收/
+!/outputs/幕桥体验升级/
 /*.zip
 
 # Local software, models, generated builds, and test runs

@@ -102,11 +102,36 @@ try {
     widths.push(layout);
     await page.screenshot({ path: resolve(out, "after-" + width + ".png") });
   }
-  const fieldSurface = await page
-    .getByLabel("开始（秒）")
-    .evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(fieldSurface, "rgb(250, 251, 253)");
-  assert.equal(await page.getByLabel("开始（秒）").evaluate(el=>getComputedStyle(el).color),"rgb(22, 28, 39)");
+  await btn("校时与剪辑").click();
+  const timingField = page.getByLabel("开始（秒）", { exact: true });
+  const timingColors = () =>
+    timingField.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.backgroundColor, style.color, style.borderColor];
+    });
+  const dark = await timingColors();
+  assert.deepEqual(dark.slice(0, 2), ["rgb(19, 20, 22)", "rgb(245, 245, 246)"]);
+  await btn("取消").click();
+  await btn("切换浅色").click();
+  await page.waitForFunction(
+    () => document.documentElement.dataset.appearance === "light",
+  );
+  await btn("校时与剪辑").click();
+  const light = await timingColors();
+  assert.deepEqual(light.slice(0, 2), [
+    "rgb(246, 247, 249)",
+    "rgb(22, 23, 26)",
+  ]);
+  assert.notDeepEqual(light, dark);
+  await btn("取消").click();
+  await btn("切换深色").click();
+  await page.waitForFunction(
+    () => document.documentElement.dataset.appearance === "dark",
+  );
+  await btn("校时与剪辑").click();
+  assert.deepEqual(await timingColors(), dark);
+  await btn("取消").click();
+  const fieldSurface = dark[0];
   await page.getByRole("button", { name: /剧集与对白/ }).click();
   const drawer = page.getByRole("dialog");
   await drawer.getByLabel("筛选对白片段").fill(segments[1].source);
@@ -209,18 +234,22 @@ try {
           ?.currentTime > 0,
     );
     await page.getByLabel("当前片段配音轨试听").evaluate((a) => a.pause());
-    await page.getByText("口型同步", { exact: true }).click();
-    await btn("查看二维口型实验").click();
-    await page.waitForFunction(
-      () =>
-        document.querySelector('video[aria-label="二维口型实验预览"]')
-          ?.readyState >= 1,
-    );
-    const cue = page.locator(".rb-visemes button").nth(2);
-    await cue.click();
-    assert.equal(await cue.getAttribute("aria-pressed"), "true");
-    assert.ok((await page.locator(".rb-visemes button").count()) > 3);
-    checks.push("1.25 倍速 TTS 实际返回新录音，二维口型固定样片及音素跳转");
+    const lips = page.getByRole("switch", { name: "数字人口型同步" });
+    await lips.waitFor();
+    if (await lips.isEnabled()) {
+      await btn("试看片段").click();
+      await page.getByLabel("选择对白", { exact: true }).waitFor();
+      await btn("画外音").click();
+      assert.equal(await btn("画外音").getAttribute("aria-pressed"), "true");
+      assert.equal(await btn("生成这句口型").count(), 0);
+      await btn("自动").click();
+      assert.ok(await btn("生成这句口型").isEnabled());
+      await btn("完成设置").click();
+      checks.push("1.25 倍速 TTS 实际返回新录音，口型说话人和画外音选择");
+    } else {
+      await page.getByRole("link", { name: "如何启用" }).waitFor();
+      checks.push("1.25 倍速 TTS 实际返回新录音，未安装口型模型时提供启用说明");
+    }
   }
   assert.deepEqual(errors, []);
   writeFileSync(

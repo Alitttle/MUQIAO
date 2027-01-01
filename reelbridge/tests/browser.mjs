@@ -51,6 +51,89 @@ async function submitJob(name, kind) {
         ": " +
         (await accepted.text()),
     );
+  const { id } = await accepted.json();
+  assert.ok(id, "The worker must accept a specific job");
+  return { id, lips: accepted.request().postDataJSON()?.lip_sync === true };
+}
+async function awaitCut({ id, lips }) {
+  const notice = page.locator('[data-render="' + id + '"]');
+  const deadline = Date.now() + (lips ? 300000 : 90000);
+  let shot = false;
+  let state, phase;
+  while (Date.now() < deadline) {
+    const res = await context.request.get(base + "/api/v1/workspace", {
+      headers: { "X-Reel-Request": "studio" },
+    });
+    assert.ok(res.ok(), "Read the render status: " + res.status());
+    const workspace = await res.json();
+    const job = workspace.jobs.find((j) => j.id === id);
+    assert.ok(job, "The exact render job should remain visible");
+    state = job.state;
+    phase = job.result?.progress?.phase;
+    if (["failed", "cancelled"].includes(state))
+      throw Error(
+        "Render " +
+          state +
+          " (" +
+          (phase || "waiting") +
+          ") " +
+          (job.error || ""),
+      );
+    if (state === "succeeded") {
+      const film = workspace.media.find((m) => m.id === job.result.media);
+      if (film) {
+        if (lips) {
+          assert.ok(
+            shot,
+            "Review should show lip progress before the movie is ready",
+          );
+          assert.ok(film.manifest.qc.lip_sync.frames > 250);
+        }
+        await media.waitFor({ timeout: 18000 });
+        await notice.waitFor({ state: "hidden" });
+        return;
+      }
+    }
+    if (lips && !shot && phase === "sync") {
+      const live = notice.getByRole("progressbar", { name: /正在同步口型/ });
+      await live.waitFor({ timeout: 10000 });
+      assert.equal(
+        await page.getByText("还没有待审成片", { exact: true }).count(),
+        0,
+      );
+      await notice.getByRole("button", { name: "查看任务详情" }).waitFor();
+      assert.match(await notice.textContent(), /西班牙语/);
+      for (const [width, height] of [
+        [1440, 900],
+        [390, 844],
+        [320, 568],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await live.scrollIntoViewIfNeeded();
+        assert.ok(
+          await notice.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.left >= -1 &&
+              r.right <= innerWidth + 1 &&
+              el.scrollWidth <= el.clientWidth + 1 &&
+              document.documentElement.scrollWidth <= innerWidth + 1
+            );
+          }),
+          "Visible, readable render status at " + width,
+        );
+        await page.screenshot({
+          path: resolve(out, "render-" + width + ".jpg"),
+          quality: 90,
+        });
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+      record("在成片审核里跟踪当前口型任务，检查桌面、手机的进度条与任务入口");
+      shot = true;
+    }
+    await page.waitForTimeout(1250);
+  }
+  throw Error("Timed out during render: " + state + " / " + phase);
 }
 async function playForMoment(video) {
   await video.evaluate((v) => v.play());
@@ -102,7 +185,7 @@ try {
   );
   assert.ok(
     Math.abs(
-      (await page.locator("dialog video").evaluate((v) => v.duration)) - 90,
+      (await page.locator("dialog video").evaluate((v) => v.duration)) - 36,
     ) < 0.3,
   );
   await playForMoment(page.locator("dialog video"));
@@ -113,7 +196,7 @@ try {
     return (
       video?.currentSrc.endsWith("/3/ja-JP") &&
       video.readyState >= 1 &&
-      Math.abs(video.duration - 90) < 0.3
+      Math.abs(video.duration - 36) < 0.3
     );
   });
   await playForMoment(page.locator("dialog video"));
@@ -159,14 +242,14 @@ try {
   }
   record("浏览器提交真实工作进程，完成 " + count + " 个片段的配音和逐段审核");
   await button("成片合成").click();
-  await submitJob("合成审核片", "render");
+  const submitted = await submitJob("合成审核片", "render");
   await navigate("成片审核");
-  await media.waitFor({ timeout: 90000 });
+  await awaitCut(submitted);
   await page.waitForFunction(
     () => document.querySelector("video")?.readyState >= 1,
   );
   const duration = await media.evaluate((v) => v.duration);
-  assert.ok(Math.abs(duration - 90) < 0.3);
+  assert.ok(Math.abs(duration - 36) < 0.3);
   await playForMoment(media);
   await button("通过成片").click();
   await page.getByText("成片审核结论已保存。", { exact: true }).waitFor();
@@ -187,7 +270,7 @@ try {
     path: resolve(out, "人工分发回执.png"),
     fullPage: true,
   });
-  record("90 秒成片浏览器解码、人工审核及分发回执");
+  record("36 秒成片浏览器解码、人工审核及分发回执");
   await navigate("项目工作台");
   await button("新建项目").click();
   await page.getByLabel("项目名称").fill("浏览器上传验收");

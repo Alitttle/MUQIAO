@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
-from . import context_mt
+from . import context_mt, lipsync
 from .contracts import Cue, MARKETS
 from .db import (
     Asset,
@@ -114,12 +114,16 @@ def obsolete_japanese_take(take):
 
 def confirmed_transcript(ep):
     """The human's source selection supersedes an ASR language guess, never saved cues."""
-    if ep.source in {"", "mixed", "und"}:
+    if ep.source in {"", "mixed", "und"} or (ep.detection or {}).get("subtitle_language"):
         return ep.transcript
     return [{**cue, "lang": ep.source} for cue in ep.transcript]
 
 
 def inputs_for_job(db, loc, ep, req, user):
+    if (req.lip_sync or req.lip_targets or req.lip_delays) and req.kind != "render":
+        raise StudioError("请在合成成片时设置口型。")
+    if (req.lip_targets or req.lip_delays) and not req.lip_sync:
+        raise StudioError("请先开启数字人口型同步。")
     if req.from_revision and req.kind != "translate":
         raise StudioError("只有翻译任务可以指定其他语言的字幕版本。")
     if ep.state != "ready":
@@ -163,7 +167,7 @@ def inputs_for_job(db, loc, ep, req, user):
             "glossary": pr.glossary,
         }
     rev = own(db, Revision, req.base, user)
-    if rev.loc != loc.id or rev.review != "approved":
+    if rev.loc != loc.id or rev.review != "approved" or rev.language != ep.source:
         raise HTTPException(409, "配音及合成必须引用本语言版本已审核的字幕。")
     from .providers import validate_translation
 
@@ -183,6 +187,14 @@ def inputs_for_job(db, loc, ep, req, user):
                 if c["key"] in selected
             },
         }
+    if req.lip_sync:
+        if (req.lip_targets.keys() | req.lip_delays.keys()) - known:
+            raise StudioError("口型设置中有片段不属于当前字幕。")
+        if any(req.lip_targets.get(k) == "skip" for k in req.lip_delays):
+            raise StudioError("画外音保留原画，无需微调口型。")
+        check = lipsync.status()
+        if not check["available"]:
+            raise StudioError(check["reason"] + " 可关闭口型同步后继续合成。")
     if set(req.takes) != known:
         raise HTTPException(409, "每个片段都需选择已审核的配音。")
     for key, ident in req.takes.items():
@@ -201,6 +213,9 @@ def inputs_for_job(db, loc, ep, req, user):
         "takes": req.takes,
         "background": req.background,
         "quality": req.quality,
+        "lip_sync": req.lip_sync,
+        "lip_targets": req.lip_targets,
+        "lip_delays": req.lip_delays,
     }
 
 
@@ -208,6 +223,7 @@ def episode_dict(db, ep):
     a = db.get(Asset, ep.original)
     return {
         **fields(ep, "id project number title original poster state source detection created"),
+        "transcript_count": len(ep.transcript or []),
         "meta": a.meta,
         "filename": a.name,
         "bytes": a.size,
@@ -223,13 +239,34 @@ def snapshot(db, user):
 
     projects = all_rows(Project)
     episodes = sorted(all_rows(Episode), key=lambda e: (e.project, e.number))
-    last_revs = {r.loc: r for r in sorted(all_rows(Revision), key=lambda r: r.number)}
+    # Load only the latest scripts. Earlier revision bodies can be large, and the
+    # overview only needs counts for the currently editable language versions.
+    latest_number = (
+        select(Revision.loc, func.max(Revision.number).label("number"))
+        .where(Revision.org == user.org).group_by(Revision.loc).subquery()
+    )
+    current_scripts = select(Revision).join(
+        latest_number, (Revision.loc == latest_number.c.loc) & (Revision.number == latest_number.c.number)
+    ).where(Revision.org == user.org)
+    last_revs = {r.loc: r for r in db.scalars(current_scripts)}
+    takes = select(Take.revision, Take.cue, Take.approved, Take.mode, Take.voice, Take.return_reason).where(
+        Take.org == user.org, Take.revision.in_(current_scripts.with_only_columns(Revision.id))
+    )
+    voices, passed, pending = {}, {}, {}
+    for take in db.execute(takes):
+        if not obsolete_japanese_take(take) and not take.return_reason:
+            voices.setdefault(take.revision, set()).add(take.cue)
+            if take.approved:
+                passed.setdefault(take.revision, set()).add(take.cue)
+            else:
+                pending.setdefault(take.revision, []).append(take.cue)
     media = sorted(all_rows(Media), key=lambda m: m.number)
     last_media = {m.revision: m for m in media}
     locals_ = []
     for loc in all_rows(Localization):
         rev = last_revs.get(loc.id)
         m = last_media.get(rev.id) if rev else None
+        keys = {c["key"] for c in rev.segments} if rev else set()
         stage = (
             (
                 "成片已通过"
@@ -244,6 +281,12 @@ def snapshot(db, user):
         locals_.append(
             {**fields(loc, "id episode locale"), "stage": stage, "version": rev.number if rev else 0,
              "latest": rev.id if rev else None,
+             "review": rev.review if rev else None,
+             "script_language": rev.language if rev else None,
+             "segments": len(keys),
+             "recorded": len(keys & voices.get(rev.id, set())) if rev else 0,
+             "pending_takes": sum(c in keys for c in pending.get(rev.id, [])) if rev else 0,
+             "approved_takes": len(keys & passed.get(rev.id, set())) if rev else 0,
              "complete": bool(rev and all(c["target"].strip() for c in rev.segments))}
         )
 
@@ -283,6 +326,7 @@ def snapshot(db, user):
         ],
         "markets": MARKETS,
         "context_mt": context_mt.available(),
+        "lip_sync": lipsync.status(),
         "usage": usage,
         "projects": [
             fields(p, "id name context locales source glossary voices archived created")
@@ -296,6 +340,7 @@ def snapshot(db, user):
                     j, "id episode loc kind state error attempts actor provider created started finished elapsed result",
                 ),
                 "base": (j.payload.get("request") or {}).get("base"),
+                "lip_sync": bool(j.payload.get("lip_sync")),
             }
             for j in recent(Job, 150)
         ],
@@ -310,7 +355,7 @@ def snapshot(db, user):
         "channels": [fields(c, "id platform account created") for c in all_rows(ChannelAccount)],
         "audit": [fields(e, "id actor action resource note created") for e in recent(Audit, 80)],
         "backgrounds": [
-            fields(a, "id project name")
+            {**fields(a, "id project name"), "sample": a.key.startswith("sample/")}
             for a in db.scalars(select(Asset).where(Asset.org == user.org, Asset.kind == "background"))
         ],
     }

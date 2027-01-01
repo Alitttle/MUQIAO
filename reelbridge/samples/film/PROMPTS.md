@@ -1,6 +1,8 @@
-# 《末班站台》官网精剪分镜
+# 《末班站台》历史官网精剪分镜
 
-使用内置 imagegen 生成四张原创分镜。画面参考项目的 `public/station.jpg`，对白和故事出自 `samples/script.json`。以下为实际生成提示词。横版精剪使用这些静帧和本机语音，不包含真人拍摄或口型表演。
+> 当前官网的动态版镜头与配音见 [样片制作记录](MOTION.md)。
+
+使用内置 imagegen 生成四张原创分镜。画面参考项目的 `public/station.jpg`，对白和故事出自 `samples/script-legacy.json`。以下为实际生成提示词。早期横版精剪使用这些静帧和本机语音，不包含真人拍摄或口型表演。
 
 ## lin.png
 

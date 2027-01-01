@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from . import terminology
 from .db import ROOT
 from .media import StudioError
 
@@ -56,19 +57,10 @@ def blocks(cues):
 def translate_block(cues, source, target, context, glossary):
     languages = {(c["lang"] or source).split("-")[0].lower() for c in cues}
     src = ", ".join(LANGUAGES.get(k, k) for k in sorted(languages))
-    terms = {}
-    for rule in glossary.splitlines():
-        locale, delim, pair = rule.partition("|")
-        key, eq, value = pair.partition("=")
-        if (
-            delim
-            and eq
-            and locale.strip() in {target, "*"}
-            and key.strip()
-            and value.strip()
-            and any(key.strip().casefold() in c["source"].casefold() for c in cues)
-        ):
-            terms[key.strip()] = value.strip()
+    terms = {
+        key: value for key, value in terminology.for_market(glossary, target).items()
+        if any(key.casefold() in c["source"].casefold() for c in cues)
+    }
     guidelines = (
         "You are a professional film subtitler. Translate the dialogue from "
         f"{src} to natural, concise spoken {TARGETS[target]}. "

@@ -29,19 +29,20 @@ try {
   await page
     .getByRole("heading", { name: "项目工作台", exact: true })
     .waitFor();
-  await page.locator("details.mq-project-team > summary").filter({hasText:"项目成员"}).click();
+  await page
+    .locator("details.mq-project-team > summary")
+    .filter({ hasText: "项目成员" })
+    .click();
   await page.getByLabel("项目职责").selectOption("译审");
   await page.getByRole("button", { name: "保存分工" }).click();
   await page.getByRole("button", { name: "移除", exact: true }).waitFor();
   await page.goto(base + "/app/#/assets");
   await page.getByLabel("素材类别").selectOption("script");
-  await page
-    .getByLabel("选择文件", { exact: true })
-    .setInputFiles({
-      name: "片尾剧本.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("第一稿"),
-    });
+  await page.getByLabel("选择文件", { exact: true }).setInputFiles({
+    name: "片尾剧本.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("第一稿"),
+  });
   await page.getByRole("button", { name: "上传素材", exact: true }).click();
   const summary = page
     .locator(".mq-resources summary")
@@ -51,13 +52,11 @@ try {
   await page
     .getByLabel("保存位置")
     .selectOption({ label: "片尾剧本.txt · V2" });
-  await page
-    .getByLabel("选择文件", { exact: true })
-    .setInputFiles({
-      name: "片尾剧本.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("第二稿"),
-    });
+  await page.getByLabel("选择文件", { exact: true }).setInputFiles({
+    name: "片尾剧本.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("第二稿"),
+  });
   await page.getByRole("button", { name: "上传素材", exact: true }).click();
   await summary.filter({ hasText: "V2" }).click();
   await page.getByText("第二稿", { exact: true }).waitFor();
@@ -101,20 +100,34 @@ try {
             rect[".rb-timeboard"].width > rect[".edit-panel"].width * 2,
         );
       }
-      const style = await page
-        .locator("main h1")
-        .evaluate((el) => ({
-          px: parseFloat(getComputedStyle(el).fontSize),
-          weight: getComputedStyle(el).fontWeight,
-          tracking: getComputedStyle(el).letterSpacing,
-        }));
-      const expectedSize = route.startsWith("studio")
-        ? (width <= 620 ? 20 : 22)
-        : (width <= 620 ? 22 : 24.8);
+      const style = await page.locator("main h1").evaluate((el) => ({
+        px: parseFloat(getComputedStyle(el).fontSize),
+        weight: getComputedStyle(el).fontWeight,
+        tracking: getComputedStyle(el).letterSpacing,
+      }));
+      const hero = route === "dashboard";
+      const expectedSize = hero
+        ? Math.min(
+            48,
+            width <= 565
+              ? Math.max(23, width * 0.07)
+              : 32 <= width * 0.034
+                ? width * 0.034
+                : 32,
+          )
+        : route.startsWith("studio")
+          ? width <= 620
+            ? 20
+            : 22
+          : width <= 620
+            ? 22
+            : 24.8;
       assert.ok(
         Math.abs(style.px - expectedSize) < 0.1 &&
-          style.weight === "600" &&
-          ["normal", "0px"].includes(style.tracking),
+          style.weight === (hero ? "650" : "600") &&
+          (hero
+            ? Math.abs(parseFloat(style.tracking) + 0.035 * style.px) < 0.01
+            : ["normal", "0px"].includes(style.tracking)),
         route + " " + width + " " + JSON.stringify(style),
       );
       layouts.push({ width, route: route.split("/")[0], ...style });

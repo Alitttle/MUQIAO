@@ -71,8 +71,7 @@
     .rb-audio-hint,
     .rb-ruler,
     .versionbar,
-    .rb-reference,
-    .rb-lip-options
+    .rb-reference
   ) {
   color: var(--muted);
   font-size: 13px;
@@ -89,18 +88,66 @@
 .rb-title h1 {
   font-size: 22px;
 }
+.rb-choices {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex: 0 1 640px;
+  max-width: 100%;
+  min-width: 0;
+}
 .rb-scope {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 12px;
-  flex: 0 1 410px;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
 }
-.rb-studio .rb-scope .field {
+.rb-studio .rb-choices .field {
   gap: 4px;
 }
-.rb-studio .rb-scope .field span {
+.rb-studio .rb-choices .field span {
   font-size: 12px;
   color: var(--muted);
+  font-weight: 400;
+}
+.rb-studio .rb-choices select {
+  width: 100%;
+}
+.rb-studio .rb-phase-next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.rb-studio .rb-phase-next button {
+  border: none;
+  background: transparent;
+  padding: 5px 0;
+  color: var(--blue);
+  font-size: 13px;
+}
+.rb-studio .rb-recover {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  flex-wrap: wrap;
+  background: var(--soft);
+  border-radius: 10px;
+}
+.rb-recover small {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+}
+.rb-studio .rb-issue-link {
+  min-height: 28px;
+  padding: 3px 0;
+  gap: 3px;
+  font-size: 13px;
 }
 .rb-studio .field input,
 .rb-studio .field select {
@@ -109,11 +156,11 @@
   min-height: 35px;
 }
 .rb-studio .edit-panel .field input:not([type="checkbox"]) {
-  background: #fafbfd;
+  background: var(--field);
   min-height: 38px;
 }
 .rb-phase {
-  margin: 12px 0 0;
+  margin: 7px 0 0;
   border-bottom: 1px solid var(--line);
 }
 .rb-studio .tabs {
@@ -159,7 +206,7 @@
 .rb-studio .inspection-body {
   padding: 12px 16px;
   margin: 8px 0 0;
-  background: #f5f7fa;
+  background: var(--field);
   border-radius: 8px;
 }
 .rb-studio .inspection-body p {
@@ -212,12 +259,12 @@
   padding: 6px 8px;
 }
 .rb-studio .rb-convert-button:not(:disabled) {
-  background: var(--blue);
+  background: var(--action);
   border-color: var(--blue);
   color: white;
 }
 .rb-studio .rb-convert-button:hover:not(:disabled) {
-  background: #1744a2;
+  background: var(--action);
 }
 .rb-studio .rb-convert > small {
   display: block;
@@ -232,41 +279,42 @@
 .rb-studio .rb-export span {
   width: 100%;
 }
-.rb-studio .versionbar > button {
-  font-size: 13px;
-  min-height: 32px;
-  padding: 5px 10px;
-}
 .rb-convert [role="alert"] {
   color: var(--color-error);
   margin-top: 6px;
 }
 .rb-studio .versionbar {
-  padding: 8px 0;
-  margin: 0 0 10px;
-  min-height: 40px;
-  gap: 8px 16px;
-  border-top: 1px solid var(--line);
-}
-.rb-studio .versionbar .actions {
-  align-items: center;
-  gap: 8px 12px;
-}
-.rb-studio .versionbar label {
-  font-size: 13px;
-  gap: 6px;
-}
-.rb-studio .versionbar select {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex: 0 1 212px;
+  padding: 0;
   margin: 0;
-  font-size: 13px;
-  min-height: 32px;
-  padding: 4px 6px;
-  max-width: min(250px, 100%);
+  gap: 8px;
+  border: 0;
+  flex-wrap: nowrap;
 }
-.rb-studio .versionbar a {
-  font-size: 13px;
+.rb-studio .versionbar .field {
+  display: grid;
+  flex: 1;
+  line-height: var(--leading-control);
+  min-width: 0;
 }
-.rb-studio .versionbar small {
+.rb-studio .versionbar .field select {
+  margin: 0;
+  font-size: 14px;
+  min-height: 35px;
+  min-width: 0;
+}
+.rb-studio .versionbar .badge,
+.rb-studio .rb-unsaved {
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+.rb-studio .rb-unsaved {
+  color: var(--color-warning);
   font-size: 12px;
 }
 .rb-studio .editor-grid {
@@ -278,7 +326,7 @@
 .rb-studio
   :is(.rb-rail, .edit-panel, .production, .preview-panel, .rb-timeboard) {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   border-radius: 10px;
 }
 .rb-studio .panel-title {
@@ -298,7 +346,7 @@
   align-items: center;
   gap: 6px;
   border-radius: 6px;
-  border: 1px solid #d2d9e1;
+  border: 1px solid var(--control-line);
   color: var(--muted);
   padding-inline: 9px;
 }
@@ -315,7 +363,8 @@
 }
 .rb-studio .cue-list {
   padding: 6px;
-  max-height: clamp(280px, 43dvh, 530px);
+  max-height: clamp(275px, 42dvh, 526px);
+  overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 .rb-studio .cue-list .cue {
@@ -329,11 +378,11 @@
   text-align: left;
 }
 .rb-studio .cue-list .cue.on {
-  background: #eef4ff;
-  border-color: #c2d4fb;
+  background: var(--soft);
+  border-color: var(--accent-line);
 }
 .rb-studio .cue-list .cue b {
-  color: #194fb3;
+  color: var(--blue);
 }
 .rb-studio .cue-list .cue strong,
 .rb-studio .rb-cue-target {
@@ -357,6 +406,8 @@
   padding: 6px 9px;
   min-height: 32px;
 }
+.rb-studio .rb-switch,
+.rb-studio .rb-phone-jump,
 .rb-studio .rb-compact-nav {
   display: none;
 }
@@ -378,28 +429,28 @@
   min-height: 26px;
   min-width: 26px;
   padding: 3px;
-  color: #394b60;
+  color: var(--ink);
 }
 .rb-studio .rb-cue-state > span {
-  color: #216f55;
+  color: var(--green);
 }
 .rb-studio .field {
   gap: 5px;
 }
 .rb-studio .field > span {
   font-size: 13px;
-  color: #435165;
+  color: var(--ink);
 }
 .rb-studio .field textarea {
   padding: 9px 10px;
   font-size: 15px;
   min-height: 65px;
   line-height: 1.55;
-  background: #fafbfd;
+  background: var(--field);
 }
 .rb-studio .rb-translation-form > .field:last-of-type textarea {
-  background: #f3f7ff;
-  border-color: #b7cbee;
+  background: var(--soft);
+  border-color: var(--accent-line);
 }
 .rb-studio .form-pair {
   display: grid;
@@ -426,18 +477,16 @@
   font-size: 14px;
   padding: 7px 10px;
 }
-.rb-studio .rb-reference,
-.rb-studio .rb-lip-options {
+.rb-studio .rb-reference {
   border-top: 1px solid var(--line);
   padding-top: 8px;
 }
-.rb-studio .rb-reference details,
-.rb-studio .rb-lip-options {
+.rb-studio .rb-reference details {
   padding-block: 6px;
 }
 .rb-studio summary {
   cursor: pointer;
-  color: #3d495d;
+  color: var(--ink);
   font-weight: 500;
 }
 .rb-studio summary svg {
@@ -447,7 +496,7 @@
 .rb-reference h4 {
   margin: 10px 0 3px;
 }
-.rb-studio :is(.rb-reference, .rb-lip-options) p {
+.rb-studio .rb-reference p {
   margin: 5px 0 10px;
   white-space: pre-wrap;
 }
@@ -459,7 +508,7 @@
 }
 .rb-studio .rb-sourcebar {
   padding: 9px 12px;
-  background: #f6f8fa;
+  background: var(--field);
 }
 .rb-studio .rb-sourcebar select {
   min-height: 32px;
@@ -484,9 +533,115 @@
   color: var(--muted);
 }
 .rb-studio .rb-segments button[aria-pressed="true"] {
-  background: white;
+  background: var(--surface);
   color: var(--ink);
-  border-color: #d2dae5;
+  border-color: var(--control-line);
+}
+.rb-player {
+  background: #0b0c0d;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container: playback / inline-size;
+  min-width: 0;
+}
+.rb-player:fullscreen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #000;
+}
+.rb-studio
+  .rb-player:fullscreen
+  :is(.rb-screens, .video-well, .video-well video) {
+  height: 100%;
+  min-height: 0;
+}
+.rb-studio .rb-player:fullscreen .overlay-caption {
+  font-size: clamp(18px, 2.1vw, 38px);
+}
+.rb-studio .rb-player video:first-child {
+  cursor: pointer;
+}
+.rb-studio .rb-player .video-well:nth-child(2) video {
+  cursor: default;
+}
+.rb-studio .rb-transport {
+  color-scheme: dark;
+  background: #111214;
+  color: #f3f4f5;
+  padding: 1px 11px 6px;
+  min-width: 0;
+}
+.rb-studio .rb-transport input[type="range"] {
+  display: block;
+  width: 100%;
+  min-height: 14px;
+  padding: 0;
+  margin: 0;
+  height: 14px;
+  accent-color: #c9dffb;
+  cursor: pointer;
+  border: 0;
+}
+.rb-transport > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.rb-transport > div > span {
+  margin-right: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.rb-transport > div > span span {
+  color: #b9bbc1;
+}
+.rb-studio .rb-transport button.icon {
+  font-size: 13px;
+  color: #f5f5f6;
+  min-height: 31px;
+  min-width: 31px;
+  padding: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.rb-studio .rb-transport button.icon:hover:not(:disabled),
+.rb-studio .rb-transport button[aria-pressed="true"] {
+  background: #29354b;
+  color: #a1d4ff;
+}
+.rb-studio .rb-transport select {
+  width: 65px;
+  font-size: 13px;
+  min-height: 31px;
+  background: #1c1e21;
+  color: #fff;
+  border: none;
+  padding: 4px;
+}
+.rb-studio .rb-transport option {
+  background: #111214;
+  color: #fff;
+}
+@container playback (max-width:330px) {
+  .rb-transport > div {
+    gap: 1px;
+  }
+  .rb-studio .rb-transport select {
+    width: 60px;
+    padding: 2px;
+  }
+  .rb-transport > div > span span {
+    display: none;
+  }
+}
+@container playback (max-width:250px) {
+  .rb-transport > div {
+    flex-wrap: wrap;
+  }
 }
 .rb-studio .rb-screens {
   display: grid;
@@ -503,7 +658,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .rb-studio .video-well video {
-  height: clamp(265px, 39dvh, 490px);
+  height: clamp(228px, 33dvh, 420px);
   width: 100%;
   min-width: 0;
   object-fit: contain;
@@ -523,7 +678,9 @@
   max-height: 43%;
   overflow: auto;
   max-width: 94%;
-  bottom: 66px;
+  bottom: 7%;
+  color: white;
+  pointer-events: auto;
   padding: 3px 8px;
   font-size: 14px;
   line-height: 1.45;
@@ -550,8 +707,8 @@
   line-height: 1.6;
 }
 .rb-studio button.rb-listen-dub {
-  background: #eaf1ff;
-  color: #214eae;
+  background: var(--soft);
+  color: var(--blue);
   border-color: transparent;
   padding: 5px 9px;
   min-height: 32px;
@@ -559,7 +716,7 @@
   font-size: 13px;
 }
 .rb-studio button.rb-listen-dub:hover {
-  background: #d9e6ff;
+  background: var(--soft);
 }
 .rb-dub-preview video {
   width: 100%;
@@ -581,7 +738,7 @@
   gap: 11px;
   color: var(--ink);
   min-height: 180px;
-  background: #f4f6f9;
+  background: var(--field);
   border-radius: 10px;
 }
 .rb-dub-loading span {
@@ -606,7 +763,7 @@
 .rb-studio .rb-timeboard input[type="range"] {
   width: calc(100% - 52px);
   height: 18px;
-  accent-color: #265dcc;
+  accent-color: var(--blue);
   padding: 0;
   border: 0;
   background: transparent;
@@ -630,7 +787,7 @@
 }
 .rb-track-lane {
   height: 26px;
-  background: #f1f4f8;
+  background: var(--field);
   border: 1px solid var(--line);
   position: relative;
   border-radius: 3px;
@@ -682,8 +839,8 @@
 }
 .rb-studio .rb-live-work,
 .rb-studio .rb-failure {
-  background: #edf3ff;
-  color: #204688;
+  background: var(--soft);
+  color: var(--blue);
   border-radius: 7px;
   padding: 8px 12px;
   margin: 8px 0 14px;
@@ -691,8 +848,8 @@
 }
 .rb-studio .rb-failure,
 .rb-studio .rb-inline-error {
-  background: #fdf1ee;
-  color: #9f2935;
+  background: var(--issue-bg);
+  color: var(--color-error);
 }
 .rb-live-work span {
   flex: 1;
@@ -705,25 +862,6 @@
 }
 .rb-job-status div {
   margin-top: 8px;
-}
-.rb-studio .rb-lip-video {
-  max-height: 42vh;
-  width: 100%;
-  object-fit: contain;
-  background: #101112;
-}
-.rb-visemes {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.rb-visemes button {
-  padding: 5px 7px;
-  font-size: 13px;
-}
-.rb-studio .rb-visemes button[aria-pressed="true"] {
-  color: white;
-  background: var(--blue);
 }
 .rb-studio .quote {
   margin: 0;
@@ -745,6 +883,14 @@
     align-items: flex-start;
   }
 }
+@container rb-edit (min-width:873px) and (max-width:980px) {
+  .rb-studio .rb-choices {
+    flex-basis: 60%;
+  }
+  .rb-studio .rb-title {
+    flex-basis: 230px;
+  }
+}
 @container rb-edit (max-width:872px) {
   .rb-studio .editor-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -754,13 +900,19 @@
   }
   .rb-studio .rb-compact-nav {
     display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    margin-bottom: 12px;
+    gap: 6px;
+    color: var(--blue);
+    font-size: 13px;
+    min-height: 32px;
+    border: none;
+    background: none;
+    padding: 4px;
   }
   .rb-studio .rb-compact-nav small {
-    margin-left: auto;
+    font-size: 12px;
+  }
+  .rb-studio .edit-panel > .panel-title > span {
+    display: none;
   }
   .rb-studio .rb-phase {
     gap: 0;
@@ -768,8 +920,8 @@
   .rb-studio .rb-title {
     flex-basis: 100%;
   }
-  .rb-studio .rb-scope {
-    flex: 1 1 100%;
+  .rb-studio .rb-choices {
+    flex-basis: 100%;
   }
 }
 @container rb-edit (max-width:620px) {
@@ -796,20 +948,85 @@
     gap: 12px;
   }
   .rb-studio .rb-convert {
-    background: #f4f7fb;
-    border-radius: 8px;
-    padding: 10px;
     width: 100%;
+    gap: 6px;
   }
   .rb-studio .rb-convert-main {
     width: 100%;
+    gap: 7px;
+    flex-wrap: nowrap;
+  }
+  .rb-studio .rb-convert-main span {
+    font-size: 13px;
+    flex: none;
+  }
+  .rb-studio .rb-convert-main span svg {
+    display: none;
   }
   .rb-studio .rb-convert-main select {
     flex: 1;
-    min-width: 116px;
+    min-width: 0;
+    padding-inline: 5px;
+    min-height: 41px;
   }
-  .rb-studio .rb-convert-main .rb-convert-button {
-    flex: 1 0 auto;
+  .rb-studio .rb-convert-main button {
+    font-size: 13px;
+    padding-inline: 9px;
+    flex: none;
+  }
+  .rb-studio .rb-convert > small:not(.is-required) {
+    display: none;
+  }
+  .rb-studio .rb-phone-jump {
+    display: flex;
+    align-self: flex-start;
+    font-size: 13px;
+    min-height: 31px;
+    order: 4;
+  }
+  .rb-studio .rb-monitor .rb-phone-jump {
+    margin: 0 12px 10px;
+  }
+  .rb-studio .rb-title {
+    gap: 8px;
+  }
+  .rb-studio .rb-title .text-button {
+    gap: 0;
+    min-height: 36px;
+    min-width: 26px;
+    justify-content: flex-start;
+  }
+  .rb-studio .rb-title span {
+    display: none;
+  }
+  .rb-studio .rb-title h1 {
+    flex: 1;
+    min-width: 95px;
+  }
+  .rb-studio .rb-title .rb-switch {
+    display: flex;
+    font-size: 13px;
+    gap: 5px;
+    min-height: 38px;
+    max-width: 100%;
+    padding: 6px 8px;
+    margin-left: auto;
+  }
+  .rb-studio .rb-title .rb-switch[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .rb-studio .rb-choices:not(.is-open) {
+    display: none;
+  }
+  .rb-studio .rb-tools,
+  .rb-studio .rb-tools .actions {
+    width: 100%;
+  }
+  .rb-studio .rb-tools .actions button {
+    flex: 1;
+  }
+  .rb-studio .rb-tools .actions button:first-child {
+    flex: 1.5;
   }
   .rb-studio .rb-scope .field span {
     display: none;
@@ -821,8 +1038,7 @@
     gap: 6px;
   }
   .rb-studio .rb-compact-nav {
-    background: #f4f6f8;
-    border-color: transparent;
+    min-height: 36px;
   }
   .rb-studio .video-well video {
     height: clamp(260px, 55dvh, 400px);
@@ -840,23 +1056,38 @@
   .rb-studio .manifest-row select {
     grid-column: 2;
   }
-  .rb-studio .versionbar label {
-    flex: 1;
+  .rb-studio .rb-choices {
+    display: grid;
+    gap: 8px;
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rb-studio .versionbar .field {
+    display: flex;
     flex-wrap: nowrap;
-    min-width: 165px;
+    align-items: center;
+    gap: 10px;
   }
-  .rb-studio .versionbar > .actions {
-    flex: 1 1 188px;
+  .rb-studio .versionbar .field select {
+    width: auto;
+    flex: 1;
+    min-height: 42px;
   }
-  .rb-studio .versionbar small {
+  .rb-studio .versionbar .badge,
+  .rb-studio .rb-unsaved {
+    margin-bottom: 9px;
+  }
+  .rb-studio .rb-phase-next {
     width: 100%;
+    justify-content: space-between;
+    gap: 10px;
   }
-  .rb-studio .versionbar label select {
+  .rb-studio .rb-phase-next span {
     flex: 1;
     min-width: 0;
   }
-  .rb-studio .versionbar .actions {
-    gap: 7px;
+  .rb-studio .rb-phase-next button {
+    min-height: 38px;
   }
   .rb-studio .rb-tools button {
     min-height: 40px;
@@ -870,6 +1101,15 @@
   }
 }
 @container rb-edit (max-width:360px) {
+  .rb-studio .rb-convert-main {
+    flex-wrap: wrap;
+  }
+  .rb-studio .rb-convert-main select {
+    min-width: 95px;
+  }
+  .rb-studio .rb-convert-main button {
+    flex: auto;
+  }
   .rb-studio .tabs svg {
     display: none;
   }
@@ -899,7 +1139,7 @@
 .rb-studio .rb-cue-settings summary {
   font-size: 13px;
   line-height: 1.6;
-  color: #3e5268;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .rb-studio .rb-cue-settings[open] .form-pair {
@@ -976,7 +1216,7 @@
   }
 }
 .rb-studio .rb-voice-approved {
-  color: #116448;
+  color: var(--green);
   font-weight: 600;
 }
 .rb-studio .cue span span {

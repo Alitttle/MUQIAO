@@ -1,0 +1,111 @@
+@media (min-width: 661px) {
+  .shell .rb-studio dialog:has(.mq-conflict) {
+    width: min(760px, calc(100% - 42px));
+  }
+}
+.mq-conflict,
+.mq-conflict-list {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mq-conflict p,
+.mq-conflict-meta span,
+.mq-conflict summary {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.6;
+}
+.mq-conflict-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+}
+.mq-conflict-meta strong,
+.mq-conflict label strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.mq-conflict fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.mq-conflict legend {
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.mq-conflict-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mq-conflict-pair label {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 9px;
+  padding: 12px;
+  background: var(--field);
+  border: 1px solid var(--control-line);
+}
+.mq-conflict-pair label:has(input:checked) {
+  background: var(--soft);
+  border-color: var(--accent-line);
+}
+.mq-conflict-pair strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mq-conflict-pair input {
+  height: 16px;
+  width: 16px;
+  flex: none;
+  margin: 0;
+}
+.mq-conflict-pair span,
+.mq-conflict-pair li {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.mq-conflict-pair details {
+  margin-top: 10px;
+}
+.mq-conflict-pair ol {
+  font-size: 14px;
+  padding-inline-start: 24px;
+}
+.mq-conflict-pair li {
+  margin-bottom: 12px;
+}
+.mq-conflict .actions {
+  justify-content: flex-end;
+}
+.mq-conflict-list {
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+@media (max-width: 560px) {
+  .mq-conflict-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mq-conflict .actions button {
+    width: 100%;
+  }
+  .mq-conflict-list {
+    max-height: none;
+    overflow: visible;
+  }
+}

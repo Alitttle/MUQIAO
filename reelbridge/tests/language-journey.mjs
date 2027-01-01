@@ -49,7 +49,10 @@ async function download(locator, name) {
 }
 try {
   await page.goto(base + "/#zh");
-  await page.getByRole("link", { name: "翻译字幕文件" }).first().click();
+  await page
+    .getByRole("link", { name: "只翻译字幕", exact: true })
+    .first()
+    .click();
   await page.locator(".qt h1").waitFor();
   await page.getByLabel("选择字幕文件").setInputFiles({
     name: "bad.srt",
@@ -99,6 +102,7 @@ try {
   await button("停止试听 · 第 2 段").waitFor();
   await button("试听日语 · 第 2 段").waitFor();
   const srt = await download(button("下载 SRT"), "download.srt");
+  await button("更多导出").click();
   const vtt = await download(button("下载 VTT"), "download.vtt");
   assert.ok(
     srt.includes("00:00:00,750 --> 00:00:03,070") &&
@@ -134,7 +138,11 @@ try {
     "文件快译：损坏文件、SRT 西译日、毫秒时间码、编辑、缺失译文拦截、VTT 回读及日译西",
   );
   await page.goto(base + "/app/#/dashboard");
-  await button("打开字幕编辑器").click();
+  await button("全部项目").click();
+  await page.getByLabel("筛选目标语言").selectOption("es-MX");
+  await page.locator(".short-library .desk-resume").first().click();
+  await page.waitForURL("**/produce/*");
+  await button("精细编辑").click();
   const w = await get("/workspace");
   const ep = w.episodes.find((e) => e.number === 1);
   const es = w.localizations.find(
@@ -190,6 +198,14 @@ try {
     assert.match(c.target, /[ぁ-ゖァ-ヺ一-鿿]/);
   }
   assert.match(after.revision.segments[0].target, /明日/);
+  writeFileSync(
+    resolve(out, "approved-script.json"),
+    JSON.stringify(
+      { number: after.revision.number, segments: after.revision.segments },
+      null,
+      2,
+    ),
+  );
   const previewAudio = page.waitForResponse((r) =>
     r.url().endsWith("/subtitles/audition"),
   );
@@ -222,7 +238,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector(".rb-dub-preview video")?.readyState >= 2,
   );
-  assert.equal(await auditionVideo.evaluate((v) => v.duration), 90);
+  assert.equal(await auditionVideo.evaluate((v) => v.duration), 36);
   assert.ok(
     await auditionVideo.evaluate((v) => !v.muted && v.src.startsWith("blob:")),
   );
@@ -254,7 +270,7 @@ try {
   assert.deepEqual((await get("/localizations/" + jp.id)).takes, []);
   assert.ok(!(await get("/workspace")).media.some((m) => m.loc === jp.id));
   pass(
-    "当前译稿整集试配，实际解码 90 秒日语视频，桌面和手机可播放并关闭，正式音轨与成片记录均未增加",
+    "当前译稿整集试配，实际解码 36 秒日语视频，桌面和手机可播放并关闭，正式音轨与成片记录均未增加",
   );
   await button("导出字幕").click();
   const exported = await download(
@@ -296,7 +312,8 @@ try {
   await button("选择音轨并合成").click();
   await button("合成审核片").click();
   let media;
-  for (let round = 0; round < 120; round++) {
+  const maximum = (await get("/workspace")).lip_sync?.available ? 300 : 120;
+  for (let round = 0; round < maximum; round++) {
     const snapshot = await get("/workspace");
     const failed = snapshot.jobs.find(
       (j) => j.kind === "render" && j.loc === jp.id && j.state === "failed",
@@ -308,7 +325,11 @@ try {
     if (media) break;
     await page.waitForTimeout(1000);
   }
-  assert.ok(media, "Active revision was not rendered within 120s");
+  assert.ok(media, "Active revision was not rendered within " + maximum + "s");
+  if (maximum === 300) {
+    assert.equal(media.manifest.qc.lip_sync.segments, 6);
+    assert.ok(media.manifest.qc.lip_sync.frames > 250);
+  }
   assert.equal(media.revision, after.revision.id);
   const preview = page.getByLabel("日语审核片预览");
   await preview.waitFor();
@@ -336,14 +357,17 @@ try {
   const movie = await page.request.get(base + "/api/v1/assets/" + media.asset);
   assert.ok(movie.ok());
   writeFileSync(resolve(out, "converted-ja.mp4"), await movie.body());
-  pass("从日语 V2 逐段生成并审核六条配音，合成 90 秒 MP4");
+  pass("从日语 V2 逐段生成并审核六条配音，合成 36 秒 MP4");
   await page.goto(base + "/app/#/convert");
   await button("载入西语样例").click();
+  await button("翻译设置").click();
   await page.getByLabel("翻译方式").selectOption("fast");
   await button("一键翻译为日语").click();
   await page.getByLabel("第 1 段译文").fill("終電はもう出ましたか？");
   await button("保存到剧集").click();
   await button("保存并打开编辑器").click();
+  await page.waitForURL("**/produce/" + jp.id);
+  await page.getByRole("button", { name: "精细编辑", exact: true }).click();
   await page.waitForURL("**/studio/" + jp.id + "/text");
   await page
     .locator(".versionbar option")
@@ -363,6 +387,138 @@ try {
     6,
   );
   pass("快译改稿存为日语 V3，跳转到对应剧集，V2 及配音留存");
+  await page.goto(base + "/app/#/review/" + media.id);
+  await page.getByLabel("审核成片", { exact: true }).waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".rc-screen video")?.readyState >= 1,
+  );
+  await page
+    .locator(".rc-screen video")
+    .first()
+    .evaluate((v) => {
+      v.currentTime = 3;
+    });
+  await button("添加时间点批注").click();
+  await page.getByLabel("时间点批注内容").fill("复核本句日语是否与画面对齐");
+  const prompt = page.waitForEvent("dialog");
+  const attempt = page.evaluate(() => {
+    location.hash = "/delivery";
+  });
+  await (await prompt).dismiss();
+  await attempt;
+  assert.equal(
+    await page.getByLabel("时间点批注内容").inputValue(),
+    "复核本句日语是否与画面对齐",
+  );
+  await button("保存批注").click();
+  await page
+    .locator(".rc-note-list")
+    .getByText("复核本句日语是否与画面对齐")
+    .waitFor();
+  const markAt = async (time, note, category = "comment") => {
+    await page
+      .locator(".rc-screen video")
+      .first()
+      .evaluate((v, t) => {
+        v.currentTime = t;
+      }, time);
+    await button("添加时间点批注").click();
+    await page.getByLabel("批注类别").selectOption(category);
+    await page.getByLabel("时间点批注内容").fill(note);
+    await button("保存批注").click();
+    await page.locator(".rc-note-list").getByText(note).waitFor();
+  };
+  await markAt(3, "已核对首句字幕");
+  await markAt(3.2, "检查呼吸声是否自然", "audio");
+  await markAt(20, "复核双人对白的衔接");
+  await markAt(35, "检查结尾留白");
+  const markers = page.locator(".rc-markers button");
+  for (const width of [1366, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await markers.first().getByText("3", { exact: true }).waitFor();
+    await page.waitForFunction(
+      () => document.querySelectorAll(".rc-markers button").length === 3,
+    );
+    assert.equal(
+      await markers.evaluateAll((nodes) => {
+        const rects = nodes.map((n) => n.getBoundingClientRect());
+        return rects.every(
+          (a, i) =>
+            a.left >= 0 &&
+            a.right <= innerWidth &&
+            a.width >= 30 &&
+            (!i || a.left > rects[i - 1].right),
+        );
+      }),
+      true,
+    );
+  }
+  await markers.first().click();
+  await page
+    .locator(".rc-marker-details")
+    .getByText("检查呼吸声是否自然")
+    .click();
+  await page.waitForFunction(
+    () =>
+      Math.abs(document.querySelector(".rc-screen video").currentTime - 3.2) <
+      0.03,
+  );
+  await page.getByRole("button", { name: /未解决问题/ }).click();
+  assert.equal(await markers.count(), 1);
+  await button("标记已解决").click();
+  await page
+    .locator(".rc-note-list")
+    .getByText(/没有未解决/)
+    .waitFor();
+  assert.equal(await markers.count(), 0);
+  await button("全部批注").click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  pass(
+    "审核批注在窄屏下按位置合并，可精确跳转同一秒内的不同批注，未解决问题与时间轴同步",
+  );
+  await page.screenshot({
+    path: resolve(out, "review-before.jpg"),
+    quality: 93,
+    fullPage: true,
+  });
+  await button("通过成片").click();
+  await button("前往交付").waitFor();
+  await page.getByRole("link", { name: "下载交付包" }).waitFor();
+  await button("前往交付").click();
+  const pinned = page.locator(".rc-deliveries [data-current]");
+  await pinned.waitFor();
+  assert.ok(page.url().endsWith("/delivery/" + media.id));
+  const got = page.waitForEvent("download");
+  await pinned.getByRole("link", { name: "下载交付包" }).click();
+  const zip = await got;
+  assert.match(zip.suggestedFilename(), /ja-JP-V\d+\.zip$/);
+  await zip.saveAs(resolve(out, "delivery-ja.zip"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await pinned.locator("summary").click();
+  assert.ok(
+    (
+      await pinned.getByRole("link", { name: "SRT 字幕" }).getAttribute("href")
+    ).includes(after.revision.id),
+  );
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390,
+  );
+  await page.screenshot({
+    path: resolve(out, "delivery-mobile.jpg"),
+    quality: 93,
+    fullPage: true,
+  });
+  await pinned.getByRole("button", { name: "准备发布" }).click();
+  await page.getByRole("dialog").waitFor();
+  assert.equal(await page.getByLabel("已审核成片").inputValue(), media.id);
+  assert.ok((await page.getByLabel("作品标题").inputValue()).length > 0);
+  assert.equal((await get("/workspace")).publications.length, 0);
+  await page.keyboard.press("Escape");
+  await page.waitForURL("**/#/publish");
+  pass(
+    "V3 已创建后，审核并打包 V2 实际使用的日语字幕、音轨和成片，移动端带版本准备稿件，未发布",
+  );
   assert.deepEqual(errors, []);
   writeFileSync(
     resolve(out, "checks.json"),

@@ -19,9 +19,13 @@ class Responsibility(BaseModel):
     responsibility: Literal["制片", "译审", "配音", "合成", "发行"]
 
 
-class References(BaseModel):
+class ReferenceValues(BaseModel):
     glossary: str | None = Field(default=None, max_length=6000)
     voices: dict[str, Literal["A", "B"]] | None = Field(default=None, max_length=100)
+
+
+class References(ReferenceValues):
+    previous: ReferenceValues | None = None
 
 
 @router.patch("/{pid}/references")
@@ -29,6 +33,12 @@ def references(pid: str, body: References, db=Depends(database), user=Depends(ac
     role(user, "Editor")
     p = own(db, Project, pid, user)
     writable(p)
+    if body.previous is not None:
+        db.refresh(p, with_for_update=True)
+        writable(p)
+        prior = body.previous.model_dump(exclude_none=True)
+        if any(getattr(p, k) != v for k, v in prior.items()):
+            raise HTTPException(409, "项目设置已在别处更新。你的输入已保留，请对照最新设置后再保存。")
     if body.glossary is not None:
         p.glossary = body.glossary
     if body.voices is not None:

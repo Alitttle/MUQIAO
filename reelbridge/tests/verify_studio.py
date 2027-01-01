@@ -60,9 +60,12 @@ def local_studio():
 
 def verify():
     parser = argparse.ArgumentParser(description="使用独立数据库检查幕桥工作台，包括语种和浏览器回归。")
+    parser.add_argument("--lip-sync", action="store_true", help="在三集四语合成矩阵中启用真实口型模型")
     parser.add_argument("--matrix", action="store_true", help="额外用 ASR 重新制作三集四语成片")
     parser.add_argument("--evidence", action="store_true", help="使用本次矩阵结果更新 evidence/ 的样片和截图")
     args = parser.parse_args()
+    if args.lip_sync and not args.matrix:
+        parser.error("--lip-sync 请搭配 --matrix 使用")
     if args.evidence and not args.matrix:
         parser.error("--evidence 请搭配 --matrix 使用")
     if not (ROOT / "dist/app/index.html").is_file():
@@ -120,23 +123,49 @@ def verify():
                 "layout-stress",
                 "language-journey",
                 "first-project",
+                "onboarding",
+                "guided",
+                "guided-languages",
+                "lip-sync",
+                "voice-credits",
+                "human-recording",
+                "production-tools",
                 "browser",
+                "review-progress",
                 "studio-workbench",
+                "timing-tools",
+                "proofreading",
+                "subtitle-import",
                 "workspace-navigation",
                 "project-resources",
                 "marketing-pages",
+                "premiere",
+                "hero-motion",
                 "accounts-browser",
             ):
                 run(test + ".mjs")
         os.environ.pop("REEL_BASE_URL", None)
-        for test in ("translation", "accounts", "project_resources", "review_notes", "ops", "ops_browser"):
+        for test in ("guided", "quick_start", "translation", "accounts", "project_resources", "review_notes", "ops", "ops_browser"):
             run(test + ".py")
+        run("lip_selection.py")
+        if args.lip_sync:
+            run("lip_import.py")
         run("distribution.py", "--browser")
-        if args.matrix:
-            run("acceptance.py", "--matrix", *(["--evidence"] if args.evidence else []))
         clips = out / "language-journey.mjs"
-        run("check_samples.py", str(clips / "converted-ja.mp4"), str(clips / "preview-ja.mp4"))
+        run("check_delivery.py", str(clips))
+        matrix = out / "matrix"
+        if args.matrix:
+            run("acceptance.py", "--matrix", "--output", str(matrix), *(["--lip-sync"] if args.lip_sync else []))
+        run(
+            "check_samples.py",
+            str(clips / "converted-ja.mp4"),
+            str(clips / "preview-ja.mp4"),
+            *(["--matrix-dir", str(matrix)] if args.matrix else []),
+        )
         if args.evidence and not failed:
+            (ROOT / "evidence").mkdir(exist_ok=True)
+            for item in matrix.iterdir():
+                shutil.copyfile(item, ROOT / "evidence" / item.name)
             for file in ("browser.json", "项目工作台.png", "字幕工作台.png"):
                 shutil.copyfile(out / "browser.mjs" / file, ROOT / "evidence" / file)
     report.update(finished=datetime.now(timezone.utc).isoformat(), failed=failed)

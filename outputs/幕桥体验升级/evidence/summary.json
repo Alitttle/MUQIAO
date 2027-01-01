@@ -1,0 +1,187 @@
+{
+  "started": "2026-12-30T15:43:29.768759+00:00",
+  "tests": [
+    {
+      "name": "layout-stress.mjs",
+      "code": 0,
+      "seconds": 8.3
+    },
+    {
+      "name": "language-journey.mjs",
+      "code": 0,
+      "seconds": 190.36
+    },
+    {
+      "name": "first-project.mjs",
+      "code": 0,
+      "seconds": 57.03
+    },
+    {
+      "name": "onboarding.mjs",
+      "code": 0,
+      "seconds": 32.78
+    },
+    {
+      "name": "guided.mjs",
+      "code": 0,
+      "seconds": 124.55
+    },
+    {
+      "name": "guided-languages.mjs",
+      "code": 0,
+      "seconds": 186.51
+    },
+    {
+      "name": "lip-sync.mjs",
+      "code": 0,
+      "seconds": 265.09
+    },
+    {
+      "name": "voice-credits.mjs",
+      "code": 0,
+      "seconds": 14.39
+    },
+    {
+      "name": "human-recording.mjs",
+      "code": 0,
+      "seconds": 17.94
+    },
+    {
+      "name": "production-tools.mjs",
+      "code": 0,
+      "seconds": 60.67
+    },
+    {
+      "name": "browser.mjs",
+      "code": 0,
+      "seconds": 108.92
+    },
+    {
+      "name": "review-progress.mjs",
+      "code": 0,
+      "seconds": 2.99
+    },
+    {
+      "name": "studio-workbench.mjs",
+      "code": 0,
+      "seconds": 9.39
+    },
+    {
+      "name": "timing-tools.mjs",
+      "code": 0,
+      "seconds": 7.02
+    },
+    {
+      "name": "proofreading.mjs",
+      "code": 0,
+      "seconds": 3.8
+    },
+    {
+      "name": "subtitle-import.mjs",
+      "code": 0,
+      "seconds": 3.45
+    },
+    {
+      "name": "workspace-navigation.mjs",
+      "code": 0,
+      "seconds": 5.25
+    },
+    {
+      "name": "project-resources.mjs",
+      "code": 0,
+      "seconds": 3.73
+    },
+    {
+      "name": "marketing-pages.mjs",
+      "code": 0,
+      "seconds": 15.19
+    },
+    {
+      "name": "premiere.mjs",
+      "code": 0,
+      "seconds": 33.61
+    },
+    {
+      "name": "hero-motion.mjs",
+      "code": 0,
+      "seconds": 24.5
+    },
+    {
+      "name": "accounts-browser.mjs",
+      "code": 0,
+      "seconds": 18.12
+    },
+    {
+      "name": "guided.py",
+      "code": 0,
+      "seconds": 2.59
+    },
+    {
+      "name": "quick_start.py",
+      "code": 0,
+      "seconds": 24.48
+    },
+    {
+      "name": "translation.py",
+      "code": 0,
+      "seconds": 28.53
+    },
+    {
+      "name": "accounts.py",
+      "code": 0,
+      "seconds": 1.56
+    },
+    {
+      "name": "project_resources.py",
+      "code": 0,
+      "seconds": 1.23
+    },
+    {
+      "name": "review_notes.py",
+      "code": 0,
+      "seconds": 1.45
+    },
+    {
+      "name": "ops.py",
+      "code": 0,
+      "seconds": 1.81
+    },
+    {
+      "name": "ops_browser.py",
+      "code": 0,
+      "seconds": 6.38
+    },
+    {
+      "name": "lip_selection.py",
+      "code": 0,
+      "seconds": 6.7
+    },
+    {
+      "name": "lip_import.py",
+      "code": 0,
+      "seconds": 35.69
+    },
+    {
+      "name": "distribution.py",
+      "code": 0,
+      "seconds": 5.74
+    },
+    {
+      "name": "check_delivery.py",
+      "code": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "acceptance.py",
+      "code": 0,
+      "seconds": 1319.3
+    },
+    {
+      "name": "check_samples.py",
+      "code": 0,
+      "seconds": 80.94
+    }
+  ],
+  "finished": "2026-12-30T16:28:41.128557+00:00",
+  "failed": []
+}

@@ -1,0 +1,89 @@
+{
+  "fps": 24,
+  "audio_rate": 48000,
+  "clips": [
+    {
+      "file": "ja-JP.mp4",
+      "role": "林夏",
+      "locale": "ja-JP",
+      "phrase": "終電はまだ出ていませんか？",
+      "translation": "末班车还没开吗？",
+      "start": 0,
+      "frames": 78,
+      "sha256": "2c825aca7dc47ea8023716f9def164336d00f3a25d6cdc9e6ba821dbd892b328"
+    },
+    {
+      "file": "es-MX.mp4",
+      "role": "林夏",
+      "locale": "es-MX",
+      "phrase": "¿Todavía está aquí el último tren?",
+      "translation": "末班车还没开吗？",
+      "start": 78,
+      "frames": 78,
+      "sha256": "5587e61d724239acc8c64b87c153cd3736fc38a03a3a7db1b8696f526e9365af"
+    },
+    {
+      "file": "pt-BR.mp4",
+      "role": "林夏",
+      "locale": "pt-BR",
+      "phrase": "O último trem ainda está aqui?",
+      "translation": "末班车还没开吗？",
+      "start": 156,
+      "frames": 78,
+      "sha256": "4049a2f963d9f586b94ba9e7a9171236bf4079088ec6bc0c4d0ba281cb5c7a52"
+    },
+    {
+      "file": "en-US.mp4",
+      "role": "林夏",
+      "locale": "en-US",
+      "phrase": "Is the last train still here?",
+      "translation": "末班车还没开吗？",
+      "start": 234,
+      "frames": 78,
+      "sha256": "057f70e86ee16f5815be26db31ec9dde94b582b9bd1318b4d95e6e0dbdcef694"
+    },
+    {
+      "file": "zhou-ja-JP.mp4",
+      "role": "周叔",
+      "locale": "ja-JP",
+      "phrase": "このホームは二十年前に閉鎖された。",
+      "translation": "这座站台二十年前就停用了。",
+      "start": 312,
+      "frames": 96,
+      "sha256": "2d1082ccff46d3f56288f9d3aa623f46cf4900ab772b3d68c00f17a029859f08"
+    },
+    {
+      "file": "zhou-es-MX.mp4",
+      "role": "周叔",
+      "locale": "es-MX",
+      "phrase": "Cerraron este andén hace veinte años.",
+      "translation": "这座站台二十年前就停用了。",
+      "start": 408,
+      "frames": 96,
+      "sha256": "9046bd250cd8fbaade4dd6dc705b2d342cedc3a2f40fed4a58a0f6f72b60b280"
+    },
+    {
+      "file": "zhou-pt-BR.mp4",
+      "role": "周叔",
+      "locale": "pt-BR",
+      "phrase": "Essa plataforma fechou há vinte anos.",
+      "translation": "这座站台二十年前就停用了。",
+      "start": 504,
+      "frames": 96,
+      "sha256": "bf1a927c409f1cd0d2995d23fe75210a228039a3675ada824c76bc854bb7e5af"
+    },
+    {
+      "file": "zhou-en-US.mp4",
+      "role": "周叔",
+      "locale": "en-US",
+      "phrase": "This platform closed twenty years ago.",
+      "translation": "这座站台二十年前就停用了。",
+      "start": 600,
+      "frames": 96,
+      "sha256": "07870e5e1c44c36d7b315aea0134c18ff536b778dc5dfd55093e4112af1c9200"
+    }
+  ],
+  "sha256": "4c35956d868fb534a5cf316c037db02176fecad20cca4349b464ae39bf8572a5",
+  "frames": 696,
+  "duration": 29
+}

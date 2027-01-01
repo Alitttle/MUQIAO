@@ -1,0 +1,304 @@
+[
+  {
+    "video": {
+      "file": "cinema-ep1.mp4",
+      "size": 2632692,
+      "hash": "186cc9893c1ecddef44a590be997475242e0f2ff2560de6b4a4ac11406b1682f",
+      "meta": {
+        "duration": 90000,
+        "width": 540,
+        "height": 960,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_languages": [
+          "eng"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "cinema-ep1.jpg",
+      "size": 92344,
+      "hash": "6f57412092ca41a8f21af6cdd84c9a99cb5484ce85814145511793e2d8776d6a",
+      "meta": {}
+    },
+    "shots": [
+      [
+        0,
+        "arrival"
+      ],
+      [
+        2.25,
+        "lin"
+      ],
+      [
+        8,
+        "tracks"
+      ],
+      [
+        12,
+        "signal"
+      ],
+      [
+        15,
+        "zhou"
+      ],
+      [
+        20.5,
+        "ticket"
+      ],
+      [
+        26,
+        "book"
+      ],
+      [
+        30,
+        "lin"
+      ],
+      [
+        34,
+        "book"
+      ],
+      [
+        40,
+        "ticket"
+      ],
+      [
+        44,
+        "bench"
+      ],
+      [
+        46.5,
+        "zhou"
+      ],
+      [
+        53,
+        "tracks"
+      ],
+      [
+        58,
+        "clock"
+      ],
+      [
+        62.5,
+        "lin"
+      ],
+      [
+        66,
+        "clock"
+      ],
+      [
+        72.5,
+        "lamp"
+      ],
+      [
+        77.5,
+        "zhou"
+      ],
+      [
+        83,
+        "tracks"
+      ]
+    ]
+  },
+  {
+    "video": {
+      "file": "cinema-ep2.mp4",
+      "size": 2434001,
+      "hash": "b14dfdd2ccda8d53e3de50de45e4497bccae1c669333cbc83829fb460c150841",
+      "meta": {
+        "duration": 90000,
+        "width": 540,
+        "height": 960,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_languages": [
+          "eng"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "cinema-ep2.jpg",
+      "size": 107893,
+      "hash": "65313e78242be31e2c85009bbdf8053329493e5bc6d0507cf29214ed3ada6b40",
+      "meta": {}
+    },
+    "shots": [
+      [
+        0,
+        "window"
+      ],
+      [
+        3,
+        "lin"
+      ],
+      [
+        8.5,
+        "window"
+      ],
+      [
+        13,
+        "bench"
+      ],
+      [
+        17,
+        "zhou"
+      ],
+      [
+        22,
+        "window"
+      ],
+      [
+        27,
+        "portrait"
+      ],
+      [
+        33,
+        "recognition"
+      ],
+      [
+        39,
+        "portrait"
+      ],
+      [
+        45.5,
+        "memory"
+      ],
+      [
+        51,
+        "zhou"
+      ],
+      [
+        56,
+        "recognition"
+      ],
+      [
+        62,
+        "window"
+      ],
+      [
+        66,
+        "portrait"
+      ],
+      [
+        71,
+        "recognition"
+      ],
+      [
+        76,
+        "memory"
+      ],
+      [
+        81.5,
+        "portrait"
+      ],
+      [
+        86,
+        "tape"
+      ]
+    ]
+  },
+  {
+    "video": {
+      "file": "cinema-ep3.mp4",
+      "size": 2099783,
+      "hash": "4b8fa75577c5bb171564fbc27be41354a3ccf38f72c3e8973f84cc4e7410161c",
+      "meta": {
+        "duration": 90000,
+        "width": 540,
+        "height": 960,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codecs": [
+          "aac"
+        ],
+        "audio_languages": [
+          "eng"
+        ],
+        "audio_tracks": 1,
+        "subtitle_tracks": 0
+      }
+    },
+    "poster": {
+      "file": "cinema-ep3.jpg",
+      "size": 97536,
+      "hash": "6da67d10b3d03d14ae2318fb84cd387a498bd70d689950fd8caddbb336168b91",
+      "meta": {}
+    },
+    "shots": [
+      [
+        0,
+        "clock"
+      ],
+      [
+        2,
+        "zhou"
+      ],
+      [
+        6.5,
+        "clock"
+      ],
+      [
+        11.5,
+        "tape"
+      ],
+      [
+        17,
+        "lin"
+      ],
+      [
+        22,
+        "tape"
+      ],
+      [
+        28,
+        "portrait"
+      ],
+      [
+        35,
+        "memory"
+      ],
+      [
+        40,
+        "recognition"
+      ],
+      [
+        46,
+        "clock"
+      ],
+      [
+        51,
+        "tape"
+      ],
+      [
+        55,
+        "listening"
+      ],
+      [
+        61.5,
+        "portrait"
+      ],
+      [
+        67,
+        "memory"
+      ],
+      [
+        74,
+        "listening"
+      ],
+      [
+        80.5,
+        "exit"
+      ]
+    ]
+  }
+]

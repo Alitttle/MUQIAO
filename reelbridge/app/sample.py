@@ -1,21 +1,69 @@
 import json
-from .db import Asset, Episode, Localization, Project, Revision, ROOT, log
+from sqlalchemy import select, update
+from .db import Asset, Episode, Localization, Org, Project, Revision, ROOT, log
 
 
-def seed(db, user):
+def sample_files():
     folder = ROOT / "samples"
-    if not (folder / "manifest.json").exists():
+    # Existing sample/ep*.mp4 references must keep resolving to the old, immutable files.
+    # Only a newly created demo uses the new edition and its matching content hashes.
+    for name in ("motion.json", "storyboards.json", "manifest.json"):
+        path = folder / name
+        if path.is_file():
+            return json.loads(path.read_text("utf-8"))
+    return []
+
+
+def sample_script():
+    folder = ROOT / "samples"
+    name = "script.json" if (folder / "motion.json").exists() else "script-legacy.json"
+    return json.loads((folder / name).read_text("utf-8"))
+
+
+def ambience(db, ep):
+    if not db.get(Asset, ep.original).key.startswith("sample/"):
+        return None
+    return db.scalar(select(Asset).where(
+        Asset.project == ep.project, Asset.org == ep.org,
+        Asset.kind == "background", Asset.key.startswith("sample/"),
+    ))
+
+
+def current_edition():
+    files = sample_files()
+    return files[0]["video"]["file"] if files else ""
+
+
+def add_current(db, user):
+    """Explicit opt-in for older workspaces. Keep their previous edits and originals."""
+    filename = current_edition()
+    if not filename:
+        return None
+    # Serialize two tabs adding the same edition in SQLite as well as Postgres.
+    db.execute(update(Org).where(Org.id == user.org).values(name=Org.name))
+    existing = db.scalar(
+        select(Project).join(Asset, Asset.project == Project.id).where(
+            Project.org == user.org, Asset.key == "sample/" + filename, Asset.org == user.org
+        )
+    )
+    if existing:
+        return existing
+    return seed(db, user, "末班站台 · 体验样片")
+
+
+def seed(db, user, title="末班站台"):
+    files = sample_files()
+    if not files:
         return
-    files = json.loads((folder / "manifest.json").read_text("utf-8"))
-    story = json.loads((folder / "script.json").read_text("utf-8"))
+    story = sample_script()
     p = Project(
         org=user.org,
-        name="末班站台",
-        context="悬疑短剧。林夏拿着母亲留下的旧车票，回到一座停运二十年的车站。周叔认出了票上的字迹。",
+        name=title,
+        context="悬疑短剧。林夏拿着母亲留下的旧车票，回到一座停运二十年的车站。林夏从照片背面认出了周叔的笔迹，又在零点听到了母亲的留言。",
         source="en",
         locales=["es-MX", "en-US", "pt-BR", "ja-JP"],
         glossary="es-MX | Last Platform = Último Andén\npt-BR | Last Platform = Última Plataforma\nja-JP | Lin Xia = リン・シア",
-        voices={"林夏": "A", "周叔": "B"},
+        voices={"林夏": "A", "周叔": "B", "母亲": "A"},
     )
     db.add(p)
     db.flush()
@@ -26,7 +74,7 @@ def seed(db, user):
             a = Asset(
                 org=user.org,
                 project=p.id,
-                name=item["file"],
+                name="站台雨声 · 样片" if key == "background" else item["file"],
                 kind=kind,
                 key="sample/" + item["file"],
                 size=item["size"],
@@ -37,6 +85,9 @@ def seed(db, user):
             db.add(a)
             db.flush()
             return a.id
+
+        if i == 1 and "background" in media:
+            asset("background", "background", "audio/mp4")
 
         source_cues = [
             dict(
@@ -70,8 +121,7 @@ def seed(db, user):
             if i == 1 or (i == 2 and locale in ("es-MX", "en-US")):
                 col = {"en-US": 3, "es-MX": 4, "pt-BR": 5, "ja-JP": 6}[locale]
                 cues = [
-                    {**c, "target": row[col]}
-                    for c, row in zip(source_cues, chapter["lines"], strict=True)
+                    {**c, "target": row[col]} for c, row in zip(source_cues, chapter["lines"], strict=True)
                 ]
                 db.add(
                     Revision(
@@ -85,4 +135,5 @@ def seed(db, user):
                         review="draft",
                     )
                 )
-    log(db, user.org, user.name, "载入原创分镜样片", p.id, "3 集 × 90 秒，英文对白，四个目标市场。")
+    log(db, user.org, user.name, "载入原创短剧样片", p.id, "3 集英文对白，四个目标市场。")
+    return p

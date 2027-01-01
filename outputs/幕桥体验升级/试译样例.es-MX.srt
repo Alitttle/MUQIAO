@@ -1,0 +1,23 @@
+1
+00:00:02,500 --> 00:00:05,500
+El tren sale mañana.
+
+2
+00:00:06,040 --> 00:00:11,120
+Salió hace diez minutos. ¿Dónde encontraste ese boleto?
+
+3
+00:00:12,240 --> 00:00:16,940
+Mi mamá lo guardaba en un libro. Mire la fecha.
+
+4
+00:00:18,120 --> 00:00:22,380
+Cerraron este andén hace veinte años.
+
+5
+00:00:23,580 --> 00:00:27,600
+Entonces, ¿por qué sigue andando el reloj?
+
+6
+00:00:29,600 --> 00:00:33,320
+Escucha. Viene alguien.

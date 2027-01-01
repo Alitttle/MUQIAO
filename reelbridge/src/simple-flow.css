@@ -1,0 +1,650 @@
+/* Everyday work has a short navigation bar. Management and precision tools have their own expanded navigation. */
+.shell.flow-shell {
+  display: block;
+  --bar-height: 70px;
+}
+.flow-shell .topbar {
+  min-height: var(--bar-height);
+  padding: 10px clamp(22px, 4vw, 76px);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.flow-shell .topbar .toast {
+  flex: 1 1 100%;
+  order: 3;
+}
+.flow-logo {
+  --mq-logo-width: 8.5rem;
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-height: 42px;
+  margin-right: clamp(12px, 2.5vw, 48px);
+}
+.flow-hubs {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 42px);
+}
+.flow-hubs a,
+.flow-shell .topbar :is(.menu-toggle, .guide-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  gap: 7px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 15px;
+  min-height: 42px;
+  white-space: nowrap;
+}
+.flow-hubs a:is(:hover, [aria-current]) {
+  color: var(--ink);
+}
+.flow-hubs a[aria-current] {
+  font-weight: 650;
+}
+.flow-shell .topbar .menu-toggle {
+  margin-inline-start: clamp(0px, 2.4vw - 16px, 26px);
+  padding: 0;
+}
+.flow-shell .topbar .menu-toggle:hover {
+  background: transparent;
+}
+.flow-shell .guide-toggle {
+  padding: 5px 9px;
+}
+.flow-shell .topbar .global-actions {
+  gap: 10px;
+}
+.flow-shell .topbar .user-control {
+  padding: 0;
+}
+.flow-shell .user-control > span:last-child {
+  display: none;
+}
+.flow-shell .user-initial {
+  width: 33px;
+  height: 33px;
+  background: var(--soft);
+  color: var(--blue);
+  border: 0;
+}
+.flow-shell .sidebar {
+  display: none;
+}
+.flow-shell .sidebar.open {
+  display: flex;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(89vw, 302px);
+  z-index: 41;
+}
+.flow-shell .menu-close {
+  margin-left: auto;
+  display: flex;
+}
+.flow-shell .sidebar nav {
+  padding-inline: 16px;
+}
+.flow-shell .nav-item {
+  min-height: 44px;
+}
+.flow-shell .nav-backdrop,
+.flow-shell .nav-backdrop:hover:not(:disabled) {
+  position: fixed;
+  display: block;
+  inset: 0;
+  background: #0204038a;
+  border: 0;
+  border-radius: 0;
+  z-index: 40;
+}
+body:has(.sidebar.open) {
+  overflow: hidden;
+}
+.flow-shell .canvas {
+  width: min(100%, 1190px);
+  padding: clamp(34px, 4cqi, 64px) clamp(24px, 4cqi, 60px) 64px;
+}
+.flow-shell .canvas:has(.desk) {
+  width: min(100%, 1240px);
+}
+.flow-shell .canvas .title-row h1,
+.short-library h1 {
+  font-weight: 650;
+  font-size: clamp(24px, 2.4vw, 32px);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.flow-shell .title-row {
+  margin-bottom: 28px;
+}
+.flow-shell .canvas :is(p, small) {
+  line-height: 1.65;
+}
+.flow-shell .canvas .primary {
+  font-weight: 600;
+}
+.desk-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  min-height: clamp(338px, 30vw, 424px);
+  border-radius: 22px;
+  background: #0a1111;
+  color: white;
+  box-shadow: 0 1px 0 #ffffff0d;
+  outline: 1px solid #83888933;
+}
+.desk-art,
+.desk-stage::after {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 72% 45%;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+.desk-stage::after {
+  content: "";
+  background:
+    linear-gradient(
+      90deg,
+      #06100ff5,
+      #07100ff0 20%,
+      #07100f94 48%,
+      transparent 72%
+    ),
+    linear-gradient(0deg, #041211a8, transparent 30%);
+  z-index: -1;
+}
+.desk-stage.is-over {
+  outline: 2px dashed var(--blue);
+  outline-offset: 4px;
+}
+.desk-begin {
+  padding: 56px clamp(32px, 5cqi, 72px);
+  max-width: 72%;
+}
+.desk-stage h1 {
+  color: #fff;
+  font-weight: 650;
+  font-size: clamp(32px, 3.4vw, 48px);
+  letter-spacing: -0.035em;
+  line-height: 1.23;
+  margin: 0;
+}
+.desk .desk-stage p {
+  margin: 16px 0 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  color: #e2e7e6;
+}
+.desk-begin-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 38px;
+  flex-wrap: wrap;
+}
+.desk-begin-actions button,
+.desk-stage .desk-play {
+  display: inline-flex;
+  gap: 9px;
+  min-height: 50px;
+  background: #ecfffb0c;
+  border: 1px solid #e2fff94a;
+  border-radius: 10px;
+  font-size: 16px;
+  color: white;
+  padding: 0 24px;
+  font-weight: 550;
+}
+.desk-begin-actions button:first-child {
+  background: #fff;
+  border-color: white;
+  color: #0b1212;
+}
+.desk-begin-actions button:hover:not(:disabled),
+.desk-stage .desk-play:hover:not(:disabled) {
+  background: #30413f;
+}
+.desk-begin-actions button:first-child:hover:not(:disabled) {
+  background: #dde8e6;
+  color: #0b1212;
+}
+.desk-begin small {
+  display: block;
+  font-size: 13px;
+  margin-top: 15px;
+  color: #bcc7c6;
+}
+.desk-stage .desk-play {
+  position: absolute;
+  right: 26px;
+  bottom: 24px;
+  min-height: 41px;
+  padding-inline: 16px;
+  font-size: 14px;
+  background: #08100fc7;
+  backdrop-filter: blur(14px);
+  border-color: #e2fff92e;
+}
+.desk-continue {
+  margin-top: clamp(26px, 3.25vw, 48px);
+}
+.desk-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.desk-section h2 {
+  font-weight: 600;
+  font-size: clamp(19px, 1.65vw, 23px);
+  margin: 0;
+}
+.desk-section .text-button,
+.desk-versions .text-button {
+  padding: 6px 0;
+  color: var(--muted);
+}
+.desk-resume {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 22px;
+  margin-top: 14px;
+  border-radius: 15px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+}
+.desk-resume:hover:not(:disabled) {
+  background: var(--raised);
+  border-color: var(--control-line);
+}
+.desk-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--field);
+  flex: 0 0 132px;
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.desk-thumb img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 29%;
+}
+.desk-cut {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.desk-cut strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  font-weight: 600;
+}
+.desk-cut small {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+.desk-resume-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15px;
+  flex: none;
+  font-weight: 550;
+  margin-right: 12px;
+}
+.desk-lesson {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.desk-lesson .desk-trial {
+  padding-inline: 0;
+}
+.desk-lookup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 32px 24px;
+}
+.desk-lookup label {
+  position: relative;
+  flex: 1;
+}
+.desk-lookup label svg {
+  pointer-events: none;
+  z-index: 1;
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.flow-shell .desk-lookup input[type="search"] {
+  display: block;
+  width: 100%;
+  padding-left: 41px;
+}
+.desk-lookup :is(input, select) {
+  min-height: 44px;
+}
+.desk-lookup select {
+  width: min(22%, 210px);
+}
+.desk-results > section {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 6px 6px 12px;
+  margin-bottom: 18px;
+  background: var(--surface);
+}
+.desk-results .desk-resume {
+  border: none;
+  margin: 0;
+  background: transparent;
+}
+.desk-results .desk-resume:hover:not(:disabled) {
+  background: var(--raised);
+}
+.desk-results .desk-missing:not(:only-child) {
+  display: none;
+}
+.desk-versions {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 0 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  flex-wrap: wrap;
+}
+.desk-versions details {
+  flex: 1;
+  min-width: 0;
+}
+.desk-versions > button {
+  margin-left: auto;
+}
+.desk-versions summary {
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--muted);
+  width: fit-content;
+}
+.desk-versions details[open] {
+  flex: 1 1 100%;
+}
+.desk-versions details .desk-thumb {
+  flex-basis: 90px;
+}
+.desk-versions details .desk-resume {
+  padding: 10px;
+}
+@container work-area (max-width:940px) {
+  .flow-shell .topbar {
+    gap: 12px;
+    padding: 7px 18px;
+  }
+  .flow-shell .topbar .global-actions {
+    gap: 2px;
+  }
+  .flow-shell .topbar .menu-toggle {
+    margin: 0 0 0 4px;
+  }
+  .flow-shell .global-search {
+    margin-right: 0;
+  }
+  .flow-shell .flow-logo {
+    margin-right: 4px;
+    --mq-logo-width: 7.5rem;
+  }
+  .flow-shell .topbar .guide-toggle span {
+    display: none;
+  }
+  .desk-stage h1 {
+    font-size: 32px;
+  }
+  .desk-stage .desk-begin {
+    max-width: 70%;
+  }
+  .desk-stage .desk-play {
+    right: 18px;
+    bottom: 18px;
+  }
+  .desk-begin-actions {
+    margin-top: 25px;
+  }
+  .desk-begin-actions button {
+    padding: 0 18px;
+  }
+}
+@container work-area (max-width:735px) {
+  .flow-shell .flow-hubs {
+    display: none;
+  }
+  .flow-shell .topbar .menu-toggle {
+    order: -1;
+    margin: 0;
+  }
+  .flow-shell .topbar .menu-toggle span {
+    display: none;
+  }
+  .flow-shell .canvas {
+    padding: 24px 18px 36px;
+  }
+  .desk-begin-actions button {
+    font-size: 15px;
+    min-height: 46px;
+    padding: 0 14px;
+    gap: 7px;
+  }
+  .desk-stage .desk-begin {
+    max-width: 78%;
+    padding: 32px 24px;
+  }
+  .desk-art {
+    object-position: 70% center;
+  }
+  .desk-stage::after {
+    background:
+      linear-gradient(90deg, #070f10fa, #070f10b8 53%, transparent 95%),
+      linear-gradient(0deg, #070f10a6, transparent 45%);
+  }
+  .desk-stage .desk-play {
+    padding-inline: 12px;
+    right: 14px;
+    bottom: 14px;
+  }
+  .desk-resume {
+    padding: 13px;
+    gap: 14px;
+  }
+  .desk-resume-action {
+    margin-right: 0;
+    font-size: 14px;
+  }
+  .desk-thumb {
+    flex-basis: 103px;
+  }
+  .desk-cut strong {
+    font-size: 16px;
+  }
+  .desk-lookup {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .desk-lookup label {
+    flex: 1 1 100%;
+  }
+  .desk-lookup select {
+    flex: 1;
+    width: 45%;
+  }
+}
+@container work-area (max-width:565px) {
+  .flow-shell .topbar {
+    min-height: 60px;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+  .flow-shell .canvas {
+    padding: 18px 16px 28px;
+  }
+  .flow-shell .flow-logo {
+    --mq-logo-width: 7.1rem;
+  }
+  .desk-stage {
+    min-height: 0;
+    border-radius: 16px;
+    justify-content: flex-end;
+  }
+  .desk-art {
+    height: clamp(230px, 64cqi, 320px);
+    object-position: 89% 43%;
+  }
+  .desk-stage::after {
+    background:
+      linear-gradient(0deg, #081110 1%, #081110 40%, transparent 91%),
+      linear-gradient(-90deg, transparent 50%, #081110ab);
+    top: 0;
+    bottom: auto;
+    height: clamp(320px, 95cqi, 426px);
+  }
+  .desk-stage .desk-begin {
+    padding: clamp(165px, 45cqi, 210px) 20px 22px;
+    max-width: 100%;
+    width: 100%;
+  }
+  .desk-stage .desk-play {
+    top: 16px;
+    bottom: auto;
+    right: auto;
+    left: 16px;
+    font-size: 13px;
+    min-height: 38px;
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .desk-stage h1 {
+    font-size: clamp(23px, 7cqi, 32px);
+  }
+  .desk .desk-stage p {
+    margin-top: 10px;
+    font-size: 14px;
+    max-width: 22em;
+  }
+  .desk-begin-actions {
+    margin-top: 22px;
+    gap: 9px;
+  }
+  .desk-begin-actions button {
+    flex: 1 1 auto;
+    padding: 0 9px;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  .desk-begin small {
+    display: none;
+  }
+  .desk-resume {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+  .desk-thumb {
+    width: 100%;
+    aspect-ratio: 4/3;
+  }
+  .desk-cut {
+    gap: 3px;
+  }
+  .desk-cut small {
+    font-size: 12px;
+  }
+  .desk-resume-action {
+    justify-content: center;
+    grid-column: 1/-1;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .desk-lesson {
+    font-size: 13px;
+    margin-top: 22px;
+  }
+  .desk-lesson button {
+    min-height: 36px;
+  }
+  .desk-versions {
+    margin-inline: 10px;
+    gap: 8px;
+  }
+  .desk-versions button {
+    font-size: 13px;
+  }
+  .desk-versions summary {
+    font-size: 13px;
+  }
+}
+@container work-area (max-width:385px) {
+  .flow-shell .topbar {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .flow-shell .flow-logo {
+    --mq-logo-width: 6rem;
+    margin: 0;
+  }
+  .flow-shell .topbar .global-actions {
+    gap: 0;
+  }
+  .flow-shell .topbar .global-actions button {
+    min-width: 36px;
+    padding-inline: 4px;
+  }
+  .desk-stage .desk-begin {
+    padding-inline: 15px;
+  }
+  .desk-begin-actions button {
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .desk-begin-actions button svg {
+    width: 16px;
+  }
+}

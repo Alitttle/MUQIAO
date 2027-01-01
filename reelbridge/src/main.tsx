@@ -1,6 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Menu, Search, X } from "lucide-react";
+import {
+  Menu,
+  Moon,
+  Sun,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  X,
+  Clock3,
+  CircleHelp,
+} from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { Breadcrumb, Sidebar, WorkspaceSearch, navItems } from "./WorkspaceNav";
 import { api, ApiError, detail, type Workspace } from "./api";
@@ -10,13 +27,59 @@ import { Settings, Tasks } from "./Operations";
 import { Distribution } from "./Distribution";
 import { Review, Delivery } from "./ReviewCenter";
 import { Empty, Loading, Problem, Title } from "./ui";
-import { Dashboard } from "./Dashboard";
+import { GuidedStudio } from "./GuidedStudio";
+import { SampleIntro } from "./SampleIntro";
+import { Dashboard, Library } from "./Dashboard";
+import { StartVideo, isSub } from "./StartVideo";
+import { Guide } from "./Guide";
 import { QuickTranslate } from "./QuickTranslate";
 import { WorkspaceTools, toolRoutes } from "./WorkspaceTools";
 import "./typography.css";
 import "./style.css";
 import "./workspace.css";
 import "./workspace-frame.css";
+import { preference, remember, useAppearance } from "./preferences";
+import "./studio-theme.css";
+import "./completion.css";
+import "./workspace-start.css";
+import "./project-flow.css";
+import "./simple-flow.css";
+
+// Keep status messages in normal flow. On long pages use a visible slot near the work, never cover controls.
+function Notice({
+  message,
+  dismiss,
+}: {
+  message: string;
+  dismiss: () => void;
+}) {
+  const [slot, place] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const bar = document.querySelector(".topbar")?.getBoundingClientRect();
+    if (!bar || bar.top >= -4) return;
+    const candidates = [
+      ...document.querySelectorAll<HTMLElement>("[data-notice-slot]"),
+    ];
+    const local = candidates.find((el) => {
+      const box = el.getBoundingClientRect();
+      return (
+        !!el.getClientRects().length &&
+        box.top > 0 &&
+        box.top < innerHeight - 100
+      );
+    });
+    if (local) place(local);
+  }, [message]);
+  const view = (
+    <div className="toast" role="status">
+      <span>{message}</span>
+      <button aria-label="关闭提示" onClick={dismiss}>
+        <X size={16} />
+      </button>
+    </div>
+  );
+  return slot && slot.isConnected ? createPortal(view, slot) : view;
+}
 
 const hash = () => location.hash.slice(1).replace(/^\//, "") || "dashboard";
 function App() {
@@ -26,9 +89,14 @@ function App() {
     [menu, setMenu] = useState(false),
     [searchOpen, setSearchOpen] = useState(false),
     [toast, setToast] = useState("");
-  const [project, choose] = useState(
-    () => localStorage.getItem("reel-project") || "",
-  );
+  const [project, choose] = useState(() => preference("reel-project") || "");
+  const [incoming, setIncoming] = useState<{ file: File; subtitle?: File }>();
+  const [guide, setGuide] = useState(false);
+  const [fold, setFold] = useState(() => preference("mq-sidebar") === "fold");
+  const [light, setLight] = useAppearance();
+  useEffect(() => {
+    remember("mq-sidebar", fold ? "fold" : "full");
+  }, [fold]);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [entering, setEntering] = useState(false);
   const dirty = useRef(false),
@@ -41,6 +109,7 @@ function App() {
   const notify = useCallback((m: string) => {
     setToast(m);
     clearTimeout(timer.current);
+    if (!m) return;
     timer.current = window.setTimeout(() => setToast(""), 5500);
   }, []);
   const refresh = useCallback(async () => {
@@ -96,7 +165,7 @@ function App() {
       if (next === current.current) return;
       if (
         dirty.current &&
-        !confirm("离开将丢失未保存或未下载的字幕，继续吗？")
+        !confirm("有未保存修改或正在处理的文件，确定离开吗？")
       ) {
         history.replaceState(null, "", "#/" + current.current);
         return;
@@ -121,17 +190,52 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    if (project) localStorage.setItem("reel-project", project);
+    if (project) remember("reel-project", project);
   }, [project]);
   const [page, lid, tab] = route.split("/");
+  const simple = [
+    "dashboard",
+    "start",
+    "sample",
+    "convert",
+    "library",
+    "produce",
+  ].includes(page);
+  // Resolve the sample within this session. Never assume a public ID or replace a signed-in workspace.
+  useEffect(() => {
+    if (page !== "sample" || !w) return;
+    const first = w.episodes.find(
+      (e) =>
+        e.sample &&
+        e.filename === w.sample_edition &&
+        e.number === 1 &&
+        w.projects.some((p) => p.id === e.project && !p.archived),
+    );
+    const tracks = first
+      ? w.localizations.filter((l) => l.episode === first.id)
+      : [];
+    const target = tracks.find((l) => l.locale === "ja-JP") || tracks[0];
+    if (!target) return;
+    const next = "produce/" + target.id;
+    current.current = next;
+    history.replaceState(null, "", "#/" + next);
+    setRoute(next);
+  }, [w, page, notify]);
   const ready = w !== null;
-  const hasJobs = !!w?.jobs.some(
-    (j) => j.state === "queued" || j.state === "running",
-  );
+  // A worker can finish between the episode and job queries. Keep checking
+  // the imported episode even if the recent job list already says "done".
+  const attaching = page === "convert" && lid === "attach" && !!tab;
+  const hasJobs =
+    !!w &&
+    (!!(w.job_counts?.queued || w.job_counts?.running) ||
+      w.jobs.some((j) => j.state === "queued" || j.state === "running") ||
+      (attaching &&
+        w.episodes.some((ep) => ep.id === tab && ep.state === "inspecting")));
   useEffect(() => {
     const watchReview = page === "review";
     const watchPage =
       watchReview ||
+      attaching ||
       [
         "publish",
         "calendar",
@@ -141,7 +245,7 @@ function App() {
         "tasks",
         "versions",
       ].includes(page);
-    if (!ready || (!hasJobs && !watchPage)) return;
+    if (!ready) return;
     let active = true,
       fetching = false;
     async function sync() {
@@ -155,7 +259,7 @@ function App() {
         fetching = false;
       }
     }
-    if (watchPage) void sync();
+    if (watchPage || page === "studio" || page === "produce") void sync();
     const id =
       hasJobs || watchReview
         ? window.setInterval(sync, hasJobs ? 1500 : 5000)
@@ -168,7 +272,7 @@ function App() {
       window.removeEventListener("focus", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [page, ready, hasJobs, refresh]);
+  }, [page, route, ready, hasJobs, attaching, refresh]);
   useEffect(() => {
     if (!menu) return;
     const trigger = document.activeElement as HTMLElement | null;
@@ -177,10 +281,11 @@ function App() {
       Array.from(
         sidebar?.querySelectorAll<HTMLElement>("button, summary, a[href]") ||
           [],
-      ).filter((b) => b.offsetParent !== null);
+      ).filter((b) => !b.matches(":disabled") && b.getClientRects().length > 0);
+    const available = controls();
     (
-      sidebar?.querySelector<HTMLButtonElement>('[aria-current="page"]') ||
-      controls()[0]
+      available.find((b) => b.getAttribute("aria-current") === "page") ??
+      available[0]
     )?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenu(false);
@@ -226,19 +331,26 @@ function App() {
     return () => removeEventListener("keydown", key);
   }, []);
   const go = (to: string) => {
+    notify("");
     location.hash = "/" + to;
     setMenu(false);
   };
+  function onFile(file: File, subtitle?: File) {
+    setIncoming({ file, subtitle });
+    go(isSub(file) ? "convert" : "start");
+  }
   const p = w?.projects.find((x) => x.id === project),
     currentLoc = w?.localizations.find((x) => x.id === lid),
     ep = w?.episodes.find((e) => e.id === currentLoc?.episode);
-  const editingProject = page === "studio" ? ep?.project : undefined;
+  const editingProject = ["studio", "produce"].includes(page)
+    ? ep?.project
+    : undefined;
   useEffect(() => {
     if (editingProject) choose(editingProject);
   }, [editingProject]);
   useEffect(() => {
-    if (currentLoc && page === "studio" && ep)
-      localStorage.setItem("mq-last-" + ep.project, currentLoc.id);
+    if (currentLoc && (page === "studio" || page === "produce") && ep)
+      remember("mq-last-" + ep.project, currentLoc.id);
   }, [currentLoc, page, ep]);
   const active =
     page === "studio"
@@ -248,14 +360,25 @@ function App() {
           ? "voice"
           : "text"
       : page;
-  const title = navItems.find((n) => n.key === active)?.label || "项目工作台";
+  const title =
+    page === "library"
+      ? "我的项目"
+      : page === "produce"
+        ? "短剧制作"
+        : navItems.find((n) => n.key === active)?.label || "项目工作台";
+  useEffect(() => {
+    document.title = [ep?.title, title, "幕桥 MUQIAO"]
+      .filter(Boolean)
+      .join(" · ");
+  }, [title, ep?.title]);
+  const queue = (w?.job_counts.running || 0) + (w?.job_counts.queued || 0);
   function open(key: string) {
     if (["voice", "text", "make"].includes(key)) {
       const episode = w?.episodes.find((e) => e.project === project);
       const first = w?.localizations.find(
         (l) => l.episode === episode?.id && l.locale === p?.locales[0],
       );
-      const last = localStorage.getItem("mq-last-" + project);
+      const last = preference("mq-last-" + project);
       const previous = w?.localizations.find(
         (l) =>
           l.id === last &&
@@ -310,6 +433,7 @@ function App() {
     <div
       className={
         "shell " +
+        (simple ? "flow-shell " : fold ? "is-folded " : "") +
         (page === "studio" && lid ? "creative-shell" : "management-shell")
       }
     >
@@ -331,7 +455,7 @@ function App() {
         />
       )}
       <Sidebar
-        active={active}
+        active={page === "produce" ? "text" : active}
         menu={menu}
         close={() => setMenu(false)}
         open={open}
@@ -339,6 +463,27 @@ function App() {
       />
       <div className="shell-main" inert={menu}>
         <header className="topbar">
+          {simple && (
+            <a className="flow-logo" aria-label="幕桥工作台" href="#/dashboard">
+              <BrandLogo />
+            </a>
+          )}
+          {simple && (
+            <nav className="flow-hubs" aria-label="常用入口">
+              <a
+                aria-current={page === "dashboard" ? "page" : undefined}
+                href="#/dashboard"
+              >
+                工作台
+              </a>
+              <a
+                aria-current={page === "library" ? "page" : undefined}
+                href="#/library"
+              >
+                我的项目
+              </a>
+            </nav>
+          )}
           <button
             className="icon menu-toggle"
             aria-label="打开导航"
@@ -346,13 +491,39 @@ function App() {
             aria-expanded={menu}
             onClick={() => setMenu(!menu)}
           >
-            <Menu size={20} />
+            <Menu size={simple ? 17 : 20} />
+            {simple && <span>全部工具</span>}
           </button>
-          <Breadcrumb
-            org={w?.organization ?? "本地制作组"}
-            title={title}
-            episode={ep?.title}
-          />
+          {!simple && (
+            <>
+              <button
+                className="icon nav-resize"
+                aria-label={fold ? "展开侧栏" : "收起侧栏"}
+                aria-controls="workspace-sidebar"
+                aria-expanded={!fold}
+                title={fold ? "展开侧栏" : "收起侧栏，专注编辑"}
+                onClick={() => setFold(!fold)}
+              >
+                {fold ? (
+                  <PanelLeftOpen size={18} />
+                ) : (
+                  <PanelLeftClose size={18} />
+                )}
+              </button>
+              <Breadcrumb
+                org={w.organization}
+                title={title}
+                episode={ep?.title}
+              />
+            </>
+          )}
+          {toast && (
+            <Notice
+              key={toast + route}
+              message={toast}
+              dismiss={() => setToast("")}
+            />
+          )}
           <div className="global-actions">
             <button
               className="global-search"
@@ -360,8 +531,34 @@ function App() {
               onClick={() => setSearchOpen(true)}
             >
               <Search size={16} />
-              <span>搜索工作区</span>
+              <span>{simple ? "搜索" : "搜索工作区"}</span>
               <kbd>Ctrl K</kbd>
+            </button>
+            <button
+              className="icon task-link"
+              onClick={() => go("tasks")}
+              title="制作任务"
+              aria-label={"查看制作任务，" + queue + " 项处理中"}
+            >
+              <Clock3 size={17} />
+              {queue > 0 && <small>{queue}</small>}
+            </button>
+            <button
+              className="icon theme-toggle"
+              onClick={() => setLight(!light)}
+              title={light ? "切换深色" : "切换浅色"}
+              aria-label={light ? "切换深色" : "切换浅色"}
+            >
+              {light ? <Moon size={17} /> : <Sun size={17} />}
+            </button>
+            <button
+              className="icon guide-toggle"
+              onClick={() => setGuide(true)}
+              aria-label="新手指南"
+              title="新手指南"
+            >
+              <CircleHelp size={18} />
+              {simple && <span>帮助</span>}
             </button>
             <button
               className="user-control"
@@ -389,18 +586,55 @@ function App() {
               <WorkspaceTools
                 key={page}
                 {...props}
+                onDirty={onDirty}
                 page={page}
                 selected={project}
                 choose={choose}
               />
             ) : page === "convert" ? (
-              <QuickTranslate {...props} onDirty={onDirty} />
+              <QuickTranslate
+                key={w.user.id}
+                {...props}
+                onDirty={onDirty}
+                incoming={incoming?.file}
+                consume={() => setIncoming(undefined)}
+                example={lid === "try"}
+                attach={lid === "attach" ? tab : undefined}
+              />
+            ) : page === "start" ? (
+              <StartVideo
+                key={route}
+                {...props}
+                translated={lid === "translated"}
+                choose={choose}
+                onDirty={onDirty}
+                incoming={incoming?.file}
+                incomingSubtitle={incoming?.subtitle}
+                consume={() => setIncoming(undefined)}
+                onFile={onFile}
+              />
             ) : page === "dashboard" ? (
-              <Dashboard {...props} selected={project} choose={choose} />
+              <Dashboard
+                {...props}
+                selected={project}
+                choose={choose}
+                onFile={onFile}
+              />
+            ) : page === "sample" ? (
+              <SampleIntro {...props} choose={choose} />
+            ) : page === "produce" ? (
+              <GuidedStudio
+                key={w.user.id + "/" + lid}
+                lid={lid}
+                {...props}
+                onDirty={onDirty}
+              />
+            ) : page === "library" ? (
+              <Library {...props} selected={project} choose={choose} />
             ) : page === "studio" ? (
               lid ? (
                 <Studio
-                  key={route}
+                  key={w.user.id + "/" + lid}
                   {...props}
                   lid={lid}
                   tab={tab || "text"}
@@ -415,11 +649,11 @@ function App() {
                 </>
               )
             ) : page === "tasks" ? (
-              <Tasks {...props} />
+              <Tasks key={route} {...props} jobId={lid} />
             ) : page === "review" ? (
-              <Review {...props} initialMedia={lid} />
+              <Review {...props} initialMedia={lid} onDirty={onDirty} />
             ) : page === "delivery" ? (
-              <Delivery {...props} />
+              <Delivery key={route} {...props} initialMedia={lid} />
             ) : page === "publish" ||
               page === "calendar" ||
               page === "channels" ||
@@ -429,6 +663,10 @@ function App() {
                 {...props}
                 view={page}
                 prepare={page === "publish" && lid === "new"}
+                initialMedia={
+                  page === "publish" && lid === "new" ? tab : undefined
+                }
+                onDirty={onDirty}
               />
             ) : page === "settings" || page === "environment" ? (
               <Settings
@@ -440,6 +678,7 @@ function App() {
               page === "versions" ||
               page === "assets" ? (
               <Projects
+                onDirty={onDirty}
                 key={page}
                 {...props}
                 selected={project}
@@ -456,6 +695,7 @@ function App() {
           </div>
         </main>
       </div>
+      {guide && <Guide w={w} go={go} close={() => setGuide(false)} />}
       {searchOpen && w && (
         <WorkspaceSearch
           w={w}
@@ -464,14 +704,6 @@ function App() {
           go={go}
           close={() => setSearchOpen(false)}
         />
-      )}
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-          <button aria-label="关闭提示" onClick={() => setToast("")}>
-            <X size={14} />
-          </button>
-        </div>
       )}
     </div>
   );

@@ -392,7 +392,17 @@ function ProductionPath({
       ),
       "voice",
     ],
-    ["同步口型", "二维实验样片", "voice"],
+    [
+      "数字人口型同步",
+      master?.manifest.qc.lip_sync
+        ? master.manifest.qc.lip_sync.frames
+          ? "已处理 " + master.manifest.qc.lip_sync.segments + " 句"
+          : "保留原画"
+        : w.lip_sync?.available
+          ? "可选"
+          : "未启用",
+      "voice",
+    ],
     [
       "校对字幕与音轨",
       rev

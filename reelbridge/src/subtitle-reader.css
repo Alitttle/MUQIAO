@@ -1,0 +1,39 @@
+.mq-subtitle-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  line-height: 1.65;
+}
+.mq-subtitle-reader p,
+.mq-read-example small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  margin: 0;
+}
+.mq-subtitle-reader p:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+.mq-read-example {
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  background: var(--field);
+  border-radius: 10px;
+  overflow: auto;
+  max-height: 30dvh;
+}
+.mq-read-example div {
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mq-read-example div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.mq-subtitle-reader .actions {
+  justify-content: flex-end;
+}

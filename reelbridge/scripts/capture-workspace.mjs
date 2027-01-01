@@ -8,7 +8,7 @@ assert.ok(
   base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base) && !base.endsWith(":8716"),
   "Use the local QA server",
 );
-const out = resolve(".qa/workspace-captures");
+const out = resolve(process.env.REEL_CAPTURE_OUT || ".qa/workspace-captures");
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   executablePath: [
@@ -21,6 +21,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({
   viewport: { width: 1376, height: 1160 },
   deviceScaleFactor: 1,
+  reducedMotion: "reduce",
 });
 page.setDefaultTimeout(15000);
 const cdp = await page.context().newCDPSession(page);
@@ -88,7 +89,7 @@ async function settleVideo(sec = 3) {
     return v && !v.seeking && v.readyState >= 2;
   });
   // Let the browser finish the native buffering indicator before taking a still.
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(1650);
 }
 try {
   await api("/session/start", {});
@@ -115,34 +116,61 @@ try {
     }
     throw Error(kind + " timeout");
   }
-  await view("projects", ".market-cell");
-  await button("上传剧集").click();
+  await view("dashboard", ".desk");
+  await shoot("dashboard", ".desk", 920);
+  await view("start", ".qs-page");
   await page
-    .getByLabel("选择剧集文件")
-    .setInputFiles(resolve("samples/ep1.mp4"));
+    .getByLabel("选择原片")
+    .setInputFiles(resolve("samples/motion-ep1.mp4"));
+  await page.getByLabel("项目名称").fill("末班站台 · 第一集");
+  await page.getByLabel("目标语言", { exact: true }).selectOption("ja-JP");
   await page.getByRole("checkbox", { name: /我有权处理/ }).check();
-  await page.waitForTimeout(270);
-  await shoot("upload", "dialog", 960, 0);
-  await button("关闭").click();
+  await settleVideo(3.45);
+  await shoot("upload", ".qs-layout", 1000);
+  await button("移除所选视频").click();
+  await view("produce/" + ja.id, ".guided-line textarea");
+  await settleVideo(3.5);
+  await shoot("check", ".guided", 1050);
   await view("studio/" + es.id + "/text", ".editor-grid");
   await settleVideo();
   await shoot(
-    "subtitles",
-    ".editor-grid .edit-panel,.rb-rail,.rb-monitor",
-    790,
-  );
-  await shoot(
     "localize",
-    ".rb-action-row,.editor-grid .edit-panel,.rb-rail,.rb-monitor",
-    792,
+    ".rb-context,.rb-action-row,.editor-grid .edit-panel,.rb-rail,.rb-monitor",
+    1160,
+  );
+  await page.locator(".cue-list .cue").nth(2).click();
+  await settleVideo(15.4);
+  await page.locator(".rb-cue-settings summary").click();
+  await page.waitForTimeout(300);
+  await shoot(
+    "subtitles",
+    ".editor-grid .edit-panel,.rb-rail,.rb-monitor,.rb-timeboard",
+    1120,
   );
   await submit(es, "asr");
   await view("studio/" + es.id + "/text/detection", ".inspection-body");
-  await settleVideo();
-  await shoot("detect", ".rb-context,.inspect,.editor-grid .edit-panel", 645);
+  await page.locator(".cue-list .cue").nth(3).click();
+  await settleVideo(19);
+  await page
+    .locator(".inspection-body")
+    .getByText(/置信度/)
+    .waitFor();
+  await shoot(
+    "detect",
+    ".rb-context,.inspect,.rb-action-row,.editor-grid .edit-panel,.rb-rail,.rb-monitor",
+    1280,
+  );
   await api("/revisions/" + ja.latest + "/approve", {});
   await submit(ja, "tts", { voice: "project" });
-  const takes = (await api("/localizations/" + ja.id)).takes;
+  await view("produce/" + ja.id, ".guided-speaker");
+  await settleVideo(8.02);
+  await shoot("listen", ".guided", 1110);
+  const trackData = await api("/localizations/" + ja.id);
+  const keys = trackData.revision.segments.map((c) => c.key);
+  const takes = trackData.takes.sort(
+    (a, b) => keys.indexOf(a.cue) - keys.indexOf(b.cue),
+  );
+  takes.unshift(...takes.splice(1, 1));
   for (let i = 1; i < takes.length; i++)
     await api("/takes/" + takes[i].id + "/approve", {});
   await view("studio/" + ja.id + "/voice", ".take");
@@ -151,18 +179,33 @@ try {
     await api("/localizations/" + ja.id)
   ).revision.segments.findIndex((c) => c.key === takes[0].cue);
   await page.locator(".cue-list .cue").nth(draftIndex).click();
-  await page.waitForTimeout(550);
+  await settleVideo(7.3);
   await shoot("voice", ".editor-grid .edit-panel,.rb-monitor,.rb-rail", 820);
   await api("/takes/" + takes[0].id + "/approve", {});
   await view("studio/" + ja.id + "/make", ".manifest-row");
-  await shoot("produce", ".production", 800);
+  await shoot("produce", ".rb-context,.production", 1230);
   const media = await submit(ja, "render", {
     takes: Object.fromEntries(takes.map((t) => [t.cue, t.id])),
+    background: w.backgrounds.find((a) => a.sample && a.project === ep.project)
+      ?.id,
+  });
+  await api("/media/" + media.media + "/notes", {
+    at_ms: 3000,
+    category: "comment",
+    text: "首句已核对，字幕和台词同步。",
+  });
+  await api("/media/" + media.media + "/notes", {
+    at_ms: 14200,
+    category: "comment",
+    text: "转场处保留停顿。",
   });
   await view("review/" + media.media, ".rc-view video");
-  await settleVideo();
-  await shoot("review", ".rc-view,.rc-comments", 795);
+  await settleVideo(25);
+  await shoot("review", ".rc-view,.rc-comments", 1280);
   await api("/media/" + media.media + "/review", { decision: "approved" });
+  await view("produce/" + ja.id, ".guided .guided-next");
+  await settleVideo(3.3);
+  await shoot("download", ".guided", 1100);
   const accounts = [
     ["YouTube", "幕桥短剧 · 日本語"],
     ["Instagram", "幕桥劇場"],
@@ -185,7 +228,7 @@ try {
   });
   await api("/publication-batches", { variants });
   await view("publish", ".dp-record");
-  await shoot("distribute", ".dp-workspace", 840);
+  await shoot("distribute", ".dp-workspace", 1280);
   await view("calendar", ".dp-calendar");
   await button("月").click();
   await page.waitForTimeout(380);

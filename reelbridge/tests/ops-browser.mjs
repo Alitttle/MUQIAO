@@ -90,12 +90,35 @@ try {
   });
   await page.goto(base + "/admin/");
   await page.getByRole("heading", { name: "运营员登录" }).waitFor();
+  await page.screenshot({ path: resolve(out, "access.jpg") });
+  await page.getByRole("button", { name: "显示密码" }).click();
+  assert.equal(await page.getByLabel("运营密码").getAttribute("type"), "text");
+  await page.getByRole("button", { name: "隐藏密码" }).click();
+  assert.equal(
+    await page.getByLabel("运营密码").getAttribute("type"),
+    "password",
+  );
   assert.equal(
     await page.getByRole("navigation", { name: "运营导航" }).count(),
     0,
   );
   await login();
   await page.getByText("验收联系人").waitFor();
+  await page.getByRole("button", { name: "切换到浅色" }).click();
+  assert.equal(
+    await page.locator("html").getAttribute("data-appearance"),
+    "light",
+  );
+  await page.screenshot({ path: resolve(out, "ops-light.jpg") });
+  await page.getByRole("button", { name: "切换到深色" }).click();
+  const query = page.getByRole("textbox", { name: "搜索记录" });
+  await query.fill("nonexistent-987654");
+  await query.press("Enter");
+  await page.getByRole("button", { name: "返回全部记录" }).click();
+  assert.equal(await query.inputValue(), "");
+  await page.getByText("验收联系人").waitFor();
+  await page.getByRole("link", { name: "查看全部客户用户" }).click();
+  await page.getByRole("heading", { name: pages.users }).waitFor();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const key of Object.keys(pages)) {
@@ -119,7 +142,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await open("overview");
   await page.getByRole("button", { name: "展开运营导航" }).click();
-  await page.getByRole("link", { name: "客户组织" }).click();
+  await page.getByRole("link", { name: "客户组织", exact: true }).click();
   await page.getByRole("heading", { name: "客户组织" }).waitFor();
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const key of ["organizations", "users", "providers", "platforms"]) {
@@ -147,6 +170,21 @@ try {
   await page.getByLabel("本机处理单价").fill("1.2345");
   await page.getByLabel("运营会话有效期").fill("7");
   await page.getByLabel("变更原因").fill("本机计价验收");
+  for (const leave of [
+    page.getByRole("button", { name: "刷新" }),
+    page.getByRole("link", { name: "操作审计" }),
+  ]) {
+    const shown = page.waitForEvent("dialog");
+    const change = leave.click();
+    await (await shown).dismiss();
+    await change;
+    await page.waitForURL("**/#/config");
+    assert.equal(
+      await page.getByLabel("变更原因").inputValue(),
+      "本机计价验收",
+    );
+    assert.equal(await page.getByLabel("本机处理单价").inputValue(), "1.2345");
+  }
   await page.getByRole("button", { name: "保存系统配置" }).click();
   await page.getByText("系统配置已保存。").waitFor();
   assert.deepEqual(

@@ -1,0 +1,95 @@
+.voice-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+.voice-form .check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 40px;
+}
+.voice-form .check input {
+  flex: none;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.voice-form button {
+  min-height: 42px;
+  justify-content: center;
+}
+.voice-form :is(p, strong, span) {
+  overflow-wrap: anywhere;
+}
+.voice-script,
+.voice-audio,
+.voice-capture {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border-radius: var(--radius-media);
+  background: var(--field);
+}
+.voice-script strong {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: var(--app-meta);
+}
+.voice-script p {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-height: 8.5rem;
+  overflow: auto;
+}
+.voice-choices,
+.voice-capture > div,
+.voice-audio > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.voice-choices {
+  flex-wrap: wrap;
+}
+.voice-choices button {
+  flex: 1 1 9.5rem;
+}
+.voice-audio .icon {
+  flex: none;
+}
+.voice-audio audio {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+}
+.voice-capture > div {
+  color: var(--color-error);
+  font-variant-numeric: tabular-nums;
+}
+.voice-capture progress {
+  accent-color: var(--color-error);
+  height: 0.875rem;
+}
+.voice-form .hint {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.voice-form > .primary {
+  min-height: 44px;
+}
+@media (max-width: 400px) {
+  dialog:has(.voice-form) {
+    padding: 1rem;
+  }
+  .voice-script,
+  .voice-audio,
+  .voice-capture {
+    padding: 0.75rem;
+  }
+}

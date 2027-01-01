@@ -119,7 +119,9 @@ def probe(path, kind="video"):
         fps = round(float(Fraction(v.get("avg_frame_rate", "0"))), 3)
     except (ValueError, ZeroDivisionError):
         fps = 0
+    rotation = next((d["rotation"] for d in v.get("side_data_list", []) if "rotation" in d), 0)
     return {
+        **({"rotation": int(rotation)} if rotation else {}),
         "duration": length,
         "width": v.get("width", 0),
         "height": v.get("height", 0),
@@ -248,7 +250,9 @@ def poster(path, dest):
     )
 
 
-def compose(source, metadata, cues, clips, background, output, work, quality="standard", *, locale, audition=False):
+def compose(source, metadata, cues, clips, background, output, work, quality="standard", *,
+            locale, audition=False, lip_sync=False, lip_targets=None, lip_delays=None,
+            source_digest=None, offset=0, progress=None):
     """Fit dialogue to the timeline. Temporary auditions have a distinct, bounded rendition."""
     rate = 24000
     audio = bytearray(round(metadata["duration"] * rate / 1000) * 2)
@@ -275,13 +279,30 @@ def compose(source, metadata, cues, clips, background, output, work, quality="st
             "pipe:1",
         )
         start = round(cue["start"] * rate / 1000) * 2
-        limit = round(cue["end"] * rate / 1000) * 2 - start
+        limit = min(len(audio), round(cue["end"] * rate / 1000) * 2) - start
         audio[start : start + min(limit, len(pcm))] = pcm[:limit]
         fitted.append(round(speed, 3))
     with wave.open(str(work / "dialogue.wav"), "wb") as wav:
         wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
         wav.writeframes(audio)
     (work / "captions.srt").write_text(captions(cues, "srt"), encoding="utf-8")
+    sync_qc = None
+    if lip_sync:
+        from .lipsync import synchronize
+
+        synced = work / "lips.mp4"
+        absolute = [{**c, "start": c["start"] + offset, "end": c["end"] + offset} for c in cues]
+        sync_qc = synchronize(
+            source, metadata, absolute, work / "dialogue.wav", synced,
+            targets=lip_targets, delays=lip_delays, digest=source_digest, offset=offset,
+            preview=audition, progress=progress,
+        )
+        if sync_qc["frames"]:
+            source = synced
+        elif audition:
+            if len(cues) > 1:
+                raise StudioError("没有找到清晰的说话人。可先试听配音，确认字幕后再逐句选人。")
+            raise StudioError("这句没有找到清晰的说话人。请指定人物位置或换一句试试，画外音可选跳过。")
     args = [*input_args(source), "-i", "dialogue.wav"]
     if background:
         args += [
@@ -302,16 +323,18 @@ def compose(source, metadata, cues, clips, background, output, work, quality="st
         font = "Noto Sans CJK JP" if locale == "ja-JP" else "Noto Sans"
     # SRT is rendered in libass's virtual coordinates. Reserve the lower part
     # of the frame for the player controls and the phone's gesture area.
-    portrait = metadata["height"] > metadata["width"]
+    portrait = (metadata["height"] > metadata["width"]) != (abs(metadata.get("rotation", 0)) % 180 == 90)
     style = (f"FontName={font},FontSize={15 if portrait else 16},Bold=-1,"
              f"Outline=1.2,Shadow=0.5,MarginV={52 if portrait else 46},MarginL=12,MarginR=12")
     vf = f"scale=trunc(iw/2)*2:trunc(ih/2)*2,subtitles=captions.srt:force_style='{style}'"
+    closeup = audition and lip_sync and len(cues) == 1 and metadata["duration"] <= 6000
     if audition:
+        limit = 1080 if closeup else 720
         (work / "preview.srt").write_text(
             "1\n00:00:00,000 --> 00:05:00,000\nMUQIAO   /   PREVIEW\n", encoding="utf-8"
         )
         vf = (
-            "scale='min(iw,720)':'min(ih,720)':force_original_aspect_ratio=decrease:force_divisible_by=2,"
+            f"scale='min(iw,{limit})':'min(ih,{limit})':force_original_aspect_ratio=decrease:force_divisible_by=2,"
             f"subtitles=captions.srt:force_style='{style}',"
             "subtitles=preview.srt:force_style='Alignment=7,FontSize=9,MarginV=9,MarginL=9,Outline=1,Shadow=0'"
         )
@@ -326,8 +349,8 @@ def compose(source, metadata, cues, clips, background, output, work, quality="st
         "-preset",
         "veryfast",
         "-crf",
-        {"preview": "28", "standard": "22", "high": "18"}[quality],
-        *(["-maxrate", "900k", "-bufsize", "1800k"] if audition else []),
+        "17" if closeup else {"preview": "28", "standard": "22", "high": "18"}[quality],
+        *(["-maxrate", "4M" if closeup else "900k", "-bufsize", "8M" if closeup else "1800k"] if audition else []),
         "-pix_fmt",
         "yuv420p",
         "-c:a",
@@ -351,4 +374,6 @@ def compose(source, metadata, cues, clips, background, output, work, quality="st
     ):
         raise StudioError("成片音视频轨或时长未通过技术检查。")
     ffmpeg(*input_args(output), "-frames:v", "1", "-f", "null", "-")
+    if sync_qc:
+        qc["lip_sync"] = sync_qc
     return {**qc, "frame_decoded": True, "fit_rates": fitted}

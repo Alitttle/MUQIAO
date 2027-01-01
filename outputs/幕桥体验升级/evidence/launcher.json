@@ -1,0 +1,50 @@
+{
+  "launcher": "启动幕桥.cmd",
+  "cold_start": true,
+  "cold_seconds": 3.72,
+  "routes": [
+    "/",
+    "/app/",
+    "/account/",
+    "/admin/",
+    "/voice-credits.html",
+    "/voice-credits.txt",
+    "/platform-motion.mp4",
+    "/lip-sync.html",
+    "/muqiao-logo.png",
+    "/muqiao-icon.png",
+    "/lips/compare.mp4",
+    "/lips/ja-JP.mp4",
+    "/lips/es-MX.mp4",
+    "/lips/pt-BR.mp4",
+    "/lips/en-US.mp4",
+    "/lips/zhou-ja-JP.mp4",
+    "/lips/zhou-es-MX.mp4",
+    "/lips/zhou-pt-BR.mp4",
+    "/lips/zhou-en-US.mp4"
+  ],
+  "status": 200,
+  "isolated": true,
+  "support": {
+    "available": true,
+    "reason": "",
+    "engine": "MuseTalk 1.5"
+  },
+  "byte_ranges": 4,
+  "lip_workflow": [
+    "同一时间点切换四语样片，保留暂停、半速和续播，编辑语种及译文不变",
+    "整集试配保留暂停位置、静音和半速，原画与同步后共用配音，不重复生成",
+    "整集试播按需同步日语口型，不写入配音或成片",
+    "手机与桌面无横向溢出，按钮能点，逐句人选相互独立",
+    "中途停止后能重试，切换对白和人物只复用匹配的本次预览",
+    "单句试做 78 帧，两种画面共用目标配音，预览不改变审核状态",
+    "单句口型可提前、推迟、重置，试做缓存按时间区分，刷新后沿用到成片，画外音自动清除微调",
+    "部分处理的对白能直接定位到成片中首个保留原画的帧",
+    "关闭背景音后刷新并切换口型会保留混音、画质和配音，原画版可补做口型",
+    "整集合成有进度、画外音保留原画、关闭口型后另存版本",
+    "在项目内比较已合成的日语和西语版本，不会改动原成片或当前交付版本"
+  ],
+  "reuse_seconds": 0.84,
+  "storage_initialized": true,
+  "stopped": true
+}

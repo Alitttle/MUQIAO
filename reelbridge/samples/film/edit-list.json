@@ -1,0 +1,740 @@
+{
+  "episodes": [
+    [
+      [
+        0,
+        "arrival",
+        3
+      ],
+      [
+        57,
+        "ask",
+        0
+      ],
+      [
+        135,
+        "zhou-test",
+        2
+      ],
+      [
+        228,
+        "hand",
+        4
+      ],
+      [
+        277,
+        "book",
+        7
+      ],
+      [
+        347,
+        "mother",
+        6
+      ],
+      [
+        406,
+        "ago",
+        4
+      ],
+      [
+        513,
+        "waiting",
+        3
+      ],
+      [
+        555,
+        "why",
+        0
+      ],
+      [
+        614,
+        "clockwise",
+        1
+      ],
+      [
+        646,
+        "chime",
+        5
+      ],
+      [
+        696,
+        "listen",
+        4
+      ],
+      [
+        783,
+        "train",
+        10
+      ]
+    ],
+    [
+      [
+        0,
+        "window",
+        2
+      ],
+      [
+        68,
+        "see",
+        6
+      ],
+      [
+        169,
+        "stillPhoto",
+        1
+      ],
+      [
+        206,
+        "remember",
+        1
+      ],
+      [
+        264,
+        "mother_then",
+        3
+      ],
+      [
+        362,
+        "look",
+        3
+      ],
+      [
+        457,
+        "stillPhoto",
+        35
+      ],
+      [
+        498,
+        "turn",
+        5
+      ],
+      [
+        594,
+        "signed",
+        0
+      ],
+      [
+        647,
+        "revelation",
+        4
+      ],
+      [
+        713,
+        "remember",
+        57
+      ],
+      [
+        763,
+        "walk",
+        4
+      ],
+      [
+        816,
+        "machine",
+        9
+      ]
+    ],
+    [
+      [
+        0,
+        "chime",
+        55
+      ],
+      [
+        36,
+        "twelve",
+        9
+      ],
+      [
+        137,
+        "dial",
+        3
+      ],
+      [
+        207,
+        "duet",
+        0
+      ],
+      [
+        261,
+        "kept",
+        31
+      ],
+      [
+        332,
+        "vow",
+        5
+      ],
+      [
+        426,
+        "roll",
+        8
+      ],
+      [
+        482,
+        "call",
+        4
+      ],
+      [
+        574,
+        "hearing",
+        4
+      ],
+      [
+        659,
+        "walk",
+        35
+      ],
+      [
+        689,
+        "thanks",
+        18
+      ],
+      [
+        749,
+        "home",
+        1
+      ]
+    ]
+  ],
+  "trailer": [
+    [
+      0,
+      "screen-ask",
+      6
+    ],
+    [
+      84,
+      "screen-answer",
+      4
+    ],
+    [
+      196,
+      "screen-ticket",
+      1
+    ],
+    [
+      238,
+      "screen-book",
+      4
+    ],
+    [
+      295,
+      "screen-mother",
+      2
+    ],
+    [
+      339,
+      "screen-ticket",
+      29
+    ],
+    [
+      370,
+      "screen-closed",
+      1
+    ],
+    [
+      460,
+      "screen-tracks",
+      8
+    ],
+    [
+      498,
+      "screen-why",
+      1
+    ],
+    [
+      557,
+      "facade",
+      1
+    ],
+    [
+      593,
+      "screen-arrival",
+      33
+    ],
+    [
+      636,
+      "screen-listen",
+      1
+    ],
+    [
+      680,
+      "screen-train",
+      6
+    ]
+  ],
+  "hero": "motion-night",
+  "takes": {
+    "arrival": {
+      "first": "arrival",
+      "width": 448,
+      "height": 800,
+      "frames": 97,
+      "seed": 92081,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Tracking shot from behind, a young woman in a long dark navy wool coat strides forward along a rain-soaked railway platform. Her shoulder bag sways with each step, her shoes splash through puddles. She stops and turns her head to her right, looking for a train. Rain falling and warm reflections moving under her feet. The camera follows her at walking pace, cinematic suspense drama, continuous take."
+    },
+    "train": {
+      "first": "tracks",
+      "width": 448,
+      "height": 800,
+      "frames": 93,
+      "seed": 92334,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Low angle right over the wet steel rails in a dramatic night exterior. Two warm white headlights of an old passenger train rush closer through sheets of rain on the tracks. A spray of water lifts from the rails, moving reflections of the headlights sparkle in the puddles. Camera holds its position as the train approaches straight toward us. Photoreal live-action film, one continuous shot."
+    },
+    "hand": {
+      "first": "ticket",
+      "width": 448,
+      "height": 800,
+      "frames": 89,
+      "seed": 92587,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "In a live action drama, side view of the two, a young Chinese woman on the left raises the old paper ticket in her hand and extends it towards the older uniformed stationmaster. He leans closer and looks down, studying the date on her ticket. She looks up towards him and speaks quietly. Both breathe and blink naturally. Rain is pouring down in the background. Single intimate handheld two-shot. Realistic human movement."
+    },
+    "book": {
+      "first": "book",
+      "width": 448,
+      "height": 800,
+      "frames": 85,
+      "seed": 92840,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Extreme close up of a worn open brown book lying on a rain-dark wooden bench, an old train ticket lies on its pages. A slender hand with a dark blue wool sleeve reaches in, delicately picks up the paper ticket and lifts it away. The exposed yellowed book pages ripple in the wind as raindrops fall. Soft tungsten light, intimate macro photography, a single live-action shot."
+    },
+    "mother": {
+      "first": "recognition",
+      "width": 448,
+      "height": 800,
+      "frames": 97,
+      "seed": 93093,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "A young woman looks down at the small old ticket in her hand. She speaks softly with a subtle tremor, raises her eyes to the stationmaster just offscreen, then holds the ticket out towards him as she speaks a few more words. Her coat and wet loose hairs flutter gently. A pained, searching expression. Cinematic live-action close-up, warm practical lights, shallow depth of field, natural pace."
+    },
+    "why": {
+      "first": "lin",
+      "width": 448,
+      "height": 800,
+      "frames": 101,
+      "seed": 93599,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "A Chinese woman in a navy coat raises her face and looks up sharply. Her eyes search the overhead clock and she speaks a question in disbelief, glancing back to her right. Her hands lower the ticket. A gust of wind stirs her hair, rain streaks across the distant platform. Handheld intimate closeup, dramatic live-action cinema."
+    },
+    "listen": {
+      "first": "zhou",
+      "width": 448,
+      "height": 800,
+      "frames": 101,
+      "seed": 94105,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The Chinese stationmaster in his sixties suddenly stops and listens, says a few hushed words then whips his head around to his right to watch the tracks with alarm. His green uniform is wet. The warm glow of the light from an approaching train sweeps over his face. Camera reframes with him in one continuous fluid live action take. Rain at night, suspense."
+    },
+    "window": {
+      "first": "window",
+      "width": 448,
+      "height": 800,
+      "frames": 85,
+      "seed": 94358,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Close shot of a deserted old ticket window, warm table lamp shining behind wet glass. The vertical sliding sash suddenly slides up by itself, revealing the empty office, desk, bell and lamp. Gentle camera push in through the open window. Rainwater trickles down teal glazed tiles and glistens on the counter, live action mystery film."
+    },
+    "see": {
+      "first": "lin",
+      "width": 448,
+      "height": 800,
+      "frames": 109,
+      "seed": 94611,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The young woman in the rain notices something to her left. She quickly turns toward it and steps closer, looking through a window, and calls out in two short phrases, eyes searching inside. Tracking with her face. Blurred amber lights glide through the background as she moves, an authentic cinematic performance, single take."
+    },
+    "remember": {
+      "first": "memory",
+      "width": 448,
+      "height": 800,
+      "frames": 113,
+      "seed": 94864,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The older stationmaster in a dark railway cap glances up slowly and speaks quietly to a young woman nearby. A small sad smile appears, he lowers his eyes and nods, breathing out. Warm light from a lamp softens his face, deep teal shadows, tactile wet textures. Restrained close up in a live action drama, normal speed."
+    },
+    "turn": {
+      "first": "memory",
+      "width": 448,
+      "height": 800,
+      "frames": 105,
+      "seed": 95623,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Tight film portrait of the elderly stationmaster beside the lamp. He speaks to someone nearby, reaches over with his right hand to point at something below the camera, nods twice and draws his hand back. His eyes rise towards the listener and his expression changes to serious concern. Natural single shot in a rainy station office, warm highlights."
+    },
+    "machine": {
+      "first": "tape",
+      "width": 448,
+      "height": 800,
+      "frames": 101,
+      "seed": 96129,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Detailed moving close-up of a vintage magnetic tape recorder from the 1960s. The two large metal reels start spinning steadily, the tape winds across the playback heads, a little amber power indicator and analog meters flicker. Rain streams down the window behind the machine. Slow arcing dolly on the desk, moody live action cinematic photography, consistent object details."
+    },
+    "twelve": {
+      "first": "zhou",
+      "width": 448,
+      "height": 800,
+      "frames": 113,
+      "seed": 96382,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The old stationmaster in his wet black cap looks up towards the clock and speaks a short explanation with a measured nod. His eyes return to someone on the left of the frame as he finishes. Drops spill from the roof into the rainy night. Camera moves with him in an intimate live-action shot, cinematic realism."
+    },
+    "kept": {
+      "first": "listening",
+      "width": 448,
+      "height": 800,
+      "frames": 105,
+      "seed": 96635,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The young woman opens her eyes and turns to her right with a small incredulous smile and asks a gentle question. She holds her gaze on someone offscreen as her smile fades and swallows. Wet hair blowing in the wind. The camera slides slowly past her and the green wall. Natural skin, authentic live action performance, warm amber light in rain."
+    },
+    "hearing": {
+      "first": "listening",
+      "width": 448,
+      "height": 800,
+      "frames": 97,
+      "seed": 97141,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Young woman leans back against the green station wall, eyes closed, rain glistening on her skin. She listens intently, lips quiver, a tear rolls down her cheek. A small smile grows as she whispers a few words. The camera creeps in. Wind moves the damp wisps of hair across her face. Tender live-action close-up, natural movement."
+    },
+    "thanks": {
+      "first": "listening",
+      "width": 448,
+      "height": 800,
+      "frames": 109,
+      "seed": 97394,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The young woman opens her eyes and looks toward someone offscreen. She smiles gently with relief, says a few words of thanks, pushes herself away from the wall, then turns and starts to walk away. Damp wisps of hair sway, warm amber station lights. Live-action cinema, unbroken take, natural speed."
+    },
+    "home": {
+      "first": "exit",
+      "width": 448,
+      "height": 800,
+      "frames": 121,
+      "seed": 97647,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Tracking from behind as the young woman in a navy wool coat and the elderly stationmaster in uniform walk away side by side along a wet railway platform into a pale dawn. Both walk with relaxed natural strides, shoulder bag swinging, their feet splash and cast shimmering long reflections, rain falling. They walk farther into the distance while the camera slowly comes to a stop. Live-action cinematic final wide shot."
+    },
+    "waiting": {
+      "first": "bench",
+      "width": 448,
+      "height": 800,
+      "frames": 105,
+      "seed": 97900,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Rain is falling in long glittering streams on an empty train platform, drumming onto the wooden bench and splashing up. A dark silhouette of a young woman holding an umbrella walks past in the distance out of focus. The camera moves in a smooth low dolly beside the bench. Warm lights on green glazed tiles, soft focus, live-action period drama."
+    },
+    "ask": {
+      "first": "lin",
+      "width": 448,
+      "height": 800,
+      "frames": 81,
+      "seed": 98153,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Close portrait in a live-action mystery film. The young Chinese woman in a dark blue wool coat gasps for breath, turns her head towards someone just offscreen on her right and speaks one urgent short question, clearly moving her lips. Damp strands of hair move in the wind. Her grip tightens on an old paper ticket at her chest. She stops talking and waits anxiously. Warm practical lamps shimmer on wet pavement as rain falls. Very slight handheld drift. Natural speed, understated authentic performance, one continuous take."
+    },
+    "mother_then": {
+      "first": "flash",
+      "width": 448,
+      "height": 800,
+      "frames": 105,
+      "seed": 372956,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "A flashback from a restrained family mystery film set in 1999, natural motion. A middle-aged Chinese woman in a camel wool overcoat waiting alone at a rain-swept platform turns her head to the right, takes two steps towards the tracks clutching a small bag to her chest as if she recognizes the arriving train. Rain gusts and amber rail lights ripple in the puddles. Camera tracks with her, warm analog film."
+    },
+    "signed": {
+      "first": "signatures",
+      "width": 448,
+      "height": 800,
+      "frames": 85,
+      "seed": 372972,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Very tight overhead shot of a small cream colored photograph lying face down on a dark wood counter. The young woman's extended finger slowly slides up the margin to point to the second handwritten signature on the wet paper. Her finger hesitates, slowly withdraws. Exactly the same two dark handwritten signatures remain on the worn paper, crystal clear. Rain moves on the window and amber reflections flicker on the desk, camera gently closes in, cinematic mystery live action."
+    },
+    "look": {
+      "first": "learn",
+      "width": 448,
+      "height": 800,
+      "frames": 109,
+      "seed": 372988,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "A dark-haired adult Chinese woman, her face just above a photograph in her hands, whispers a question as she studies it. Eyes scanning the photograph then lifting to look at the old man offscreen. A single tear rolls down. Desk lamp glows warmly. Rain runs down the window behind her. Tight intimate close-up, shallow focus on her eyes. Heartfelt acting, subtle movements at natural speed."
+    },
+    "revelation": {
+      "first": "learn",
+      "width": 448,
+      "height": 800,
+      "frames": 101,
+      "seed": 373004,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Close-up. A young Chinese woman with a loose bun and wet hair in a navy coat drops the photo from the bottom of frame and immediately looks to screen right in amazement at an older man. Her eyes go wide as she realizes the truth. Tears in her eyes, she speaks a very short sentence and closes her lips, camera slowly moves in, actor lit by a warm lamp, cinematic emotional drama."
+    },
+    "duet": {
+      "first": "couple",
+      "width": 448,
+      "height": 800,
+      "frames": 105,
+      "seed": 373020,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Two shot. Beside the old reel to reel recorder in the control room, the young Chinese woman leans forward and speaks to the stationmaster in his dark railway cap, puzzled. The older man glances at her with deep affection, then they both turn and look down as the tape spools begin to move. Raindrops roll down the window behind them, amber desk lamp, dramatic live action, continuous take."
+    },
+    "dial": {
+      "first": "couple",
+      "width": 448,
+      "height": 800,
+      "frames": 109,
+      "seed": 373036,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Live action. Medium two shot of the old stationmaster and young Chinese woman in a dark wool coat. The stationmaster speaks a short sentence with a faint smile. He turns his attention to the old tape recorder and reaches to turn one small knob. She leans in to watch his hand. The reels start spinning slowly. Candid detail, amber desk lamp, rain moving down window panes, still camera."
+    },
+    "chime": {
+      "first": "horn",
+      "width": 448,
+      "height": 800,
+      "frames": 93,
+      "seed": 373052,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Low angle film closeup on a heavy vintage horn loudspeaker fixed under the roof of a railway station at midnight. Heavy rain pours down past its rim. The speaker vibrates subtly as drops fall from its edge. Clouds of steam billow past the red signal far below. Camera slowly tilts up. Cinematic, practical golden lamp, dramatic night scene."
+    },
+    "call": {
+      "first": "voice",
+      "width": 448,
+      "height": 800,
+      "frames": 97,
+      "seed": 373068,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Tight dramatic close-up in a tender flashback, a middle aged Chinese woman in a camel coat lowers her gaze and leans slightly forward to the small vintage microphone. She speaks a single short sweet sentence slowly, then stops, blinks and smiles, holding back tears. Warm light on her face, realistic expressive mouth movements, live action drama, camera gently follows, film grain."
+    },
+    "walk": {
+      "first": "flash",
+      "width": 448,
+      "height": 800,
+      "frames": 97,
+      "seed": 373084,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The woman in a caramel coat waits at the old station as a passenger train glides past, wind in her hair. She steps forward and smiles at someone she recognizes in the distance. Amber reflections of the passing train slide across her face and disappear. Warm film halation, tracking shot in real time, restrained, emotional."
+    },
+    "clockwise": {
+      "first": "clock",
+      "width": 448,
+      "height": 800,
+      "frames": 85,
+      "seed": 373116,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Cinematic closeup of a round station clock in a dark railway station. A gust of heavy rain sweeps across the foreground, wet drops bead on the glass clock face, the two hands point straight up at midnight, a passing train is reflected on the wet face. Camera tilts downward to the old brass loudspeaker beneath the clock. Muted teal and warm amber, live action, slow dramatic push."
+    },
+    "stillPhoto": {
+      "first": "portrait",
+      "width": 448,
+      "height": 800,
+      "frames": 77,
+      "seed": 373132,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Detailed macro view of an old sepia portrait of a woman propped up on the counter inside a ticket booth. A stream of rain pours down the window behind the printed picture. Ripples reflected in wet wood, amber train light sweeps across the still sepia print. Camera moves gently from right to left, racking focus from foreground water drops to her face on the photograph."
+    },
+    "screen-ask": {
+      "first": "wide-lin",
+      "width": 768,
+      "height": 512,
+      "frames": 97,
+      "seed": 91304,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Close portrait in a live-action mystery film. The young Chinese woman in a dark blue wool coat gasps for breath, turns her head towards someone just offscreen on her right and speaks one urgent short question, clearly moving her lips. Damp strands of hair move in the wind. Her grip tightens on an old paper ticket at her chest. She stops talking and waits anxiously. Warm practical lamps shimmer on wet pavement as rain falls. Very slight handheld drift. Natural speed, understated authentic performance, one continuous take."
+    },
+    "screen-answer": {
+      "first": "wide-zhou",
+      "width": 768,
+      "height": 512,
+      "frames": 121,
+      "seed": 17500,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Cinematic close-up at a rainy train station, a man in his sixties in an old dark green coat and railway cap turns his head towards the young woman on his left. He is speaking to her naturally. His eyes go down suddenly as he notices something in her hand, brows knit, he stops mid-sentence for an instant then asks her a question. Rain beads on the brim of his cap, drops slide off, amber practical light, handheld film realism, single take, normal speed."
+    },
+    "screen-arrival": {
+      "first": "wide-station",
+      "width": 768,
+      "height": 512,
+      "frames": 89,
+      "seed": 23727,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Tracking shot from behind, a young woman in a long dark navy wool coat strides forward along a rain-soaked railway platform. Her shoulder bag sways with each step, her shoes splash through puddles. She stops and turns her head to her right, looking for a train. Rain falling and warm reflections moving under her feet. The camera follows her at walking pace, cinematic suspense drama, continuous take."
+    },
+    "screen-mother": {
+      "first": "wide-lin",
+      "width": 768,
+      "height": 512,
+      "frames": 105,
+      "seed": 23535,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "A young woman looks down at the small old ticket in her hand. She speaks softly with a subtle tremor, raises her eyes to the stationmaster just offscreen, then holds the ticket out towards him as she speaks a few more words. Her coat and wet loose hairs flutter gently. A pained, searching expression. Cinematic live-action close-up, warm practical lights, shallow depth of field, natural pace."
+    },
+    "screen-closed": {
+      "first": "wide-zhou",
+      "width": 768,
+      "height": 512,
+      "frames": 97,
+      "seed": 22829,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The old stationmaster in uniform lowers his chin, shakes his head with quiet sadness and says a short sentence to the person offscreen on the left. He holds a grave stare and closes his mouth. Rain falls in the background. Slow dolly in to his face. Natural, live-action, dark green and warm amber film drama, one uninterrupted shot."
+    },
+    "screen-why": {
+      "first": "wide-lin",
+      "width": 768,
+      "height": 512,
+      "frames": 97,
+      "seed": 92512,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "A Chinese woman in a navy coat raises her face and looks up sharply. Her eyes search the overhead clock and she speaks a question in disbelief, glancing back to her right. Her hands lower the ticket. A gust of wind stirs her hair, rain streaks across the distant platform. Handheld intimate closeup, dramatic live-action cinema."
+    },
+    "screen-listen": {
+      "first": "wide-zhou",
+      "width": 768,
+      "height": 512,
+      "frames": 85,
+      "seed": 59581,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "The Chinese stationmaster in his sixties suddenly stops and listens, says a few hushed words then whips his head around to his right to watch the tracks with alarm. His green uniform is wet. The warm glow of the light from an approaching train sweeps over his face. Camera reframes with him in one continuous fluid live action take. Rain at night, suspense."
+    },
+    "screen-train": {
+      "first": "wide-tracks",
+      "width": 768,
+      "height": 512,
+      "frames": 97,
+      "seed": 12885,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Low angle right over the wet steel rails in a dramatic night exterior. Two warm white headlights of an old passenger train rush closer through sheets of rain on the tracks. A spray of water lifts from the rails, moving reflections of the headlights sparkle in the puddles. Camera holds its position as the train approaches straight toward us. Photoreal live-action film, one continuous shot."
+    },
+    "screen-tracks": {
+      "first": "wide-tracks",
+      "width": 768,
+      "height": 512,
+      "frames": 93,
+      "seed": 33712,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Rain is falling in long glittering streams on an empty train platform, drumming onto the wooden bench and splashing up. A dark silhouette of a young woman holding an umbrella walks past in the distance out of focus. The camera moves in a smooth low dolly beside the bench. Warm lights on green glazed tiles, soft focus, live-action period drama."
+    },
+    "roll": {
+      "first": "tape",
+      "width": 448,
+      "height": 800,
+      "frames": 85,
+      "seed": 86153,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Detailed moving close-up of a vintage magnetic tape recorder from the 1960s. The two large metal reels start spinning steadily, the tape winds across the playback heads, a little amber power indicator and analog meters flicker. Rain streams down the window behind the machine. Slow arcing dolly on the desk, moody live action cinematic photography, consistent object details."
+    },
+    "motion-night": {
+      "first": "night",
+      "width": 960,
+      "height": 416,
+      "frames": 137,
+      "seed": 72778,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Close portrait shot of an adult Chinese woman in a dark blue wool coat waiting on a railway platform at night. She takes a step toward the right of frame, her face turns slightly towards camera as she looks past us, dark eyes full of worry. A breeze blows loose hair across her face. She lifts an old paper ticket closer to her heart and glances down at it. Steady rain falls, vivid amber station lights and deep teal. Live action, natural subtle motion, quiet camera."
+    },
+    "screen-book": {
+      "first": "book",
+      "width": 768,
+      "height": 512,
+      "frames": 85,
+      "seed": 15893,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Extreme close up of a worn open brown book lying on a rain-dark wooden bench, an old train ticket lies on its pages. A slender hand with a dark blue wool sleeve reaches in, delicately picks up the paper ticket and lifts it away. The exposed yellowed book pages ripple in the wind as raindrops fall. Soft tungsten light, intimate macro photography, a single live-action shot."
+    },
+    "screen-ticket": {
+      "first": "ticket",
+      "width": 768,
+      "height": 512,
+      "frames": 85,
+      "seed": 9513,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Close-up of two hands at the counter in a live action film. The young woman's fingers holding an old paper railway ticket, she slowly extends it to the elderly stationmaster in the dark coat and he takes it with his right hand. Soft natural details, rain coming down at night behind them, extreme shallow depth, rich amber and shadowy teal palette. Quiet camera, normal speed, one take."
+    },
+    "facade": {
+      "first": "wide-clock",
+      "width": 768,
+      "height": 512,
+      "frames": 85,
+      "seed": 31292,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Movie detail, rainy night. A single unchanging clock on a wet tiled wall, two black hands motionless at midnight. A bright passenger train rushes down the track in the soft focus background, sending rain and spray up across the frame. Heavy droplets move across the surface. The camera follows the train to reveal the empty platform. Deep shadows, atmospheric, real-time moving environment."
+    },
+    "ago": {
+      "first": "zhou",
+      "width": 448,
+      "height": 800,
+      "frames": 113,
+      "seed": 13439,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Chinese man in his sixties in a dark railway coat with a peaked cap looks directly at a woman just to the left of the camera and mouths one short sentence to her with absolute gravity. His expression is serious and kind. He glances up slowly. His shoulders are wet with falling rain. Little beads of moisture on his brim. Live action cinematic dialogue, continuous shot, natural speed, restrained."
+    },
+    "vow": {
+      "first": "memory",
+      "width": 448,
+      "height": 800,
+      "frames": 105,
+      "seed": 98365,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Chinese man in his sixties in a dark railway coat with a peaked cap looks directly at a woman just to the left of the camera and mouths one short sentence to her with absolute gravity. His expression is serious and kind. He glances up slowly. His shoulders are wet with falling rain. Little beads of moisture on his brim. Live action cinematic dialogue, continuous shot, natural speed, restrained."
+    },
+    "zhou-test": {
+      "first": "zhou",
+      "width": 448,
+      "height": 800,
+      "frames": 97,
+      "seed": 7653,
+      "steps": 4,
+      "shift": 5,
+      "prompt": "Cinematic close-up at a rainy train station, a man in his sixties in an old dark green coat and railway cap turns his head towards the young woman on his left. He is speaking to her naturally. His eyes go down suddenly as he notices something in her hand, brows knit, he stops mid-sentence for an instant then asks her a question. Rain beads on the brim of his cap, drops slide off, amber practical light, handheld film realism, single take, normal speed."
+    }
+  }
+}
